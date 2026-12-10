@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { sessionFixture } from '@/features/fitness-tracker/components/test-fixtures';
+import { sessionFixture } from '@/app/fitness-tracker/_components/test-fixtures';
 import type { SessionView, SetLog } from '@/domain/types';
 import { fitnessErrorStrings, fitnessStrings } from '@/lib/strings/fitness';
 import { WorkoutSessionScreen } from './WorkoutSessionScreen';

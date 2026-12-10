@@ -1,8 +1,8 @@
-import { AddLink } from '@/features/fitness-tracker/components/AddLink';
-import { NewNameForm } from '@/features/fitness-tracker/components/NewNameForm';
-import { RenameForm } from '@/features/fitness-tracker/components/RenameForm';
-import { Screen } from '@/features/fitness-tracker/components/Screen';
-import { SlotList } from '@/features/fitness-tracker/components/SlotList';
+import { AddLink } from '@/app/fitness-tracker/_components/AddLink';
+import { NewNameForm } from '@/app/fitness-tracker/_components/NewNameForm';
+import { RenameForm } from '@/app/fitness-tracker/_components/RenameForm';
+import { Screen } from '@/app/fitness-tracker/_components/Screen';
+import { SlotList } from '@/app/fitness-tracker/_components/SlotList';
 import type { WorkoutView } from '@/domain/types';
 import { fitnessStrings } from '@/lib/strings/fitness';
 import styles from './WorkoutEditScreen.module.css';

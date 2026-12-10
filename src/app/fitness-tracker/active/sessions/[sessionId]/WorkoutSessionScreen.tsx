@@ -1,9 +1,9 @@
 'use client';
 
-import { FinishWorkoutButton } from '@/features/fitness-tracker/components/FinishWorkoutButton';
-import { Screen } from '@/features/fitness-tracker/components/Screen';
-import { SessionBody } from '@/features/fitness-tracker/components/SessionBody';
-import { useSetLogging } from '@/features/fitness-tracker/components/useSetLogging';
+import { FinishWorkoutButton } from '@/app/fitness-tracker/_components/FinishWorkoutButton';
+import { Screen } from '@/app/fitness-tracker/_components/Screen';
+import { SessionBody } from '@/app/fitness-tracker/_components/SessionBody';
+import { useSetLogging } from '@/app/fitness-tracker/_components/useSetLogging';
 import type { SessionView } from '@/domain/types';
 import { fitnessStrings } from '@/lib/strings/fitness';
 

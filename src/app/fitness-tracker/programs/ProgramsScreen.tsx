@@ -1,6 +1,6 @@
 import Link from 'next/link';
-import { AddLink } from '@/features/fitness-tracker/components/AddLink';
-import { Screen } from '@/features/fitness-tracker/components/Screen';
+import { AddLink } from '@/app/fitness-tracker/_components/AddLink';
+import { Screen } from '@/app/fitness-tracker/_components/Screen';
 import type { ProgramSummary } from '@/domain/types';
 import { fitnessStrings } from '@/lib/strings/fitness';
 import styles from './ProgramsScreen.module.css';

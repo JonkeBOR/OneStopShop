@@ -1,8 +1,8 @@
 import Link from 'next/link';
-import { ChartFilters } from '@/features/fitness-tracker/components/ChartFilters';
-import { ProgressLineChart } from '@/features/fitness-tracker/components/ProgressLineChart';
-import { Screen } from '@/features/fitness-tracker/components/Screen';
-import { WeighInRow } from '@/features/fitness-tracker/components/WeighInRow';
+import { ChartFilters } from '@/app/fitness-tracker/_components/ChartFilters';
+import { ProgressLineChart } from '@/app/fitness-tracker/_components/ProgressLineChart';
+import { Screen } from '@/app/fitness-tracker/_components/Screen';
+import { WeighInRow } from '@/app/fitness-tracker/_components/WeighInRow';
 import { chartRanges, type BodyweightChart } from '@/domain/progress-chart';
 import type { TrainingOverview } from '@/domain/types';
 import { featureStrings } from '@/lib/strings/features';

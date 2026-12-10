@@ -1,9 +1,9 @@
-import { OptionalToggle } from '@/features/fitness-tracker/components/OptionalToggle';
-import { PeriodizationToggle } from '@/features/fitness-tracker/components/PeriodizationToggle';
-import { PrescriptionSection } from '@/features/fitness-tracker/components/PrescriptionSection';
-import { ReplaceExercise } from '@/features/fitness-tracker/components/ReplaceExercise';
-import { Screen } from '@/features/fitness-tracker/components/Screen';
-import { UniformPrescriptionSection } from '@/features/fitness-tracker/components/UniformPrescriptionSection';
+import { OptionalToggle } from '@/app/fitness-tracker/_components/OptionalToggle';
+import { PeriodizationToggle } from '@/app/fitness-tracker/_components/PeriodizationToggle';
+import { PrescriptionSection } from '@/app/fitness-tracker/_components/PrescriptionSection';
+import { ReplaceExercise } from '@/app/fitness-tracker/_components/ReplaceExercise';
+import { Screen } from '@/app/fitness-tracker/_components/Screen';
+import { UniformPrescriptionSection } from '@/app/fitness-tracker/_components/UniformPrescriptionSection';
 import type { BlockView, Exercise, SlotView } from '@/domain/types';
 import { fitnessStrings } from '@/lib/strings/fitness';
 import styles from './SlotEditScreen.module.css';

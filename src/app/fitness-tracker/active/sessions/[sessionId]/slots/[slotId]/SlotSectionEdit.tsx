@@ -1,9 +1,9 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { Screen } from '@/features/fitness-tracker/components/Screen';
-import { useSetDrafts } from '@/features/fitness-tracker/components/useSetDrafts';
-import { VariantPicker } from '@/features/fitness-tracker/components/VariantPicker';
+import { Screen } from '@/app/fitness-tracker/_components/Screen';
+import { useSetDrafts } from '@/app/fitness-tracker/_components/useSetDrafts';
+import { VariantPicker } from '@/app/fitness-tracker/_components/VariantPicker';
 import type { SessionSlotSettings } from '@/domain/types';
 import { fitnessStrings } from '@/lib/strings/fitness';
 import styles from './SlotSectionEdit.module.css';

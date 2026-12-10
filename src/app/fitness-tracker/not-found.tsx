@@ -1,4 +1,4 @@
-import { Screen } from '@/features/fitness-tracker/components/Screen';
+import { Screen } from '@/app/fitness-tracker/_components/Screen';
 import { fitnessStrings } from '@/lib/strings/fitness';
 
 export default function FitnessTrackerNotFound() {

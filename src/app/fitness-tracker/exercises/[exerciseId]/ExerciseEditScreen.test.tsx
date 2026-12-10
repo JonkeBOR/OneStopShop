@@ -19,7 +19,7 @@ function descriptionOf(element: Element): string | null {
 const router = vi.hoisted(() => ({ refresh: vi.fn(), push: vi.fn() }));
 
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
-vi.mock('@/features/fitness-tracker/components/ProgressLineChart', () => ({
+vi.mock('@/app/fitness-tracker/_components/ProgressLineChart', () => ({
   ProgressLineChart: ({ label }: { label: string }) => <figure aria-label={label} />,
 }));
 

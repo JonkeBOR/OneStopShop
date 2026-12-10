@@ -1,7 +1,7 @@
 import Link from 'next/link';
-import { PauseButton } from '@/features/fitness-tracker/components/PauseButton';
-import { Screen } from '@/features/fitness-tracker/components/Screen';
-import { SkipToBlockCard } from '@/features/fitness-tracker/components/SkipToBlockCard';
+import { PauseButton } from '@/app/fitness-tracker/_components/PauseButton';
+import { Screen } from '@/app/fitness-tracker/_components/Screen';
+import { SkipToBlockCard } from '@/app/fitness-tracker/_components/SkipToBlockCard';
 import { decideSkip } from '@/domain/progression';
 import type { BlockProgress, TrainingOverview } from '@/domain/types';
 import { fitnessStrings } from '@/lib/strings/fitness';

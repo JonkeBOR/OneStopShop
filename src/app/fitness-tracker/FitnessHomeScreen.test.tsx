@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { BodyweightChart } from '@/domain/progress-chart';
-import { overviewFixture } from '@/features/fitness-tracker/components/test-fixtures';
+import { overviewFixture } from '@/app/fitness-tracker/_components/test-fixtures';
 import { featureStrings } from '@/lib/strings/features';
 import { fitnessStrings } from '@/lib/strings/fitness';
 import { FitnessHomeScreen } from './FitnessHomeScreen';
@@ -9,7 +9,7 @@ import { FitnessHomeScreen } from './FitnessHomeScreen';
 const router = vi.hoisted(() => ({ refresh: vi.fn(), push: vi.fn() }));
 
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
-vi.mock('@/features/fitness-tracker/components/ProgressLineChart', () => ({
+vi.mock('@/app/fitness-tracker/_components/ProgressLineChart', () => ({
   ProgressLineChart: ({ label }: { label: string }) => <figure aria-label={label} />,
 }));
 

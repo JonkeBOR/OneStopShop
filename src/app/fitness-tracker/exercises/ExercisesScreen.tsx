@@ -1,6 +1,6 @@
-import { AddLink } from '@/features/fitness-tracker/components/AddLink';
-import { ExerciseList } from '@/features/fitness-tracker/components/ExerciseList';
-import { Screen } from '@/features/fitness-tracker/components/Screen';
+import { AddLink } from '@/app/fitness-tracker/_components/AddLink';
+import { ExerciseList } from '@/app/fitness-tracker/_components/ExerciseList';
+import { Screen } from '@/app/fitness-tracker/_components/Screen';
 import type { Exercise } from '@/domain/types';
 import { fitnessStrings } from '@/lib/strings/fitness';
 

@@ -1,5 +1,5 @@
-import { NewNameForm } from '@/features/fitness-tracker/components/NewNameForm';
-import { Screen } from '@/features/fitness-tracker/components/Screen';
+import { NewNameForm } from '@/app/fitness-tracker/_components/NewNameForm';
+import { Screen } from '@/app/fitness-tracker/_components/Screen';
 import { fitnessStrings } from '@/lib/strings/fitness';
 import styles from './NewExerciseScreen.module.css';
 

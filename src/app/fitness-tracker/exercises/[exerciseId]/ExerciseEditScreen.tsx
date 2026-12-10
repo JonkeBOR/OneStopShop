@@ -1,13 +1,13 @@
 import Link from 'next/link';
-import { ActionButton } from '@/features/fitness-tracker/components/ActionButton';
-import { BodyPartEditor } from '@/features/fitness-tracker/components/BodyPartEditor';
-import { DeleteExerciseButton } from '@/features/fitness-tracker/components/DeleteExerciseButton';
-import { type ChartFilter, ChartFilters } from '@/features/fitness-tracker/components/ChartFilters';
-import { ProgramLegend } from '@/features/fitness-tracker/components/ProgramLegend';
-import { ProgressLineChart } from '@/features/fitness-tracker/components/ProgressLineChart';
-import { VariantEditor } from '@/features/fitness-tracker/components/VariantEditor';
-import { RenameForm } from '@/features/fitness-tracker/components/RenameForm';
-import { Screen } from '@/features/fitness-tracker/components/Screen';
+import { ActionButton } from '@/app/fitness-tracker/_components/ActionButton';
+import { BodyPartEditor } from '@/app/fitness-tracker/_components/BodyPartEditor';
+import { DeleteExerciseButton } from '@/app/fitness-tracker/_components/DeleteExerciseButton';
+import { type ChartFilter, ChartFilters } from '@/app/fitness-tracker/_components/ChartFilters';
+import { ProgramLegend } from '@/app/fitness-tracker/_components/ProgramLegend';
+import { ProgressLineChart } from '@/app/fitness-tracker/_components/ProgressLineChart';
+import { VariantEditor } from '@/app/fitness-tracker/_components/VariantEditor';
+import { RenameForm } from '@/app/fitness-tracker/_components/RenameForm';
+import { Screen } from '@/app/fitness-tracker/_components/Screen';
 import {
   type ChartRange,
   chartRanges,

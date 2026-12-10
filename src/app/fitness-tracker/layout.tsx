@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { FitnessTabBar } from '@/features/fitness-tracker/components/FitnessTabBar';
-import { TimeZoneCookie } from '@/features/fitness-tracker/components/TimeZoneCookie';
+import { FitnessTabBar } from '@/app/fitness-tracker/_components/FitnessTabBar';
+import { TimeZoneCookie } from '@/app/fitness-tracker/_components/TimeZoneCookie';
 
 type FitnessTrackerLayoutProps = { children: ReactNode };
 
