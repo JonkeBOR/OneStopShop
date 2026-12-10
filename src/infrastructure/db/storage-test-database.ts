@@ -8,7 +8,7 @@ export type TestDatabase = {
 };
 
 const storageOnMiniflare = process.env.STORAGE_TEST_BACKEND === 'd1';
-const migrationsDirectory = 'migrations';
+const migrationsDirectory = 'src/infrastructure/db/migrations';
 const miniflareStateDirectory = '.wrangler/test-state';
 
 let sharedMiniflare: Promise<TestDatabase> | undefined;

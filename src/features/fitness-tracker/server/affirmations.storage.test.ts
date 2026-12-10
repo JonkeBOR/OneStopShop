@@ -191,9 +191,11 @@ describe('affirmations when storage fails', () => {
 
   beforeAll(async () => {
     testDatabase = await openEmptyTestDatabase('affirmations-storage-fails');
-    const files = (await readdir('migrations')).filter((file) => file.endsWith('.sql'));
+    const files = (await readdir('src/infrastructure/db/migrations')).filter((file) =>
+      file.endsWith('.sql'),
+    );
     for (const file of files.toSorted()) {
-      const text = await readFile(`migrations/${file}`, 'utf-8');
+      const text = await readFile(`src/infrastructure/db/migrations/${file}`, 'utf-8');
       for (const statement of text.split(statementBreakpoint)) {
         if (statement.trim().length > 0) {
           await testDatabase.db.run(sql.raw(statement));

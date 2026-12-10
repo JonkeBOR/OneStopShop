@@ -9,7 +9,7 @@ const statementBreakpoint = '--> statement-breakpoint';
 const affirmationCategoriesMigration = '0013_affirmation_categories.sql';
 
 async function runMigrationFile(db: Database, fileName: string): Promise<void> {
-  const text = await readFile(`migrations/${fileName}`, 'utf-8');
+  const text = await readFile(`src/infrastructure/db/migrations/${fileName}`, 'utf-8');
   for (const statement of text.split(statementBreakpoint)) {
     if (statement.trim().length > 0) {
       await db.run(sql.raw(statement));
@@ -18,7 +18,7 @@ async function runMigrationFile(db: Database, fileName: string): Promise<void> {
 }
 
 async function migrationsBefore(fileName: string): Promise<string[]> {
-  const files = await readdir('migrations');
+  const files = await readdir('src/infrastructure/db/migrations');
   return files.filter((file) => file.endsWith('.sql') && file < fileName).toSorted();
 }
 

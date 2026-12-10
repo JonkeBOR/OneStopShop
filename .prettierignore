@@ -11,6 +11,6 @@ blob-report/
 .playwright-mcp/
 .open-next/
 .wrangler/
-migrations/meta/
+src/infrastructure/db/migrations/meta/
 .superpowers/
 *.md

@@ -7,7 +7,7 @@ import { openEmptyTestDatabase } from '@/infrastructure/db/storage-test-database
 const statementBreakpoint = '--> statement-breakpoint';
 
 async function runMigrationFile(db: Database, fileName: string): Promise<void> {
-  const text = await readFile(`migrations/${fileName}`, 'utf-8');
+  const text = await readFile(`src/infrastructure/db/migrations/${fileName}`, 'utf-8');
   for (const statement of text.split(statementBreakpoint)) {
     if (statement.trim().length > 0) {
       await db.run(sql.raw(statement));
