@@ -41,7 +41,7 @@
 }
 
 .current {
-  composes: metalBorder from '../../../features/fitness-tracker/components/MetalBorder.module.css';
+  composes: metalBorder from '../_components/MetalBorder.module.css';
   background-color: var(--color-highlight);
   color: var(--color-highlight-text);
 }

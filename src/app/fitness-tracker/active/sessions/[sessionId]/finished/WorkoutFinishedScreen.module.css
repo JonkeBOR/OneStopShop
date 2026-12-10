@@ -10,7 +10,7 @@
 }
 
 .panel {
-  composes: metalBorder from '../../../../../../features/fitness-tracker/components/MetalBorder.module.css';
+  composes: metalBorder from '../../../../_components/MetalBorder.module.css';
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
