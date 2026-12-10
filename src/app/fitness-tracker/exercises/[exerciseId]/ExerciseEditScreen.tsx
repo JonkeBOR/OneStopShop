@@ -14,8 +14,8 @@ import {
   type ExerciseChart,
   type ExerciseMetric,
   exerciseMetrics,
-} from '@/features/fitness-tracker/domain/progress-chart';
-import type { BodyPartView, ExerciseUsage } from '@/features/fitness-tracker/domain/types';
+} from '@/domain/progress-chart';
+import type { BodyPartView, ExerciseUsage } from '@/domain/types';
 import { fitnessStrings } from '@/lib/strings/fitness';
 import styles from './ExerciseEditScreen.module.css';
 

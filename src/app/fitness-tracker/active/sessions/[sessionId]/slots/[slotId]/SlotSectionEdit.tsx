@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { Screen } from '@/features/fitness-tracker/components/Screen';
 import { useSetDrafts } from '@/features/fitness-tracker/components/useSetDrafts';
 import { VariantPicker } from '@/features/fitness-tracker/components/VariantPicker';
-import type { SessionSlotSettings } from '@/features/fitness-tracker/domain/types';
+import type { SessionSlotSettings } from '@/domain/types';
 import { fitnessStrings } from '@/lib/strings/fitness';
 import styles from './SlotSectionEdit.module.css';
 

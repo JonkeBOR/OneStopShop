@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useCallback, useRef, useState } from 'react';
 import { fitnessErrorStrings } from '@/lib/strings/fitness';
-import { type FitnessErrorCode, isFitnessErrorCode } from '../domain/errors';
+import { type FitnessErrorCode, isFitnessErrorCode } from '@/domain/errors';
 
 type Method = 'POST' | 'PATCH' | 'PUT' | 'DELETE';
 

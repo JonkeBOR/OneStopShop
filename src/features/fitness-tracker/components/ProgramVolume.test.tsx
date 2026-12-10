@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { type BodyPart, bodyPartIds } from '../domain/body-part';
-import type { BodyPartView } from '../domain/types';
+import { type BodyPart, bodyPartIds } from '@/domain/body-part';
+import type { BodyPartView } from '@/domain/types';
 import { type BlockVolume, ProgramVolume } from './ProgramVolume';
 
 const bodyParts: BodyPartView[] = bodyPartIds.map((id) => ({ id, name: `Name of ${id}` }));

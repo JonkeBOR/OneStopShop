@@ -7,8 +7,8 @@ import type {
   PlannedSetView,
   Program,
   SetLog,
-} from '../domain/types';
-import { gramsToKg } from '../domain/values';
+} from '@/domain/types';
+import { gramsToKg } from '@/domain/values';
 import type {
   bodyweightEntries,
   cycles,

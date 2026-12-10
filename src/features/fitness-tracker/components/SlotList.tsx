@@ -1,6 +1,6 @@
 'use client';
 
-import type { SlotView } from '../domain/types';
+import type { SlotView } from '@/domain/types';
 import { SlotRow } from './SlotRow';
 import { SortableList } from './SortableList';
 

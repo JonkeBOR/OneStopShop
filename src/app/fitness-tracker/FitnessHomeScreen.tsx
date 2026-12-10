@@ -6,8 +6,8 @@ import { WeighInRow } from '@/features/fitness-tracker/components/WeighInRow';
 import {
   chartRanges,
   type BodyweightChart,
-} from '@/features/fitness-tracker/domain/progress-chart';
-import type { TrainingOverview } from '@/features/fitness-tracker/domain/types';
+} from '@/domain/progress-chart';
+import type { TrainingOverview } from '@/domain/types';
 import { featureStrings } from '@/lib/strings/features';
 import { fitnessStrings } from '@/lib/strings/fitness';
 import styles from './FitnessHomeScreen.module.css';

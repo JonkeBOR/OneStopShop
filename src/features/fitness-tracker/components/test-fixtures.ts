@@ -1,4 +1,4 @@
-import type { Program, SessionView, TrainingOverview } from '../domain/types';
+import type { Program, SessionView, TrainingOverview } from '@/domain/types';
 
 export function overviewFixture(overrides: Partial<TrainingOverview> = {}): TrainingOverview {
   return {

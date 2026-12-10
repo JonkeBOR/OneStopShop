@@ -3,9 +3,9 @@ import {
   affirmationsPerCategory,
   type AffirmationCategory,
   type AffirmationSet,
-} from '../domain/affirmation';
-import type { Result } from '../domain/result';
-import type { ExerciseVariant, Program, TrainingOverview } from '../domain/types';
+} from '@/domain/affirmation';
+import type { Result } from '@/domain/result';
+import type { ExerciseVariant, Program, TrainingOverview } from '@/domain/types';
 import type { Database } from '@/lib/server/database';
 import { addExercise, listExercises } from './exercises';
 import { addExerciseSlot, addWorkout, createProgram } from './programs';

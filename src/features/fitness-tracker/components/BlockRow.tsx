@@ -2,7 +2,7 @@
 
 import { useId, useState } from 'react';
 import { fitnessStrings } from '@/lib/strings/fitness';
-import type { BlockView } from '../domain/types';
+import type { BlockView } from '@/domain/types';
 import { ConfirmActionButton } from './ConfirmActionButton';
 import { InlineError } from './InlineError';
 import styles from './BlockRow.module.css';

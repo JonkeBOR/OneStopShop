@@ -6,7 +6,7 @@ import {
   parseAffirmationSet,
   type AffirmationCategory,
   type AffirmationSet,
-} from '../domain/affirmation';
+} from '@/domain/affirmation';
 
 export type Sleep = (milliseconds: number) => Promise<void>;
 

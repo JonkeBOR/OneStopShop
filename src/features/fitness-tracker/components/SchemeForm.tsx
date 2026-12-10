@@ -2,8 +2,8 @@
 
 import { useState } from 'react';
 import { fitnessStrings } from '@/lib/strings/fitness';
-import { quickFill, removesWeightedSets } from '../domain/prescription-edit';
-import type { PlannedSetView } from '../domain/types';
+import { quickFill, removesWeightedSets } from '@/domain/prescription-edit';
+import type { PlannedSetView } from '@/domain/types';
 import { ConditionalConfirmButton } from './ConditionalConfirmButton';
 import styles from './SchemeForm.module.css';
 

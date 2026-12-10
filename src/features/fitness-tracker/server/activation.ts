@@ -1,10 +1,10 @@
 import 'server-only';
 import { asc, eq } from 'drizzle-orm';
 import type { Database } from '@/lib/server/database';
-import { isActivatable } from '../domain/program';
-import { decideSkip } from '../domain/progression';
-import { fail, type Result, succeed } from '../domain/result';
-import type { Cycle } from '../domain/types';
+import { isActivatable } from '@/domain/program';
+import { decideSkip } from '@/domain/progression';
+import { fail, type Result, succeed } from '@/domain/result';
+import type { Cycle } from '@/domain/types';
 import { runBatch } from './batch';
 import { closeInProgressStatements, startPassStatements } from './cycle-statements';
 import { toCycle } from './mapping';

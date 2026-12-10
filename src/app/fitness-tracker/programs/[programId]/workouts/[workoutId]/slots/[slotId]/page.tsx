@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { exercisesAvailableFor } from '@/features/fitness-tracker/domain/exercise';
+import { exercisesAvailableFor } from '@/domain/exercise';
 import { listExercises } from '@/features/fitness-tracker/server/exercises';
 import { requireFitnessContext } from '@/features/fitness-tracker/server/page-context';
 import { getProgram } from '@/features/fitness-tracker/server/programs';

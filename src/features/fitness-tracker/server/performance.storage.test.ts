@@ -1,6 +1,6 @@
 import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { groupByBlockAcrossPasses } from '../domain/history';
+import { groupByBlockAcrossPasses } from '@/domain/history';
 import { activateProgram } from './activation';
 import { addExercise } from './exercises';
 import { getExerciseHistory } from './history';

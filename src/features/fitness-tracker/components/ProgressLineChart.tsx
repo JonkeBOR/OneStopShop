@@ -19,8 +19,8 @@ import {
   formatChartDateWithYear,
   type ProgramBand,
   tickFormatterFor,
-} from '../domain/progress-chart';
-import { formatKg } from '../domain/values';
+} from '@/domain/progress-chart';
+import { formatKg } from '@/domain/values';
 import styles from './ProgressLineChart.module.css';
 
 type ProgressLineChartProps = {

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useId, useState } from 'react';
 import { fitnessStrings } from '@/lib/strings/fitness';
-import type { Exercise } from '../domain/types';
+import type { Exercise } from '@/domain/types';
 import styles from './ExerciseList.module.css';
 
 type ExerciseListProps = { exercises: readonly Exercise[] };

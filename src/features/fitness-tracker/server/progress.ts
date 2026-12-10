@@ -1,8 +1,8 @@
 import 'server-only';
 import { and, asc, eq, sql } from 'drizzle-orm';
 import type { Database } from '@/lib/server/database';
-import type { ProgramSession } from '../domain/progress-chart';
-import type { RecordedVariant } from '../domain/types';
+import type { ProgramSession } from '@/domain/progress-chart';
+import type { RecordedVariant } from '@/domain/types';
 import { toExerciseVariant } from './mapping';
 import { exerciseVariants, exercises, programs, workoutSessions } from './schema';
 

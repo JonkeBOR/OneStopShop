@@ -4,7 +4,7 @@ import { FinishWorkoutButton } from '@/features/fitness-tracker/components/Finis
 import { Screen } from '@/features/fitness-tracker/components/Screen';
 import { SessionBody } from '@/features/fitness-tracker/components/SessionBody';
 import { useSetLogging } from '@/features/fitness-tracker/components/useSetLogging';
-import type { SessionView } from '@/features/fitness-tracker/domain/types';
+import type { SessionView } from '@/domain/types';
 import { fitnessStrings } from '@/lib/strings/fitness';
 
 type WorkoutSessionScreenProps = { session: SessionView };

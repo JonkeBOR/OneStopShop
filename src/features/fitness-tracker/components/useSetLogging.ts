@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useState } from 'react';
-import type { SetLog } from '../domain/types';
+import type { SetLog } from '@/domain/types';
 
 export type LoggedValues = Pick<SetLog, 'reps' | 'weightKg'>;
 

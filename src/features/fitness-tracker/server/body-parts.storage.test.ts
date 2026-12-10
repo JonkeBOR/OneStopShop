@@ -1,6 +1,6 @@
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { bodyPartIds } from '../domain/body-part';
+import { bodyPartIds } from '@/domain/body-part';
 import {
   linkBodyPart,
   listBodyParts,

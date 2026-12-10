@@ -1,7 +1,7 @@
 'use client';
 
-import type { BodyPartLink } from '../domain/body-part';
-import type { BodyPartView } from '../domain/types';
+import type { BodyPartLink } from '@/domain/body-part';
+import type { BodyPartView } from '@/domain/types';
 import { AnatomyChart } from './AnatomyChart';
 import { InlineError } from './InlineError';
 import { useBodyPartLinks } from './useBodyPartLinks';

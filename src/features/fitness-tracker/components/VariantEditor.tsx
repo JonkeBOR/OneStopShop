@@ -1,4 +1,4 @@
-import type { ExerciseVariant } from '@/features/fitness-tracker/domain/types';
+import type { ExerciseVariant } from '@/domain/types';
 import { fitnessStrings } from '@/lib/strings/fitness';
 import { AddNameForm } from './AddNameForm';
 import { ConfirmActionButton } from './ConfirmActionButton';

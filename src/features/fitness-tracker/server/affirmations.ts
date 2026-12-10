@@ -1,14 +1,14 @@
 import 'server-only';
 import { asc, eq, max } from 'drizzle-orm';
 import type { Database } from '@/lib/server/database';
-import { sessionAchievement } from '../domain/achievement';
+import { sessionAchievement } from '@/domain/achievement';
 import {
   affirmationCategories,
   type AffirmationCategory,
   type AffirmationSet,
   pickAffirmation,
-} from '../domain/affirmation';
-import type { SessionView } from '../domain/types';
+} from '@/domain/affirmation';
+import type { SessionView } from '@/domain/types';
 import { chunkRows, runBatch } from './batch';
 import { getPreviousBests } from './history';
 import { affirmations } from './schema';

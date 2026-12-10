@@ -1,10 +1,10 @@
 import 'server-only';
 import { and, asc, count, eq, inArray, isNotNull, isNull, type SQL, sql } from 'drizzle-orm';
 import type { Database } from '@/lib/server/database';
-import { fail, type Result, succeed } from '../domain/result';
-import type { ExerciseVariant } from '../domain/types';
-import { nameKey, parseName } from '../domain/values';
-import { decideVariantRemoval, decideVariantSwitch, fallbackVariantId } from '../domain/variant';
+import { fail, type Result, succeed } from '@/domain/result';
+import type { ExerciseVariant } from '@/domain/types';
+import { nameKey, parseName } from '@/domain/values';
+import { decideVariantRemoval, decideVariantSwitch, fallbackVariantId } from '@/domain/variant';
 import { chunkIds, runBatch, type Statement } from './batch';
 import { toExerciseVariant } from './mapping';
 import {

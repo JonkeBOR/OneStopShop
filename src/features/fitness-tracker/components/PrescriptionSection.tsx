@@ -8,9 +8,9 @@ import {
   quickFill,
   removeLastSet,
   removesWeightedSets,
-} from '../domain/prescription-edit';
-import type { PlannedSetView } from '../domain/types';
-import { formatKg } from '../domain/values';
+} from '@/domain/prescription-edit';
+import type { PlannedSetView } from '@/domain/types';
+import { formatKg } from '@/domain/values';
 import { ConditionalConfirmButton } from './ConditionalConfirmButton';
 import { InlineError } from './InlineError';
 import styles from './PrescriptionSection.module.css';

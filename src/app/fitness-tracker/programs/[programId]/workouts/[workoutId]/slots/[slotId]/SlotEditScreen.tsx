@@ -4,7 +4,7 @@ import { PrescriptionSection } from '@/features/fitness-tracker/components/Presc
 import { ReplaceExercise } from '@/features/fitness-tracker/components/ReplaceExercise';
 import { Screen } from '@/features/fitness-tracker/components/Screen';
 import { UniformPrescriptionSection } from '@/features/fitness-tracker/components/UniformPrescriptionSection';
-import type { BlockView, Exercise, SlotView } from '@/features/fitness-tracker/domain/types';
+import type { BlockView, Exercise, SlotView } from '@/domain/types';
 import { fitnessStrings } from '@/lib/strings/fitness';
 import styles from './SlotEditScreen.module.css';
 

@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Exercise } from '@/features/fitness-tracker/domain/types';
+import type { Exercise } from '@/domain/types';
 import { fitnessStrings } from '@/lib/strings/fitness';
 import { ExercisesScreen } from './ExercisesScreen';
 

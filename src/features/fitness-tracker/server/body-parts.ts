@@ -6,9 +6,9 @@ import {
   type BodyPartLink,
   type BodyPartRole,
   bodyPartIds,
-} from '../domain/body-part';
-import { fail, type Result, succeed } from '../domain/result';
-import type { BodyPartView } from '../domain/types';
+} from '@/domain/body-part';
+import { fail, type Result, succeed } from '@/domain/result';
+import type { BodyPartView } from '@/domain/types';
 import {
   bodyParts,
   exerciseBodyParts,

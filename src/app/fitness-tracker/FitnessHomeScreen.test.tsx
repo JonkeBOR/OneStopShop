@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import type { BodyweightChart } from '@/features/fitness-tracker/domain/progress-chart';
+import type { BodyweightChart } from '@/domain/progress-chart';
 import { overviewFixture } from '@/features/fitness-tracker/components/test-fixtures';
 import { featureStrings } from '@/lib/strings/features';
 import { fitnessStrings } from '@/lib/strings/fitness';

@@ -9,8 +9,8 @@ import {
 } from '../exercises';
 import type { FitnessRequestContext } from '../fitness-route';
 import { hasKey, readBoolean, readJson, readString, respond, respondEmpty } from '../http';
-import { isBodyPart, isBodyPartRole } from '../../domain/body-part';
-import { fail } from '../../domain/result';
+import { isBodyPart, isBodyPartRole } from '@/domain/body-part';
+import { fail } from '@/domain/result';
 
 export async function handleAddExercise({
   db,

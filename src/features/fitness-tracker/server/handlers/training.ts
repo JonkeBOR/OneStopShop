@@ -1,6 +1,6 @@
 import 'server-only';
-import { isPlannedSetLogged } from '../../domain/logging';
-import { fail, succeed } from '../../domain/result';
+import { isPlannedSetLogged } from '@/domain/logging';
+import { fail, succeed } from '@/domain/result';
 import type { FitnessRequestContext } from '../fitness-route';
 import {
   hasKey,

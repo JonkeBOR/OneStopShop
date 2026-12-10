@@ -2,7 +2,7 @@ import 'server-only';
 import { and, asc, count, eq, inArray, isNull, ne, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/sqlite-core';
 import type { Database } from '@/lib/server/database';
-import { canUseInSlot } from '../domain/exercise';
+import { canUseInSlot } from '@/domain/exercise';
 import {
   carriedWeightsBySet,
   draftsForNewBlock,
@@ -11,12 +11,12 @@ import {
   planPrescriptionChange,
   reorder,
   validateBlockCount,
-} from '../domain/program';
-import { reevaluateAfterEdit } from '../domain/progression';
-import { fail, type Result, succeed } from '../domain/result';
-import type { Program, ProgramSummary } from '../domain/types';
-import { isNameTaken, parseName } from '../domain/values';
-import type { ParkedWeight } from '../domain/variant';
+} from '@/domain/program';
+import { reevaluateAfterEdit } from '@/domain/progression';
+import { fail, type Result, succeed } from '@/domain/result';
+import type { Program, ProgramSummary } from '@/domain/types';
+import { isNameTaken, parseName } from '@/domain/values';
+import type { ParkedWeight } from '@/domain/variant';
 import { chunkIds, chunkRows, runBatch, type Statement } from './batch';
 import { insertCycleStatement, startPassStatements } from './cycle-statements';
 import { type ProgramRows, toProgram } from './mapping';

@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useId, useState } from 'react';
 import { fitnessStrings } from '@/lib/strings/fitness';
-import type { Exercise } from '../domain/types';
+import type { Exercise } from '@/domain/types';
 import { ConfirmActionButton } from './ConfirmActionButton';
 import styles from './ReplaceExercise.module.css';
 

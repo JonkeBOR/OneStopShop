@@ -1,5 +1,5 @@
 import 'server-only';
-import { fail, succeed } from '../../domain/result';
+import { fail, succeed } from '@/domain/result';
 import type { FitnessRequestContext } from '../fitness-route';
 import {
   hasKey,

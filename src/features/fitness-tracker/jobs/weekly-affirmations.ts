@@ -1,6 +1,6 @@
 import type { GenerateJson } from '@/lib/gemini/client';
 import type { Database } from '@/lib/server/create-database';
-import { affirmationWeekStart } from '../domain/affirmation';
+import { affirmationWeekStart } from '@/domain/affirmation';
 import { readAffirmationSetGeneratedAt, replaceAffirmationSet } from '../server/affirmations';
 import { type Sleep, writeAffirmationSet } from './affirmation-writer';
 

@@ -3,8 +3,8 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { fitnessStrings } from '@/lib/strings/fitness';
-import { summarize } from '../domain/prescription-edit';
-import type { SlotView } from '../domain/types';
+import { summarize } from '@/domain/prescription-edit';
+import type { SlotView } from '@/domain/types';
 import { ConfirmDialog } from './ConfirmDialog';
 import { InlineError } from './InlineError';
 import styles from './SlotRow.module.css';

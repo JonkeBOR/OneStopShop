@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { fitnessStrings } from '@/lib/strings/fitness';
-import type { PlannedSetView } from '../domain/types';
+import type { PlannedSetView } from '@/domain/types';
 import { ActionButton } from './ActionButton';
 import { InlineError } from './InlineError';
 import styles from './PeriodizationToggle.module.css';

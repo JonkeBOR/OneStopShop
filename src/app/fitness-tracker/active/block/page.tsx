@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import { parseCompletedBlock } from '@/features/fitness-tracker/domain/values';
+import { parseCompletedBlock } from '@/domain/values';
 import { requireFitnessContext } from '@/features/fitness-tracker/server/page-context';
 import { readTimeZone } from '@/features/fitness-tracker/server/time-zone';
 import { getTrainingOverview } from '@/features/fitness-tracker/server/training';

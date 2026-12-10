@@ -1,4 +1,4 @@
-import type { FitnessErrorCode } from '@/features/fitness-tracker/domain/errors';
+import type { FitnessErrorCode } from '@/domain/errors';
 
 export const fitnessStrings = {
   common: {

@@ -7,9 +7,9 @@ import {
   type BodyPartRole,
   bodyPartRoles,
   isBodyPartRole,
-} from '../domain/body-part';
-import type { BodyPartView } from '../domain/types';
-import type { VolumeLevel } from '../domain/volume';
+} from '@/domain/body-part';
+import type { BodyPartView } from '@/domain/types';
+import type { VolumeLevel } from '@/domain/volume';
 import styles from './AnatomyChart.module.css';
 import {
   type AnatomyMuscle,

@@ -2,7 +2,7 @@
 
 import { useId, useState } from 'react';
 import { fitnessStrings } from '@/lib/strings/fitness';
-import type { ExerciseVariant } from '../domain/types';
+import type { ExerciseVariant } from '@/domain/types';
 import { InlineError } from './InlineError';
 import { useFitnessAction } from './useFitnessAction';
 import styles from './VariantPicker.module.css';

@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { type FormEvent, useId, useState } from 'react';
 import { fitnessStrings } from '@/lib/strings/fitness';
-import type { Exercise } from '../domain/types';
+import type { Exercise } from '@/domain/types';
 import styles from './AddSlotForm.module.css';
 import { InlineError } from './InlineError';
 import { readId } from './read-id';

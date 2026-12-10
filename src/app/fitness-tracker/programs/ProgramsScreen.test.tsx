@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import type { ProgramSummary } from '@/features/fitness-tracker/domain/types';
+import type { ProgramSummary } from '@/domain/types';
 import { fitnessStrings } from '@/lib/strings/fitness';
 import { ProgramsScreen } from './ProgramsScreen';
 

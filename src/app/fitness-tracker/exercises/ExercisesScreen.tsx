@@ -1,7 +1,7 @@
 import { AddLink } from '@/features/fitness-tracker/components/AddLink';
 import { ExerciseList } from '@/features/fitness-tracker/components/ExerciseList';
 import { Screen } from '@/features/fitness-tracker/components/Screen';
-import type { Exercise } from '@/features/fitness-tracker/domain/types';
+import type { Exercise } from '@/domain/types';
 import { fitnessStrings } from '@/lib/strings/fitness';
 
 type ExercisesScreenProps = { exercises: readonly Exercise[] };

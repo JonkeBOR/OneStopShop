@@ -1,10 +1,10 @@
 import 'server-only';
 import { and, asc, eq } from 'drizzle-orm';
 import type { Database } from '@/lib/server/database';
-import { decideRecordBodyweight, weighInStatus } from '../domain/bodyweight';
-import { fail, type Result, succeed } from '../domain/result';
-import type { BodyweightEntry } from '../domain/types';
-import { localDate } from '../domain/values';
+import { decideRecordBodyweight, weighInStatus } from '@/domain/bodyweight';
+import { fail, type Result, succeed } from '@/domain/result';
+import type { BodyweightEntry } from '@/domain/types';
+import { localDate } from '@/domain/values';
 import { isUniqueConstraintViolation } from './batch';
 import { toBodyweightEntry } from './mapping';
 import { bodyweightEntries } from './schema';

@@ -2,7 +2,7 @@
 
 import { type FormEvent, useId, useState } from 'react';
 import { fitnessErrorStrings, fitnessStrings } from '@/lib/strings/fitness';
-import { formatKg, parseKgInput } from '../domain/values';
+import { formatKg, parseKgInput } from '@/domain/values';
 import { InlineError } from './InlineError';
 import { useFitnessAction } from './useFitnessAction';
 import styles from './WeighInRow.module.css';

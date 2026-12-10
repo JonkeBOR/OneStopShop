@@ -3,8 +3,8 @@
 import { Check } from 'lucide-react';
 import { useState } from 'react';
 import { fitnessErrorStrings, fitnessStrings } from '@/lib/strings/fitness';
-import type { SessionPlannedSet, SetLog } from '../domain/types';
-import { formatKg, parseKgInput } from '../domain/values';
+import type { SessionPlannedSet, SetLog } from '@/domain/types';
+import { formatKg, parseKgInput } from '@/domain/values';
 import { InlineError } from './InlineError';
 import styles from './SetRow.module.css';
 import { useFitnessAction } from './useFitnessAction';

@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import { fitnessStrings } from '@/lib/strings/fitness';
-import type { PlannedSetView } from '../domain/types';
-import { formatKg } from '../domain/values';
+import type { PlannedSetView } from '@/domain/types';
+import { formatKg } from '@/domain/values';
 import { SchemeForm } from './SchemeForm';
 import styles from './UniformPrescriptionSection.module.css';
 

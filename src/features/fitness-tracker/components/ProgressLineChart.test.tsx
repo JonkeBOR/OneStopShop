@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fitnessStrings } from '@/lib/strings/fitness';
-import type { ChartDomain, ChartPoint } from '../domain/progress-chart';
+import type { ChartDomain, ChartPoint } from '@/domain/progress-chart';
 import { ProgressLineChart } from './ProgressLineChart';
 
 class ResizeObserverStub {

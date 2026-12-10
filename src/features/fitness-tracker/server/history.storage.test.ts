@@ -1,7 +1,7 @@
 import { eq, inArray } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { exerciseVariantKey } from '../domain/achievement';
-import type { Program, SessionView } from '../domain/types';
+import { exerciseVariantKey } from '@/domain/achievement';
+import type { Program, SessionView } from '@/domain/types';
 import { activateProgram } from './activation';
 import { addExercise, archiveExercise, deleteExercise, listExercises } from './exercises';
 import { getExerciseHistory, getPreviousBests } from './history';

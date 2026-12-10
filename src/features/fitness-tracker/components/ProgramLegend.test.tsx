@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { fitnessStrings } from '@/lib/strings/fitness';
-import type { LegendEntry } from '../domain/progress-chart';
+import type { LegendEntry } from '@/domain/progress-chart';
 import { ProgramLegend } from './ProgramLegend';
 
 const entries: LegendEntry[] = [

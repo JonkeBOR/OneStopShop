@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { SessionSlotSettings } from '@/features/fitness-tracker/domain/types';
+import type { SessionSlotSettings } from '@/domain/types';
 import { fitnessErrorStrings, fitnessStrings } from '@/lib/strings/fitness';
 import { SlotSectionEdit } from './SlotSectionEdit';
 

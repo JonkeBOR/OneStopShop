@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { fitnessErrorCodes } from '../domain/errors';
-import { fail, succeed } from '../domain/result';
+import { fitnessErrorCodes } from '@/domain/errors';
+import { fail, succeed } from '@/domain/result';
 import {
   authorize,
   errorResponse,

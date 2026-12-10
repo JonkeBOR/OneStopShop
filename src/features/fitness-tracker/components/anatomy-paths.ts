@@ -1,4 +1,4 @@
-import type { BodyPart } from '../domain/body-part';
+import type { BodyPart } from '@/domain/body-part';
 
 export type AnatomyTone = 'body' | 'detail' | 'shade';
 

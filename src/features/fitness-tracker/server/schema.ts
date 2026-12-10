@@ -8,8 +8,8 @@ import {
   text,
   uniqueIndex,
 } from 'drizzle-orm/sqlite-core';
-import { affirmationCategories } from '../domain/affirmation';
-import { bodyPartIds, bodyPartRoles } from '../domain/body-part';
+import { affirmationCategories } from '@/domain/affirmation';
+import { bodyPartIds, bodyPartRoles } from '@/domain/body-part';
 
 export const sessionStatuses = ['in_progress', 'finished'] as const;
 

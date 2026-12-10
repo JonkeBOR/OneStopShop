@@ -4,7 +4,7 @@ import {
   localDay,
   parseChartRange,
   parseExerciseMetric,
-} from '@/features/fitness-tracker/domain/progress-chart';
+} from '@/domain/progress-chart';
 import { listBodyParts } from '@/features/fitness-tracker/server/body-parts';
 import { getExerciseUsage } from '@/features/fitness-tracker/server/exercises';
 import { getExerciseHistory } from '@/features/fitness-tracker/server/history';

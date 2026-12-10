@@ -1,8 +1,8 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { bodyPartIds } from '@/features/fitness-tracker/domain/body-part';
-import type { ExerciseChart } from '@/features/fitness-tracker/domain/progress-chart';
-import type { BodyPartView, ExerciseUsage } from '@/features/fitness-tracker/domain/types';
+import { bodyPartIds } from '@/domain/body-part';
+import type { ExerciseChart } from '@/domain/progress-chart';
+import type { BodyPartView, ExerciseUsage } from '@/domain/types';
 import { fitnessErrorStrings, fitnessStrings } from '@/lib/strings/fitness';
 import { ExerciseEditScreen } from './ExerciseEditScreen';
 

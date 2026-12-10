@@ -1,6 +1,6 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { GeminiOutcome, GenerateJson } from '@/lib/gemini/client';
-import type { AffirmationSet } from '../domain/affirmation';
+import type { AffirmationSet } from '@/domain/affirmation';
 import {
   readAffirmations,
   readAffirmationSetGeneratedAt,

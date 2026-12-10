@@ -3,7 +3,7 @@ import { NewNameForm } from '@/features/fitness-tracker/components/NewNameForm';
 import { RenameForm } from '@/features/fitness-tracker/components/RenameForm';
 import { Screen } from '@/features/fitness-tracker/components/Screen';
 import { SlotList } from '@/features/fitness-tracker/components/SlotList';
-import type { WorkoutView } from '@/features/fitness-tracker/domain/types';
+import type { WorkoutView } from '@/domain/types';
 import { fitnessStrings } from '@/lib/strings/fitness';
 import styles from './WorkoutEditScreen.module.css';
 

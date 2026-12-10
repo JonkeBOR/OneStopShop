@@ -1,6 +1,6 @@
 import Link from 'next/link';
-import type { TrainingOverview } from '../domain/types';
-import { formatShortDate } from '../domain/values';
+import type { TrainingOverview } from '@/domain/types';
+import { formatShortDate } from '@/domain/values';
 import { fitnessStrings } from '@/lib/strings/fitness';
 import styles from './BlockWorkoutRow.module.css';
 import { StartWorkoutButton } from './StartWorkoutButton';

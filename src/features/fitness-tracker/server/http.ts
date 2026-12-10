@@ -1,7 +1,7 @@
 import 'server-only';
 import type { SessionClaims } from '@/lib/session-token';
-import type { FitnessErrorCode } from '../domain/errors';
-import { fail, type Result, succeed } from '../domain/result';
+import type { FitnessErrorCode } from '@/domain/errors';
+import { fail, type Result, succeed } from '@/domain/result';
 
 const badRequestCodes: readonly FitnessErrorCode[] = [
   'invalid-body',

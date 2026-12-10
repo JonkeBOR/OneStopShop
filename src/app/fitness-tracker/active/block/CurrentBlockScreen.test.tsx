@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { overviewFixture } from '@/features/fitness-tracker/components/test-fixtures';
-import type { TrainingOverview } from '@/features/fitness-tracker/domain/types';
+import type { TrainingOverview } from '@/domain/types';
 import { fitnessStrings } from '@/lib/strings/fitness';
 import { CurrentBlockScreen } from './CurrentBlockScreen';
 

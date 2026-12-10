@@ -1,8 +1,8 @@
 import { and, asc, eq, inArray } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { fail } from '../domain/result';
-import type { Program } from '../domain/types';
-import { maxNameLength } from '../domain/values';
+import { fail } from '@/domain/result';
+import type { Program } from '@/domain/types';
+import { maxNameLength } from '@/domain/values';
 import { activateProgram } from './activation';
 import { runBatch } from './batch';
 import { ensureProfile } from './profile';

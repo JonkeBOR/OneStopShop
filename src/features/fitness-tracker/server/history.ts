@@ -5,9 +5,9 @@ import {
   bestEstimatedOneRepMaxKg,
   exerciseVariantKey,
   type PreviousBests,
-} from '../domain/achievement';
-import { fail, type Result, succeed } from '../domain/result';
-import type { Exercise, SessionView, SetLog } from '../domain/types';
+} from '@/domain/achievement';
+import { fail, type Result, succeed } from '@/domain/result';
+import type { Exercise, SessionView, SetLog } from '@/domain/types';
 import { toExercise, toSetLog } from './mapping';
 import { exercises, setLogs, workoutSessions } from './schema';
 

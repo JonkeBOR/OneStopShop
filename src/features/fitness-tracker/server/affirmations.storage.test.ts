@@ -2,8 +2,8 @@ import { readFile, readdir } from 'node:fs/promises';
 import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Database } from '@/lib/server/database';
-import type { AffirmationCategory } from '../domain/affirmation';
-import type { Program, SessionView } from '../domain/types';
+import type { AffirmationCategory } from '@/domain/affirmation';
+import type { Program, SessionView } from '@/domain/types';
 import { activateProgram } from './activation';
 import {
   finishedSessionAffirmation,

@@ -1,8 +1,8 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { fitnessStrings } from '@/lib/strings/fitness';
-import { bodyPartIds } from '../domain/body-part';
-import type { BodyPartView } from '../domain/types';
+import { bodyPartIds } from '@/domain/body-part';
+import type { BodyPartView } from '@/domain/types';
 import { AnatomyChart } from './AnatomyChart';
 
 function descriptionOf(element: Element): string | null {

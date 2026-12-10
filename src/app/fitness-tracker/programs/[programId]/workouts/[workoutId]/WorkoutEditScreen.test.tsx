@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { programFixture } from '@/features/fitness-tracker/components/test-fixtures';
-import type { WorkoutView } from '@/features/fitness-tracker/domain/types';
+import type { WorkoutView } from '@/domain/types';
 import { fitnessErrorStrings, fitnessStrings } from '@/lib/strings/fitness';
 import { WorkoutEditScreen } from './WorkoutEditScreen';
 

@@ -2,9 +2,9 @@
 
 import { useId, useState } from 'react';
 import { fitnessStrings } from '@/lib/strings/fitness';
-import { type BodyPart, bodyPartIds } from '../domain/body-part';
-import type { BlockView, BodyPartView } from '../domain/types';
-import { type VolumeLevel, volumeLevel, volumeLevels } from '../domain/volume';
+import { type BodyPart, bodyPartIds } from '@/domain/body-part';
+import type { BlockView, BodyPartView } from '@/domain/types';
+import { type VolumeLevel, volumeLevel, volumeLevels } from '@/domain/volume';
 import { type AnatomyLegendEntry, AnatomyChart, type Highlight } from './AnatomyChart';
 import styles from './ProgramVolume.module.css';
 

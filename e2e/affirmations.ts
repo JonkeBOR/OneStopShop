@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import {
   affirmationCategories,
   type AffirmationCategory,
-} from '@/features/fitness-tracker/domain/affirmation';
+} from '@/domain/affirmation';
 
 type SeededSet = Readonly<Record<AffirmationCategory, readonly string[]>>;
 

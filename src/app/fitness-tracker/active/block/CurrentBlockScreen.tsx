@@ -1,6 +1,6 @@
 import { BlockWorkoutRow } from '@/features/fitness-tracker/components/BlockWorkoutRow';
 import { Screen } from '@/features/fitness-tracker/components/Screen';
-import type { TrainingOverview } from '@/features/fitness-tracker/domain/types';
+import type { TrainingOverview } from '@/domain/types';
 import { fitnessStrings } from '@/lib/strings/fitness';
 import styles from './CurrentBlockScreen.module.css';
 

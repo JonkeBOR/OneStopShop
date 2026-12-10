@@ -8,9 +8,9 @@ import { ProgramVolume } from '@/features/fitness-tracker/components/ProgramVolu
 import { RenameForm } from '@/features/fitness-tracker/components/RenameForm';
 import { Screen } from '@/features/fitness-tracker/components/Screen';
 import { WorkoutList } from '@/features/fitness-tracker/components/WorkoutList';
-import type { BodyPartLink } from '@/features/fitness-tracker/domain/body-part';
-import type { BlockView, BodyPartView, Program } from '@/features/fitness-tracker/domain/types';
-import { weeklyVolume } from '@/features/fitness-tracker/domain/volume';
+import type { BodyPartLink } from '@/domain/body-part';
+import type { BlockView, BodyPartView, Program } from '@/domain/types';
+import { weeklyVolume } from '@/domain/volume';
 import { fitnessStrings } from '@/lib/strings/fitness';
 import styles from './ProgramEditScreen.module.css';
 

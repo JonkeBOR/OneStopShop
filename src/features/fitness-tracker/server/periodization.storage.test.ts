@@ -1,6 +1,6 @@
 import { and, eq, inArray } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import type { Program } from '../domain/types';
+import type { Program } from '@/domain/types';
 import { activateProgram, skipToBlock } from './activation';
 import { ensureProfile } from './profile';
 import {

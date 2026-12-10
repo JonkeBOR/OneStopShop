@@ -1,5 +1,5 @@
 import { fitnessStrings } from '@/lib/strings/fitness';
-import type { LegendEntry } from '../domain/progress-chart';
+import type { LegendEntry } from '@/domain/progress-chart';
 import styles from './ProgramLegend.module.css';
 
 type ProgramLegendProps = { entries: readonly LegendEntry[] };

@@ -2,7 +2,7 @@
 
 import { useCallback, useRef, useState } from 'react';
 import { fitnessErrorStrings } from '@/lib/strings/fitness';
-import type { BodyPart, BodyPartLink, BodyPartRole } from '../domain/body-part';
+import type { BodyPart, BodyPartLink, BodyPartRole } from '@/domain/body-part';
 import { errorCodeOf } from './useFitnessAction';
 
 type Roles = Partial<Record<BodyPart, BodyPartRole>>;

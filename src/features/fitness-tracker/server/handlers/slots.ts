@@ -1,6 +1,6 @@
 import 'server-only';
-import { quickFill } from '../../domain/prescription-edit';
-import { fail, succeed } from '../../domain/result';
+import { quickFill } from '@/domain/prescription-edit';
+import { fail, succeed } from '@/domain/result';
 import type { FitnessRequestContext } from '../fitness-route';
 import {
   type JsonBody,

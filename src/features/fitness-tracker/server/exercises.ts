@@ -1,10 +1,10 @@
 import 'server-only';
 import { and, asc, eq, isNull, ne } from 'drizzle-orm';
 import type { Database } from '@/lib/server/database';
-import { fail, type Result, succeed } from '../domain/result';
-import type { Exercise, ExerciseUsage } from '../domain/types';
-import { nameKey, parseName } from '../domain/values';
-import { defaultVariantName } from '../domain/variant';
+import { fail, type Result, succeed } from '@/domain/result';
+import type { Exercise, ExerciseUsage } from '@/domain/types';
+import { nameKey, parseName } from '@/domain/values';
+import { defaultVariantName } from '@/domain/variant';
 import { isUniqueConstraintViolation, runBatch } from './batch';
 import { inChartOrder } from './body-parts';
 import { toExercise } from './mapping';

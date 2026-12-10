@@ -1,7 +1,7 @@
 import 'server-only';
 import { eq } from 'drizzle-orm';
 import type { Database } from '@/lib/server/database';
-import type { Profile } from '../domain/types';
+import type { Profile } from '@/domain/types';
 import { profiles } from './schema';
 
 export async function ensureProfile(
