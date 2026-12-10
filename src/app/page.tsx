@@ -1,5 +1,5 @@
 import { features } from '@/lib/features';
-import { requireSession } from '@/lib/server/session-cookie';
+import { requireSession } from '@/application/auth/session-cookie';
 import { LandingScreen } from './LandingScreen';
 
 export default async function LandingPage() {

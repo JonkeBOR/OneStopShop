@@ -28,13 +28,13 @@ Both Workers bind the same D1 database as `DB`, with the same `database_id`. `jo
 has no `migrations_dir`. Migrations stay owned by the root `wrangler.jsonc` and run once, in CI,
 before either Worker deploys.
 
-### Jobs are plain functions, and `jobs/` is only the adapter
+### Jobs are plain functions, and `src/worker/` is only the adapter
 
 A job is a platform-agnostic function that lives with its feature, e.g.
-`src/features/fitness-tracker/jobs/weekly-affirmations.ts`. It takes its database, generator,
+`src/application/fitness-tracker/jobs/weekly-affirmations.ts`. It takes its database, generator,
 clock and sleep as arguments, so storage tests run it without Cloudflare, Google or real waits.
 
-`jobs/` holds two files:
+`src/worker/` holds two files, and `jobs/` keeps only the Worker's `wrangler.jsonc` and `.dev.vars`:
 
 - `worker.ts` is the Cloudflare adapter. Its `scheduled` handler takes the time from
   `controller.scheduledTime`, not `new Date()`, and runs the cron's jobs inside `ctx.waitUntil`.
@@ -43,7 +43,7 @@ clock and sleep as arguments, so storage tests run it without Cloudflare, Google
   jobs one after another, logs each failure by job name and carries on, and an unknown cron logs a
   warning.
 
-A move off Workers replaces `jobs/worker.ts` and nothing else. A Vitest test checks that the crons
+A move off Workers replaces `src/worker/worker.ts` and nothing else. A Vitest test checks that the crons
 in `jobs/wrangler.jsonc` match the keys of `jobsBySchedule` exactly.
 
 ### One cron per schedule, never per job
@@ -53,10 +53,10 @@ future job that needs a daily run joins `0 3 * * *`.
 
 ### Bundling outside Next
 
-Wrangler bundles `jobs/worker.ts` with esbuild and resolves the `@/` paths from `tsconfig.json`.
+Wrangler bundles `src/worker/worker.ts` with esbuild and resolves the `@/` paths from `tsconfig.json`.
 `server-only` throws outside Next's server build, so `jobs/wrangler.jsonc` aliases it to its empty
-module. `createDatabase` and `Database` live in `src/lib/server/create-database.ts`, apart from
-`getDatabase` in `database.ts`, which imports OpenNext. The Gemini client in `src/lib/gemini/` takes
+module. `createDatabase` and `Database` live in `src/infrastructure/db/client.ts`, apart from
+`getDatabase` in `src/application/database.ts`, which imports OpenNext. The Gemini client in `src/infrastructure/gemini/` takes
 its config as an argument and never reads `process.env`.
 
 A dry run alone doesn't catch an accidental OpenNext import: it bundles fine and only throws at run

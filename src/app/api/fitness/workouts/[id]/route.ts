@@ -1,8 +1,8 @@
-import { fitnessRoute } from '@/features/fitness-tracker/server/fitness-route';
+import { fitnessRoute } from '@/application/fitness-tracker/fitness-route';
 import {
   handleRemoveWorkout,
   handleUpdateWorkout,
-} from '@/features/fitness-tracker/server/handlers/programs';
+} from '@/application/fitness-tracker/handlers/programs';
 
 export const PATCH = fitnessRoute(handleUpdateWorkout);
 export const DELETE = fitnessRoute(handleRemoveWorkout);

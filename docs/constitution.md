@@ -83,7 +83,7 @@ Testing: **Vitest** for unit tests and **Playwright** (mobile WebKit) for end-to
 Components that take server-built props, as recorded in `docs/architecture/011-progress-charts.md`.
 Scheduled work: **Cloudflare Cron Triggers** on the jobs Worker in `jobs/`, as recorded in
 `docs/architecture/014-scheduled-jobs.md`. AI text: the **Gemini Developer API** free tier, called
-only from the jobs Worker through `src/lib/gemini/client.ts`, as recorded in
+only from the jobs Worker through `src/infrastructure/gemini/client.ts`, as recorded in
 `docs/architecture/015-weekly-affirmation-categories.md`; never a paid tier. Google Sheets and the Google Sheets API are not part of the stack. Any change to this stack is a
 deliberate architectural decision and MUST be reflected here and in `docs/architecture/`.
 

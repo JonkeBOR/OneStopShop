@@ -1,4 +1,4 @@
-import { fitnessRoute } from '@/features/fitness-tracker/server/fitness-route';
-import { handleSwitchVariant } from '@/features/fitness-tracker/server/handlers/variants';
+import { fitnessRoute } from '@/application/fitness-tracker/fitness-route';
+import { handleSwitchVariant } from '@/application/fitness-tracker/handlers/variants';
 
 export const PUT = fitnessRoute(handleSwitchVariant);

@@ -1,5 +1,3 @@
-import type { FitnessErrorCode } from '@/features/fitness-tracker/domain/errors';
-
 export const fitnessStrings = {
   common: {
     cancel: 'Cancel',
@@ -304,7 +302,7 @@ export const fitnessStrings = {
   },
 } as const;
 
-export const fitnessErrorStrings: Record<FitnessErrorCode, string> = {
+export const fitnessErrorStrings = {
   unauthorized: 'Your session has ended. Sign in again.',
   unexpected: 'Something went wrong. Try again.',
   'not-found': 'That could not be found.',
@@ -341,4 +339,4 @@ export const fitnessErrorStrings: Record<FitnessErrorCode, string> = {
     'A set is already logged for this exercise, so its variant cannot be changed in this workout.',
   'variant-changed': 'This exercise was switched to another variant. The page has been refreshed.',
   'last-variant': 'An exercise needs at least one variant.',
-};
+} as const;

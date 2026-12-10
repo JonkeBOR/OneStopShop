@@ -1,4 +1,4 @@
-import { handleRecordBodyweight } from '@/features/fitness-tracker/server/handlers/bodyweight';
-import { fitnessRoute } from '@/features/fitness-tracker/server/fitness-route';
+import { handleRecordBodyweight } from '@/application/fitness-tracker/handlers/bodyweight';
+import { fitnessRoute } from '@/application/fitness-tracker/fitness-route';
 
 export const POST = fitnessRoute(handleRecordBodyweight);

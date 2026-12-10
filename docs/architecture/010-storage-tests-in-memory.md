@@ -24,13 +24,13 @@ on Vitest 5.
 
 ### Locally, an in-memory SQLite behind a D1-shaped adapter
 
-`src/features/fitness-tracker/server/sqlite-d1-binding.ts` wraps a `DatabaseSync` from
+`src/infrastructure/db/sqlite-d1-binding.ts` wraps a `DatabaseSync` from
 `node:sqlite`, built into Node 24, and exposes the part of the D1 binding that drizzle's D1 driver
 calls: `prepare`, `bind`, `all`, `run`, `raw`, `first` and `batch`. `createDatabase` and the driver
 are used unchanged, so the operations under test run the same code path as in the Worker.
 
 `openTestDatabase()` gives each test file its own `:memory:` database with every file in
-`migrations/` applied in filename order. `openEmptyTestDatabase(name)` gives the migration tests an
+`src/infrastructure/db/migrations/` applied in filename order. `openEmptyTestDatabase(name)` gives the migration tests an
 empty one. Files run in parallel with Vitest's defaults; there is no global setup and no state on
 disk.
 

@@ -21,7 +21,7 @@
       "binding": "DB",
       "database_name": "onestopshop",
       "database_id": "0bb2542d-a2e1-48da-9530-1aaafcea0fe7",
-      "migrations_dir": "migrations",
+      "migrations_dir": "src/infrastructure/db/migrations",
     },
   ],
   "vars": {

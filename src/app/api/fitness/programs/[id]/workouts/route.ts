@@ -1,4 +1,4 @@
-import { fitnessRoute } from '@/features/fitness-tracker/server/fitness-route';
-import { handleAddWorkout } from '@/features/fitness-tracker/server/handlers/programs';
+import { fitnessRoute } from '@/application/fitness-tracker/fitness-route';
+import { handleAddWorkout } from '@/application/fitness-tracker/handlers/programs';
 
 export const POST = fitnessRoute(handleAddWorkout);

@@ -1,8 +1,8 @@
-import { fitnessRoute } from '@/features/fitness-tracker/server/fitness-route';
+import { fitnessRoute } from '@/application/fitness-tracker/fitness-route';
 import {
   handleLabelBlock,
   handleRemoveBlock,
-} from '@/features/fitness-tracker/server/handlers/programs';
+} from '@/application/fitness-tracker/handlers/programs';
 
 export const PATCH = fitnessRoute(handleLabelBlock);
 export const DELETE = fitnessRoute(handleRemoveBlock);

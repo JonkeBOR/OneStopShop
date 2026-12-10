@@ -32,7 +32,7 @@ than loading whole configs and stack traces into context.
 | Tool                   | Purpose                                                                     |
 | ---------------------- | --------------------------------------------------------------------------- |
 | Prettier               | All formatting; ESLint never fights it (`eslint-config-prettier` runs last) |
-| ESLint 9 (flat config) | Correctness and convention rules, including the `docs/01` rules             |
+| ESLint 9 (flat config) | Correctness and convention rules, including the `docs/01` rules and the layer import boundaries of ADR 016 |
 | TypeScript             | Type checking via `tsc --noEmit`; the app is never built by these scripts   |
 | Wrangler               | `jobs-bundle.ps1`: a dry-run deploy of the jobs Worker in `jobs/`           |
 | Vitest                 | Unit tests (node and jsdom projects) and storage tests against local D1     |

@@ -2,7 +2,7 @@
   "$schema": "../node_modules/wrangler/config-schema.json",
   "name": "onestopshop-jobs",
   "account_id": "2c9deedd46d8135271fef57c6854e55c",
-  "main": "worker.ts",
+  "main": "../src/worker/worker.ts",
   "compatibility_date": "2026-10-01",
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": false,
