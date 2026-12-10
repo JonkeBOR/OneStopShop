@@ -1,6 +1,5 @@
-import 'server-only';
 import type { BatchItem } from 'drizzle-orm/batch';
-import type { Database } from '@/lib/server/database';
+import type { Database } from '@/infrastructure/db/client';
 
 const maxBoundParameters = 100;
 

@@ -1,13 +1,13 @@
 import 'server-only';
 import { and, asc, eq, isNull, ne } from 'drizzle-orm';
-import type { Database } from '@/lib/server/database';
+import type { Database } from '@/infrastructure/db/client';
 import { fail, type Result, succeed } from '@/domain/result';
 import type { Exercise, ExerciseUsage } from '@/domain/types';
 import { nameKey, parseName } from '@/domain/values';
 import { defaultVariantName } from '@/domain/variant';
-import { isUniqueConstraintViolation, runBatch } from './batch';
+import { isUniqueConstraintViolation, runBatch } from '@/infrastructure/db/batch';
 import { inChartOrder } from './body-parts';
-import { toExercise } from './mapping';
+import { toExercise } from '@/infrastructure/db/mapping';
 import {
   exerciseBodyParts,
   exerciseSlots,
@@ -16,7 +16,7 @@ import {
   programs,
   setLogs,
   workouts,
-} from './schema';
+} from '@/infrastructure/db/schema';
 import { listActiveVariants } from './variants';
 
 type NameError = 'name-required' | 'name-too-long' | 'name-taken';

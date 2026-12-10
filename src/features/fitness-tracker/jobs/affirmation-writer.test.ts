@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
-import type { GeminiOutcome, GenerateJson } from '@/lib/gemini/client';
+import type { GeminiOutcome, GenerateJson } from '@/infrastructure/gemini/client';
 import { affirmationCategories, type AffirmationCategory } from '@/domain/affirmation';
 import {
   affirmationResponseSchema,

@@ -1,6 +1,6 @@
 import { runWeeklyAffirmations } from '@/features/fitness-tracker/jobs/weekly-affirmations';
-import { geminiGenerator, readGeminiConfig } from '@/lib/gemini/client';
-import { createDatabase } from '@/lib/server/create-database';
+import { geminiGenerator, readGeminiConfig } from '@/infrastructure/gemini/client';
+import { createDatabase } from '@/infrastructure/db/client';
 
 export type JobsEnv = { DB: unknown; GEMINI_API_KEY?: string; GEMINI_ENABLED?: string };
 

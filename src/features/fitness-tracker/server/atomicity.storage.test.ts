@@ -2,8 +2,8 @@ import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { activateProgram } from './activation';
 import { ensureProfile } from './profile';
-import { cycles, plannedSets, setLogs, workoutSessions } from './schema';
-import { openTestDatabase, type TestDatabase } from './storage-test-database';
+import { cycles, plannedSets, setLogs, workoutSessions } from '@/infrastructure/db/schema';
+import { openTestDatabase, type TestDatabase } from '@/infrastructure/db/storage-test-database';
 import { createProgramFromSpec, expectOk, messagesOf, rejectionOf } from './storage-test-support';
 import { finishWorkout, logSet, startWorkout } from './training';
 

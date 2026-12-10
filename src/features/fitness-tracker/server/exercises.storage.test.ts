@@ -9,9 +9,9 @@ import {
   unarchiveExercise,
 } from './exercises';
 import { ensureProfile } from './profile';
-import { exerciseSlots, exerciseVariants } from './schema';
+import { exerciseSlots, exerciseVariants } from '@/infrastructure/db/schema';
 import { createProgramFromSpec, defaultVariantOf, expectOk } from './storage-test-support';
-import { openTestDatabase, type TestDatabase } from './storage-test-database';
+import { openTestDatabase, type TestDatabase } from '@/infrastructure/db/storage-test-database';
 import { logSet, startWorkout } from './training';
 import { addVariant, listActiveVariants, removeVariant, renameVariant } from './variants';
 

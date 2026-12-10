@@ -1,13 +1,13 @@
 import 'server-only';
 import { and, asc, eq } from 'drizzle-orm';
-import type { Database } from '@/lib/server/database';
+import type { Database } from '@/infrastructure/db/client';
 import { decideRecordBodyweight, weighInStatus } from '@/domain/bodyweight';
 import { fail, type Result, succeed } from '@/domain/result';
 import type { BodyweightEntry } from '@/domain/types';
 import { localDate } from '@/domain/values';
-import { isUniqueConstraintViolation } from './batch';
-import { toBodyweightEntry } from './mapping';
-import { bodyweightEntries } from './schema';
+import { isUniqueConstraintViolation } from '@/infrastructure/db/batch';
+import { toBodyweightEntry } from '@/infrastructure/db/mapping';
+import { bodyweightEntries } from '@/infrastructure/db/schema';
 
 async function entryExists(db: Database, profileId: string, entryDate: string): Promise<boolean> {
   const [row] = await db

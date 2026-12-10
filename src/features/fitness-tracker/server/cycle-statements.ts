@@ -1,8 +1,8 @@
 import 'server-only';
 import { and, eq, sql } from 'drizzle-orm';
-import type { Database } from '@/lib/server/database';
-import type { Statement } from './batch';
-import { cycles, workoutSessions } from './schema';
+import type { Database } from '@/infrastructure/db/client';
+import type { Statement } from '@/infrastructure/db/batch';
+import { cycles, workoutSessions } from '@/infrastructure/db/schema';
 
 export function closeInProgressStatements(db: Database, programId: string, now: Date): Statement[] {
   return [

@@ -33,6 +33,8 @@ export default defineConfig({
           environment: 'node',
           include: [
             'src/lib/**/*.test.ts',
+            'src/domain/**/*.test.ts',
+            'src/infrastructure/**/*.test.ts',
             'src/app/api/**/*.test.ts',
             'src/features/**/*.test.ts',
             'jobs/**/*.test.ts',

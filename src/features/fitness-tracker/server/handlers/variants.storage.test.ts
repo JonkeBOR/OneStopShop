@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { activateProgram } from '../activation';
 import { ensureProfile } from '../profile';
-import { openTestDatabase, type TestDatabase } from '../storage-test-database';
+import { openTestDatabase, type TestDatabase } from '@/infrastructure/db/storage-test-database';
 import { createProgramFromSpec, defaultVariantOf, expectOk } from '../storage-test-support';
 import { logSet, startWorkout } from '../training';
 import { addVariant } from '../variants';

@@ -1,5 +1,5 @@
 import 'server-only';
-import type { Database } from '@/lib/server/database';
+import type { Database } from '@/infrastructure/db/client';
 import { getDatabase } from '@/lib/server/database';
 import { getSession } from '@/lib/server/session-cookie';
 import { authorize, errorResponse } from './http';

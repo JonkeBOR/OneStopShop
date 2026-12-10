@@ -33,8 +33,8 @@ import {
   setPrescription,
   setSlotOptional,
 } from './programs';
-import { plannedSets, setLogs, workoutSessions } from './schema';
-import { openTestDatabase, type TestDatabase } from './storage-test-database';
+import { plannedSets, setLogs, workoutSessions } from '@/infrastructure/db/schema';
+import { openTestDatabase, type TestDatabase } from '@/infrastructure/db/storage-test-database';
 import { createProgramFromSpec, expectOk } from './storage-test-support';
 import { finishWorkout, getSession, logSet, startWorkout } from './training';
 

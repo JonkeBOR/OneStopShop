@@ -3,7 +3,7 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { cache } from 'react';
 import { type SessionClaims, verifySessionToken } from '@/lib/session-token';
-import { getConfig } from './config';
+import { getConfig } from '@/infrastructure/config';
 
 export const sessionCookieName = 'session';
 export const oauthStateCookieName = 'oauth_state';

@@ -1,5 +1,3 @@
-import 'server-only';
-
 export type Config = {
   googleClientId: string;
   googleClientSecret: string;

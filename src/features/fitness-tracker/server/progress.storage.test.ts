@@ -1,10 +1,10 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { activateProgram } from './activation';
 import { ensureProfile } from './profile';
-import { workoutSessions } from './schema';
+import { workoutSessions } from '@/infrastructure/db/schema';
 import { listAllVariants, listProgramSessions } from './progress';
 import { deleteProgram } from './programs';
-import { openTestDatabase, type TestDatabase } from './storage-test-database';
+import { openTestDatabase, type TestDatabase } from '@/infrastructure/db/storage-test-database';
 import {
   createProgramFromSpec,
   defaultVariantOf,

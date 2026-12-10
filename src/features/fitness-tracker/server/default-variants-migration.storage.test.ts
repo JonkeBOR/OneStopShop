@@ -1,8 +1,8 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { Database } from '@/lib/server/database';
-import { openEmptyTestDatabase } from './storage-test-database';
+import type { Database } from '@/infrastructure/db/client';
+import { openEmptyTestDatabase } from '@/infrastructure/db/storage-test-database';
 import { messagesOf, rejectionOf } from './storage-test-support';
 
 const statementBreakpoint = '--> statement-breakpoint';

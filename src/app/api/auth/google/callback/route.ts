@@ -1,5 +1,5 @@
 import type { NextRequest } from 'next/server';
-import { getConfig } from '@/lib/server/config';
+import { getConfig } from '@/infrastructure/config';
 import { callbackUrl, completeSignIn, createGoogleClient } from '@/lib/server/google-sign-in';
 
 export async function GET(request: NextRequest): Promise<Response> {

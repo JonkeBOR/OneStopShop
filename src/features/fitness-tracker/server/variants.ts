@@ -1,12 +1,12 @@
 import 'server-only';
 import { and, asc, count, eq, inArray, isNotNull, isNull, type SQL, sql } from 'drizzle-orm';
-import type { Database } from '@/lib/server/database';
+import type { Database } from '@/infrastructure/db/client';
 import { fail, type Result, succeed } from '@/domain/result';
 import type { ExerciseVariant } from '@/domain/types';
 import { nameKey, parseName } from '@/domain/values';
 import { decideVariantRemoval, decideVariantSwitch, fallbackVariantId } from '@/domain/variant';
-import { chunkIds, runBatch, type Statement } from './batch';
-import { toExerciseVariant } from './mapping';
+import { chunkIds, runBatch, type Statement } from '@/infrastructure/db/batch';
+import { toExerciseVariant } from '@/infrastructure/db/mapping';
 import {
   exerciseSlots,
   exerciseVariants,
@@ -15,7 +15,7 @@ import {
   plannedSetVariantWeights,
   setLogs,
   workoutSessions,
-} from './schema';
+} from '@/infrastructure/db/schema';
 
 export async function listActiveVariants(
   db: Database,

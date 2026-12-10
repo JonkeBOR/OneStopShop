@@ -1,9 +1,9 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { Database } from '@/lib/server/database';
-import { workoutSessions } from './schema';
-import { openEmptyTestDatabase } from './storage-test-database';
+import type { Database } from '@/infrastructure/db/client';
+import { workoutSessions } from '@/infrastructure/db/schema';
+import { openEmptyTestDatabase } from '@/infrastructure/db/storage-test-database';
 
 const statementBreakpoint = '--> statement-breakpoint';
 const dropMigration = '0014_drop_session_affirmation_columns.sql';

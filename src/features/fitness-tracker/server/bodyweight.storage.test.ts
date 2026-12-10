@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { getWeighInStatus, listBodyweight, recordBodyweight } from './bodyweight';
 import { ensureProfile } from './profile';
-import { openTestDatabase, type TestDatabase } from './storage-test-database';
+import { openTestDatabase, type TestDatabase } from '@/infrastructure/db/storage-test-database';
 import { expectOk } from './storage-test-support';
 
 describe('bodyweight', () => {

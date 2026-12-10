@@ -4,8 +4,8 @@ import type { Program } from '@/domain/types';
 import { activateProgram, pauseActiveProgram, skipToBlock } from './activation';
 import { ensureProfile } from './profile';
 import { getProgram, listPrograms, setSlotOptional } from './programs';
-import { cycles, setLogs, workoutSessions } from './schema';
-import { openTestDatabase, type TestDatabase } from './storage-test-database';
+import { cycles, setLogs, workoutSessions } from '@/infrastructure/db/schema';
+import { openTestDatabase, type TestDatabase } from '@/infrastructure/db/storage-test-database';
 import {
   activeOverview,
   createProgramFromSpec,

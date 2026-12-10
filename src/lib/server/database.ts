@@ -1,6 +1,6 @@
 import 'server-only';
 import { getCloudflareContext } from '@opennextjs/cloudflare';
-import { createDatabase, type Database } from './create-database';
+import { createDatabase, type Database } from '@/infrastructure/db/client';
 
 export { createDatabase, type Database };
 

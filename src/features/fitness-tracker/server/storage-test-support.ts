@@ -6,7 +6,7 @@ import {
 } from '@/domain/affirmation';
 import type { Result } from '@/domain/result';
 import type { ExerciseVariant, Program, TrainingOverview } from '@/domain/types';
-import type { Database } from '@/lib/server/database';
+import type { Database } from '@/infrastructure/db/client';
 import { addExercise, listExercises } from './exercises';
 import { addExerciseSlot, addWorkout, createProgram } from './programs';
 import { finishWorkout, getTrainingOverview, startWorkout } from './training';

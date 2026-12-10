@@ -4,8 +4,8 @@ import type { Program, SessionView } from '@/domain/types';
 import { activateProgram } from './activation';
 import { ensureProfile } from './profile';
 import { getProgram } from './programs';
-import { cycles, plannedSets, plannedSetVariantWeights, setLogs } from './schema';
-import { openTestDatabase, type TestDatabase } from './storage-test-database';
+import { cycles, plannedSets, plannedSetVariantWeights, setLogs } from '@/infrastructure/db/schema';
+import { openTestDatabase, type TestDatabase } from '@/infrastructure/db/storage-test-database';
 import {
   createProgramFromSpec,
   defaultVariantOf,

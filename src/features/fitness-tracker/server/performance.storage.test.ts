@@ -5,8 +5,8 @@ import { activateProgram } from './activation';
 import { addExercise } from './exercises';
 import { getExerciseHistory } from './history';
 import { ensureProfile } from './profile';
-import { plannedSets } from './schema';
-import { openTestDatabase, type TestDatabase } from './storage-test-database';
+import { plannedSets } from '@/infrastructure/db/schema';
+import { openTestDatabase, type TestDatabase } from '@/infrastructure/db/storage-test-database';
 import { createProgramFromSpec, expectOk } from './storage-test-support';
 import { startWorkout } from './training';
 

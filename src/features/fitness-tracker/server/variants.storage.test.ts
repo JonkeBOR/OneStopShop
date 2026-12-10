@@ -4,11 +4,16 @@ import { fail } from '@/domain/result';
 import type { Program } from '@/domain/types';
 import { maxNameLength } from '@/domain/values';
 import { activateProgram } from './activation';
-import { runBatch } from './batch';
+import { runBatch } from '@/infrastructure/db/batch';
 import { ensureProfile } from './profile';
-import { exerciseVariants, plannedSets, plannedSetVariantWeights, setLogs } from './schema';
+import {
+  exerciseVariants,
+  plannedSets,
+  plannedSetVariantWeights,
+  setLogs,
+} from '@/infrastructure/db/schema';
 import { createProgramFromSpec, defaultVariantOf, expectOk } from './storage-test-support';
-import { openTestDatabase, type TestDatabase } from './storage-test-database';
+import { openTestDatabase, type TestDatabase } from '@/infrastructure/db/storage-test-database';
 import { finishWorkout, getSession, logSet, startWorkout } from './training';
 import {
   addVariant,

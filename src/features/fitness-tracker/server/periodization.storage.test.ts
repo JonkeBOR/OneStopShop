@@ -9,8 +9,8 @@ import {
   setSlotPeriodization,
   setUniformPrescription,
 } from './programs';
-import { plannedSets, plannedSetVariantWeights } from './schema';
-import { openTestDatabase, type TestDatabase } from './storage-test-database';
+import { plannedSets, plannedSetVariantWeights } from '@/infrastructure/db/schema';
+import { openTestDatabase, type TestDatabase } from '@/infrastructure/db/storage-test-database';
 import { createProgramFromSpec, defaultVariantOf, expectOk } from './storage-test-support';
 import { finishWorkout, logSet, startWorkout } from './training';
 import { addVariant, renameVariant } from './variants';

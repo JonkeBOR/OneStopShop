@@ -4,7 +4,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { safeReturnTo } from '@/lib/return-to';
 import type { SignInError } from '@/lib/sign-in-error';
 import { signSessionToken, sessionLifetimeSeconds } from '@/lib/session-token';
-import type { Config } from './config';
+import type { Config } from '@/infrastructure/config';
 import {
   cookieAttributes,
   oauthReturnToCookieName,

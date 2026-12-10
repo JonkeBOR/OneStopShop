@@ -1,6 +1,6 @@
 import 'server-only';
 import { and, eq } from 'drizzle-orm';
-import type { Database } from '@/lib/server/database';
+import type { Database } from '@/infrastructure/db/client';
 import {
   type BodyPart,
   type BodyPartLink,
@@ -16,7 +16,7 @@ import {
   exercises,
   programs,
   workouts,
-} from './schema';
+} from '@/infrastructure/db/schema';
 
 export function inChartOrder<T>(items: readonly T[], idOf: (item: T) => BodyPart): T[] {
   return items.toSorted(

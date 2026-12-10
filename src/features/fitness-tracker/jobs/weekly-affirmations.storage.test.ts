@@ -1,13 +1,13 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { GeminiOutcome, GenerateJson } from '@/lib/gemini/client';
+import type { GeminiOutcome, GenerateJson } from '@/infrastructure/gemini/client';
 import type { AffirmationSet } from '@/domain/affirmation';
 import {
   readAffirmations,
   readAffirmationSetGeneratedAt,
   replaceAffirmationSet,
 } from '../server/affirmations';
-import { affirmations } from '../server/schema';
-import { openTestDatabase, type TestDatabase } from '../server/storage-test-database';
+import { affirmations } from '@/infrastructure/db/schema';
+import { openTestDatabase, type TestDatabase } from '@/infrastructure/db/storage-test-database';
 import { affirmationSetOf } from '../server/storage-test-support';
 import type { Sleep } from './affirmation-writer';
 import { runWeeklyAffirmations } from './weekly-affirmations';

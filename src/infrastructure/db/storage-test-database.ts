@@ -1,5 +1,5 @@
 import { readdir, readFile, rm } from 'node:fs/promises';
-import { createDatabase, type Database } from '@/lib/server/database';
+import { createDatabase, type Database } from '@/infrastructure/db/client';
 import { openSqliteD1Binding } from './sqlite-d1-binding';
 
 export type TestDatabase = {

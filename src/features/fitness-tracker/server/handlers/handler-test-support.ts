@@ -1,4 +1,4 @@
-import type { Database } from '@/lib/server/database';
+import type { Database } from '@/infrastructure/db/client';
 import type { FitnessRequestContext } from '../fitness-route';
 
 export function handlerContext(input: {

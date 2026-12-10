@@ -29,8 +29,8 @@ import {
   trainingBlocks,
   workoutSessions,
   workouts,
-} from './schema';
-import { openTestDatabase, type TestDatabase } from './storage-test-database';
+} from '@/infrastructure/db/schema';
+import { openTestDatabase, type TestDatabase } from '@/infrastructure/db/storage-test-database';
 import {
   createProgramFromSpec,
   defaultVariantOf,

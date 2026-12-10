@@ -1,6 +1,6 @@
 import 'server-only';
 import { asc, eq, max } from 'drizzle-orm';
-import type { Database } from '@/lib/server/database';
+import type { Database } from '@/infrastructure/db/client';
 import { sessionAchievement } from '@/domain/achievement';
 import {
   affirmationCategories,
@@ -9,9 +9,9 @@ import {
   pickAffirmation,
 } from '@/domain/affirmation';
 import type { SessionView } from '@/domain/types';
-import { chunkRows, runBatch } from './batch';
+import { chunkRows, runBatch } from '@/infrastructure/db/batch';
 import { getPreviousBests } from './history';
-import { affirmations } from './schema';
+import { affirmations } from '@/infrastructure/db/schema';
 import { countEarlierSessionsThisWeek } from './training';
 
 export async function readAffirmations(

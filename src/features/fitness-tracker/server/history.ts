@@ -1,6 +1,6 @@
 import 'server-only';
 import { and, asc, desc, eq, inArray, lt, ne, sql } from 'drizzle-orm';
-import type { Database } from '@/lib/server/database';
+import type { Database } from '@/infrastructure/db/client';
 import {
   bestEstimatedOneRepMaxKg,
   exerciseVariantKey,
@@ -8,8 +8,8 @@ import {
 } from '@/domain/achievement';
 import { fail, type Result, succeed } from '@/domain/result';
 import type { Exercise, SessionView, SetLog } from '@/domain/types';
-import { toExercise, toSetLog } from './mapping';
-import { exercises, setLogs, workoutSessions } from './schema';
+import { toExercise, toSetLog } from '@/infrastructure/db/mapping';
+import { exercises, setLogs, workoutSessions } from '@/infrastructure/db/schema';
 
 export async function getExerciseHistory(
   db: Database,

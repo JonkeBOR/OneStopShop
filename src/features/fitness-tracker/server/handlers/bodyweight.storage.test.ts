@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { ensureProfile } from '../profile';
-import { openTestDatabase, type TestDatabase } from '../storage-test-database';
+import { openTestDatabase, type TestDatabase } from '@/infrastructure/db/storage-test-database';
 import { handlerContext, jsonOf } from './handler-test-support';
 import { handleRecordBodyweight } from './bodyweight';
 

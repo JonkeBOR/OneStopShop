@@ -9,9 +9,9 @@ import {
 } from './body-parts';
 import { addExercise, archiveExercise, deleteExercise, getExerciseUsage } from './exercises';
 import { ensureProfile } from './profile';
-import { exerciseBodyParts } from './schema';
+import { exerciseBodyParts } from '@/infrastructure/db/schema';
 import { createProgramFromSpec, expectOk } from './storage-test-support';
-import { openTestDatabase, type TestDatabase } from './storage-test-database';
+import { openTestDatabase, type TestDatabase } from '@/infrastructure/db/storage-test-database';
 
 describe('body parts', () => {
   let testDatabase: TestDatabase;

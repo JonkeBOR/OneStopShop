@@ -1,15 +1,15 @@
 import 'server-only';
 import { asc, eq } from 'drizzle-orm';
-import type { Database } from '@/lib/server/database';
+import type { Database } from '@/infrastructure/db/client';
 import { isActivatable } from '@/domain/program';
 import { decideSkip } from '@/domain/progression';
 import { fail, type Result, succeed } from '@/domain/result';
 import type { Cycle } from '@/domain/types';
-import { runBatch } from './batch';
+import { runBatch } from '@/infrastructure/db/batch';
 import { closeInProgressStatements, startPassStatements } from './cycle-statements';
-import { toCycle } from './mapping';
+import { toCycle } from '@/infrastructure/db/mapping';
 import { loadProgramRows } from './programs';
-import { cycles, profiles, trainingBlocks } from './schema';
+import { cycles, profiles, trainingBlocks } from '@/infrastructure/db/schema';
 
 async function activeProgramIdOf(db: Database, profileId: string): Promise<string | null> {
   const [profile] = await db

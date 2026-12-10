@@ -1,15 +1,15 @@
 import 'server-only';
 import { and, asc, count, eq, gte, isNull, lt, or, sql } from 'drizzle-orm';
-import type { Database } from '@/lib/server/database';
+import type { Database } from '@/infrastructure/db/client';
 import { affirmationWeekStart } from '@/domain/affirmation';
 import { decideLogSet, prefill } from '@/domain/logging';
 import { blockStatuses, decideAfterFinish } from '@/domain/progression';
 import { fail, type Result, succeed } from '@/domain/result';
 import { decideStartWorkout, suggestedNextWorkout, workoutStatuses } from '@/domain/session';
 import type { SessionSlotSettings, SessionView, SetLog, TrainingOverview } from '@/domain/types';
-import { isUniqueConstraintViolation, runBatch, type Statement } from './batch';
+import { isUniqueConstraintViolation, runBatch, type Statement } from '@/infrastructure/db/batch';
 import { startPassStatements } from './cycle-statements';
-import { type BlockRow, type CycleRow, toExercise, toSetLog } from './mapping';
+import { type BlockRow, type CycleRow, toExercise, toSetLog } from '@/infrastructure/db/mapping';
 import {
   cycles,
   exerciseSlots,
@@ -21,7 +21,7 @@ import {
   trainingBlocks,
   workoutSessions,
   workouts,
-} from './schema';
+} from '@/infrastructure/db/schema';
 import { listActiveVariants } from './variants';
 
 type ActiveContext = {

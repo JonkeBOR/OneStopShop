@@ -4,7 +4,7 @@ import { activateProgram } from '../activation';
 import { addExercise, archiveExercise } from '../exercises';
 import { ensureProfile } from '../profile';
 import { addWorkout, createProgram, getProgram } from '../programs';
-import { openTestDatabase, type TestDatabase } from '../storage-test-database';
+import { openTestDatabase, type TestDatabase } from '@/infrastructure/db/storage-test-database';
 import { createProgramFromSpec, expectOk } from '../storage-test-support';
 import { logSet, startWorkout } from '../training';
 import { handlerContext, jsonOf } from './handler-test-support';

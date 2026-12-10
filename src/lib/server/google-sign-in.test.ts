@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { NextRequest } from 'next/server';
 import { describe, expect, test } from 'vitest';
 import { verifySessionToken } from '@/lib/session-token';
-import type { Config } from './config';
+import type { Config } from '@/infrastructure/config';
 import {
   type GoogleClient,
   callbackUrl,

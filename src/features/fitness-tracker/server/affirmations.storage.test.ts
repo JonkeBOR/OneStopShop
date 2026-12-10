@@ -1,7 +1,7 @@
 import { readFile, readdir } from 'node:fs/promises';
 import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Database } from '@/lib/server/database';
+import type { Database } from '@/infrastructure/db/client';
 import type { AffirmationCategory } from '@/domain/affirmation';
 import type { Program, SessionView } from '@/domain/types';
 import { activateProgram } from './activation';
@@ -12,12 +12,12 @@ import {
   replaceAffirmationSet,
 } from './affirmations';
 import { ensureProfile } from './profile';
-import { affirmations } from './schema';
+import { affirmations } from '@/infrastructure/db/schema';
 import {
   openEmptyTestDatabase,
   openTestDatabase,
   type TestDatabase,
-} from './storage-test-database';
+} from '@/infrastructure/db/storage-test-database';
 import {
   affirmationSetOf,
   createProgramFromSpec,

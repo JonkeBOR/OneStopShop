@@ -1,10 +1,10 @@
 import 'server-only';
 import { and, asc, eq, sql } from 'drizzle-orm';
-import type { Database } from '@/lib/server/database';
+import type { Database } from '@/infrastructure/db/client';
 import type { ProgramSession } from '@/domain/progress-chart';
 import type { RecordedVariant } from '@/domain/types';
-import { toExerciseVariant } from './mapping';
-import { exerciseVariants, exercises, programs, workoutSessions } from './schema';
+import { toExerciseVariant } from '@/infrastructure/db/mapping';
+import { exerciseVariants, exercises, programs, workoutSessions } from '@/infrastructure/db/schema';
 
 export async function listProgramSessions(
   db: Database,

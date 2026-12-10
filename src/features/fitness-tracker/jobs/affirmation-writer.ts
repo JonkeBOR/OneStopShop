@@ -1,4 +1,4 @@
-import type { GeminiOutcome, GeminiSchema, GenerateJson } from '@/lib/gemini/client';
+import type { GeminiOutcome, GeminiSchema, GenerateJson } from '@/infrastructure/gemini/client';
 import {
   affirmationCategories,
   affirmationMaxWords,

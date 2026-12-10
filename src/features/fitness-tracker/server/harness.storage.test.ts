@@ -1,8 +1,8 @@
 import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { isUniqueConstraintViolation } from './batch';
-import { exercises, profiles } from './schema';
-import { openTestDatabase, type TestDatabase } from './storage-test-database';
+import { isUniqueConstraintViolation } from '@/infrastructure/db/batch';
+import { exercises, profiles } from '@/infrastructure/db/schema';
+import { openTestDatabase, type TestDatabase } from '@/infrastructure/db/storage-test-database';
 import { messagesOf, rejectionOf } from './storage-test-support';
 
 const expectedTables = [
