@@ -1,7 +1,3 @@
-import type { NextRequest } from 'next/server';
-import { getConfig } from '@/infrastructure/config';
-import { callbackUrl, createGoogleClient, startSignIn } from '@/application/auth/google-sign-in';
+import { handleSignInStart } from '@/application/auth/sign-in-handlers';
 
-export function GET(request: NextRequest): Response {
-  return startSignIn(request, createGoogleClient(getConfig(), callbackUrl(request)));
-}
+export const GET = handleSignInStart;

@@ -1,6 +1,6 @@
 #!/usr/bin/env pwsh
 
-# Runs ESLint over the repository and prints a compact result.
+# Runs ESLint over the repository, then the folder structure check, and prints a compact result.
 #
 # Usage: ./scripts/lint.ps1 [-Fix] [-Json] [-Path <paths>] [-MaxIssues <n>] [-Help]
 #
@@ -21,7 +21,9 @@ if ($Help) {
     Write-Output @"
 Usage: lint.ps1 [OPTIONS]
 
-Runs ESLint and reports a one-line summary plus one line per problem.
+Runs ESLint, then the folder structure check (scripts/check-structure.mjs), and reports a
+one-line summary plus one line per problem. -Path limits ESLint only; the structure check always
+covers the whole repository.
 
 OPTIONS:
   -Fix               Apply auto-fixable fixes before reporting
@@ -79,7 +81,21 @@ foreach ($file in $report) {
 }
 
 $filesWithProblems = @($report | Where-Object { $_.errorCount -gt 0 -or $_.warningCount -gt 0 }).Count
-$summary = "errors=$errorCount warnings=$warningCount files=$filesWithProblems"
+
+$structure = Invoke-NodeTool -RelativePath 'scripts/check-structure.mjs' -ToolArgs @('--json')
+try {
+    $structureProblems = @($structure.StdOut | ConvertFrom-Json)
+}
+catch {
+    $detail = if ($structure.StdErr) { $structure.StdErr.Trim() } else { 'the structure check produced unreadable output' }
+    Write-CheckResult -Name 'lint' -Status 'ERROR' -Summary ($detail -split "`n" | Select-Object -First 1) -AsJson:$Json
+    exit $script:ExitError
+}
+
+$errorCount += $structureProblems.Count
+$issues += @($structureProblems | ForEach-Object { "structure $_" })
+
+$summary = "errors=$errorCount warnings=$warningCount files=$filesWithProblems structure=$($structureProblems.Count)"
 
 if ($errorCount -gt 0) {
     Write-CheckResult -Name 'lint' -Status 'FAIL' -Summary $summary -Issues $issues -MaxIssues $MaxIssues -AsJson:$Json
