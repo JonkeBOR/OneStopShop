@@ -43,6 +43,7 @@ export function BlockRow({ block, canRemove, removeMessage }: BlockRowProps) {
       {canRemove ? (
         <ConfirmActionButton
           triggerLabel={fitnessStrings.programEdit.removeBlockFor(block.number)}
+          triggerVariant="delete"
           message={removeMessage}
           confirmLabel={fitnessStrings.programEdit.removeBlockConfirmLabel}
           method="DELETE"

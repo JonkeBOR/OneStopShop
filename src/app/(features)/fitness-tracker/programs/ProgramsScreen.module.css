@@ -13,33 +13,42 @@
 }
 
 .row {
+  composes: panel from '../_components/Appearance.module.css';
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-1) var(--space-2);
-  min-height: var(--tap-target-min);
-  padding: var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background-color: var(--color-surface);
+  min-height: 4.5rem;
+  padding: var(--space-3) var(--space-panel);
   color: var(--color-text);
   text-decoration: none;
 }
 
+.row:active {
+  opacity: 0.85;
+}
+
 .name {
-  font-weight: 600;
+  font-size: var(--font-size-headline);
+  font-weight: 700;
 }
 
 .summary {
+  flex-basis: 100%;
+  order: 1;
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
 }
 
 .badge {
   margin-inline-start: auto;
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-md);
-  background-color: var(--color-highlight);
-  color: var(--color-highlight-text);
-  font-size: var(--font-size-sm);
+  color: var(--color-accent);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  letter-spacing: var(--letter-spacing-label);
+  text-transform: uppercase;
+}
+
+.row:has(.badge) {
+  border-color: var(--color-border-highlight);
 }

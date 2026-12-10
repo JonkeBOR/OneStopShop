@@ -1,27 +1,18 @@
 .form {
+  composes: panel from './Appearance.module.css';
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background-color: var(--color-surface);
+  gap: var(--space-3);
+  padding: var(--space-panel);
 }
 
 .label {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
+  composes: sectionLabel from './Appearance.module.css';
 }
 
 .input {
+  composes: field from './Appearance.module.css';
   width: 100%;
-  min-height: var(--tap-target-min);
-  padding-inline: var(--space-2);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background-color: var(--color-background);
-  color: var(--color-text);
-  font: inherit;
 }
 
 .numbers {
@@ -38,27 +29,21 @@
 
 .toggle {
   display: flex;
+  flex-direction: row-reverse;
   align-items: center;
-  gap: var(--space-2);
+  justify-content: space-between;
+  gap: var(--space-3);
   min-height: var(--tap-target-min);
+  font-weight: 600;
 }
 
 .checkbox {
-  width: 1.5rem;
-  height: 1.5rem;
+  composes: switch from './Appearance.module.css';
 }
 
 .submit {
-  min-height: var(--tap-target-min);
-  border: 1px solid var(--color-accent);
-  border-radius: var(--radius-md);
-  background-color: var(--color-accent);
-  color: var(--color-on-accent);
-  font: inherit;
-}
-
-.submit:disabled {
-  border-color: var(--color-border);
-  background-color: var(--color-surface-muted);
-  color: var(--color-text-muted);
+  composes: metalFill from './Appearance.module.css';
+  min-height: var(--button-height-md);
+  border-radius: var(--radius-button);
+  font-size: var(--font-size-headline);
 }

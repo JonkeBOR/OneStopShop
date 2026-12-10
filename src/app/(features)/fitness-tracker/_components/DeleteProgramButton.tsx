@@ -14,6 +14,7 @@ export function DeleteProgramButton({ programId }: DeleteProgramButtonProps) {
     <ConfirmActionButton
       triggerLabel={fitnessStrings.programEdit.deleteProgram}
       triggerIcon={Trash2}
+      triggerVariant="delete"
       message={fitnessStrings.programEdit.deleteConfirm}
       confirmLabel={fitnessStrings.common.delete}
       method="DELETE"

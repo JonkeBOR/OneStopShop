@@ -7,25 +7,22 @@
 }
 
 .fields {
-  composes: fields from './RenameForm.module.css';
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
 }
 
 .input {
-  composes: input from './RenameForm.module.css';
+  composes: field from './Appearance.module.css';
+  min-height: var(--button-height);
+  font-size: var(--font-size-lg);
+  font-weight: 600;
 }
 
 .submit {
-  min-height: var(--tap-target-min);
+  composes: metalFill from './Appearance.module.css';
+  min-height: var(--button-height-md);
   padding-inline: var(--space-3);
-  border: 1px solid var(--color-accent);
-  border-radius: var(--radius-md);
-  font: inherit;
-  background-color: var(--color-accent);
-  color: var(--color-on-accent);
-}
-
-.submit:disabled {
-  border-color: var(--color-border);
-  background-color: var(--color-surface-muted);
-  color: var(--color-text-muted);
+  border-radius: var(--radius-button);
+  font-size: var(--font-size-headline);
 }

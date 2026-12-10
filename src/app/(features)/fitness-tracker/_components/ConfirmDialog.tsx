@@ -17,7 +17,7 @@ type ConfirmDialogProps = {
   disabled?: boolean;
 };
 
-export type TriggerVariant = 'labelled' | 'deleteIcon';
+export type TriggerVariant = 'labelled' | 'deleteIcon' | 'delete';
 
 export function ConfirmDialog({
   triggerLabel,
@@ -31,6 +31,9 @@ export function ConfirmDialog({
   disabled = false,
 }: ConfirmDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const isDestructive = triggerVariant !== 'labelled';
+  const labelledTriggerClassName =
+    triggerClassName ?? (triggerVariant === 'delete' ? styles.deleteTrigger : styles.trigger);
 
   function confirm() {
     dialogRef.current?.close();
@@ -52,7 +55,7 @@ export function ConfirmDialog({
       ) : (
         <button
           type="button"
-          className={triggerClassName ?? styles.trigger}
+          className={labelledTriggerClassName}
           aria-label={triggerContent === undefined ? undefined : triggerLabel}
           disabled={disabled}
           onClick={() => dialogRef.current?.showModal()}
@@ -71,7 +74,11 @@ export function ConfirmDialog({
           >
             {fitnessStrings.common.cancel}
           </button>
-          <button type="button" className={styles.confirm} onClick={confirm}>
+          <button
+            type="button"
+            className={isDestructive ? styles.confirmDelete : styles.confirm}
+            onClick={confirm}
+          >
             {confirmLabel}
           </button>
         </div>

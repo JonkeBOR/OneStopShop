@@ -1,24 +1,30 @@
 .screen {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-4);
   min-height: 100dvh;
-  padding-block-start: calc(var(--space-3) + var(--safe-area-top));
-  padding-block-end: calc(var(--space-5) + var(--tab-bar-height) + var(--safe-area-bottom));
-  padding-inline-start: calc(var(--space-4) + var(--safe-area-left));
-  padding-inline-end: calc(var(--space-4) + var(--safe-area-right));
+  padding-block-start: calc(var(--space-4) + var(--safe-area-top));
+  padding-block-end: calc(
+    var(--space-5) + var(--tab-bar-height) + var(--tab-bar-offset) + var(--safe-area-bottom)
+  );
+  padding-inline-start: calc(var(--space-screen-inline) + var(--safe-area-left));
+  padding-inline-end: calc(var(--space-screen-inline) + var(--safe-area-right));
 }
 
 .header {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  gap: var(--space-1);
 }
 
 .title,
 .compactTitle {
   margin: 0;
   font-size: var(--font-size-xl);
+  font-weight: 700;
+  letter-spacing: var(--letter-spacing-tight);
+  line-height: 1.1;
   overflow-wrap: anywhere;
 }
 
@@ -32,12 +38,11 @@
 
 .compactTitle {
   min-width: 0;
-  font-size: var(--font-size-lg);
 }
 
 .main {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-4);
 }

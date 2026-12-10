@@ -6,8 +6,7 @@
 }
 
 .heading {
-  margin: 0;
-  font-size: var(--font-size-lg);
+  composes: sectionLabel from '../../_components/Appearance.module.css';
 }
 
 .note {
@@ -22,24 +21,31 @@
 }
 
 .list {
+  composes: panel from '../../_components/Appearance.module.css';
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
   margin: 0;
   padding: 0;
+  overflow: hidden;
   list-style: none;
+}
+
+.list > li + li {
+  border-block-start: 1px solid var(--color-border);
 }
 
 .link {
   display: flex;
   align-items: center;
-  min-height: var(--tap-target-min);
-  padding: var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background-color: var(--color-surface);
-  color: var(--color-accent);
+  min-height: 3.5rem;
+  padding: var(--space-3) var(--space-panel);
+  color: var(--color-text);
+  font-weight: 600;
   text-decoration: none;
+}
+
+.link:active {
+  background-color: var(--color-surface-muted);
 }
 
 .actions {
