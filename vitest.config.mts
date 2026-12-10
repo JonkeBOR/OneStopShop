@@ -37,7 +37,7 @@ export default defineConfig({
             'src/application/**/*.test.ts',
             'src/worker/**/*.test.ts',
             'src/infrastructure/**/*.test.ts',
-            'src/app/api/**/*.test.ts',
+            'src/app/**/*.test.ts',
           ],
           exclude: ['**/*.storage.test.ts', '**/node_modules/**'],
         },
