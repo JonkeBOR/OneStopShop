@@ -1,8 +1,8 @@
 import { bodyweightChart, localDay, parseChartRange } from '@/domain/progress-chart';
-import { getWeighInStatus, listBodyweight } from '@/features/fitness-tracker/server/bodyweight';
-import { requireFitnessContext } from '@/features/fitness-tracker/server/page-context';
-import { readTimeZone } from '@/features/fitness-tracker/server/time-zone';
-import { getTrainingOverview } from '@/features/fitness-tracker/server/training';
+import { getWeighInStatus, listBodyweight } from '@/application/fitness-tracker/bodyweight';
+import { requireFitnessContext } from '@/application/fitness-tracker/page-context';
+import { readTimeZone } from '@/application/fitness-tracker/time-zone';
+import { getTrainingOverview } from '@/application/fitness-tracker/training';
 import { FitnessHomeScreen } from './FitnessHomeScreen';
 
 type FitnessTrackerPageProps = { searchParams: Promise<{ range?: string }> };

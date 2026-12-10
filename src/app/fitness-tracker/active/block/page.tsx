@@ -1,8 +1,8 @@
 import { redirect } from 'next/navigation';
 import { parseCompletedBlock } from '@/domain/values';
-import { requireFitnessContext } from '@/features/fitness-tracker/server/page-context';
-import { readTimeZone } from '@/features/fitness-tracker/server/time-zone';
-import { getTrainingOverview } from '@/features/fitness-tracker/server/training';
+import { requireFitnessContext } from '@/application/fitness-tracker/page-context';
+import { readTimeZone } from '@/application/fitness-tracker/time-zone';
+import { getTrainingOverview } from '@/application/fitness-tracker/training';
 import { CurrentBlockScreen } from './CurrentBlockScreen';
 
 type CurrentBlockPageProps = { searchParams: Promise<{ completed?: string }> };

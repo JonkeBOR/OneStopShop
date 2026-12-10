@@ -1,11 +1,8 @@
 import { notFound } from 'next/navigation';
-import {
-  listBodyParts,
-  listProgramBodyPartLinks,
-} from '@/features/fitness-tracker/server/body-parts';
-import { requireFitnessContext } from '@/features/fitness-tracker/server/page-context';
-import { getProgram, listPrograms } from '@/features/fitness-tracker/server/programs';
-import { getTrainingOverview } from '@/features/fitness-tracker/server/training';
+import { listBodyParts, listProgramBodyPartLinks } from '@/application/fitness-tracker/body-parts';
+import { requireFitnessContext } from '@/application/fitness-tracker/page-context';
+import { getProgram, listPrograms } from '@/application/fitness-tracker/programs';
+import { getTrainingOverview } from '@/application/fitness-tracker/training';
 import { ProgramEditScreen } from './ProgramEditScreen';
 
 type ProgramEditPageProps = { params: Promise<{ programId: string }> };

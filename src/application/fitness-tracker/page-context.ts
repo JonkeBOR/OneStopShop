@@ -1,7 +1,7 @@
 import 'server-only';
 import type { Database } from '@/infrastructure/db/client';
-import { getDatabase } from '@/lib/server/database';
-import { requireSession } from '@/lib/server/session-cookie';
+import { getDatabase } from '@/application/database';
+import { requireSession } from '@/application/auth/session-cookie';
 import { ensureProfile } from './profile';
 
 export type PageContext = { db: Database; profileId: string; now: Date };

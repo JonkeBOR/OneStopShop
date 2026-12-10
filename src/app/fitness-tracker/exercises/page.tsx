@@ -1,5 +1,5 @@
-import { listExercises } from '@/features/fitness-tracker/server/exercises';
-import { requireFitnessContext } from '@/features/fitness-tracker/server/page-context';
+import { listExercises } from '@/application/fitness-tracker/exercises';
+import { requireFitnessContext } from '@/application/fitness-tracker/page-context';
 import { ExercisesScreen } from './ExercisesScreen';
 
 export default async function ExercisesPage() {

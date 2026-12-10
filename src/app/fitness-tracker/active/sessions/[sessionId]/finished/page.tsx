@@ -1,9 +1,9 @@
 import { notFound, redirect } from 'next/navigation';
 import { parseCompletedBlock } from '@/domain/values';
-import { finishedSessionAffirmation } from '@/features/fitness-tracker/server/affirmations';
-import { requireFitnessContext } from '@/features/fitness-tracker/server/page-context';
-import { readTimeZone } from '@/features/fitness-tracker/server/time-zone';
-import { getSession, getTrainingOverview } from '@/features/fitness-tracker/server/training';
+import { finishedSessionAffirmation } from '@/application/fitness-tracker/affirmations';
+import { requireFitnessContext } from '@/application/fitness-tracker/page-context';
+import { readTimeZone } from '@/application/fitness-tracker/time-zone';
+import { getSession, getTrainingOverview } from '@/application/fitness-tracker/training';
 import { fitnessStrings } from '@/lib/strings/fitness';
 import { WorkoutFinishedScreen } from './WorkoutFinishedScreen';
 

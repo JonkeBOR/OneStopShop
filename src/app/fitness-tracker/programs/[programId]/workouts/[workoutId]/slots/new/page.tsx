@@ -1,8 +1,8 @@
 import { notFound } from 'next/navigation';
 import { exercisesAvailableFor } from '@/domain/exercise';
-import { listExercises } from '@/features/fitness-tracker/server/exercises';
-import { requireFitnessContext } from '@/features/fitness-tracker/server/page-context';
-import { getProgram } from '@/features/fitness-tracker/server/programs';
+import { listExercises } from '@/application/fitness-tracker/exercises';
+import { requireFitnessContext } from '@/application/fitness-tracker/page-context';
+import { getProgram } from '@/application/fitness-tracker/programs';
 import { AddSlotScreen } from './AddSlotScreen';
 
 type AddSlotPageProps = { params: Promise<{ programId: string; workoutId: string }> };

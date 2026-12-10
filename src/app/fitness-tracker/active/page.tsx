@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
-import { requireFitnessContext } from '@/features/fitness-tracker/server/page-context';
-import { getTrainingOverview } from '@/features/fitness-tracker/server/training';
+import { requireFitnessContext } from '@/application/fitness-tracker/page-context';
+import { getTrainingOverview } from '@/application/fitness-tracker/training';
 import { ActiveProgramScreen } from './ActiveProgramScreen';
 
 export default async function ActiveProgramPage() {

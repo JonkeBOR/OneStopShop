@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { cookieAttributes, sessionCookieName } from '@/lib/server/session-cookie';
+import { cookieAttributes, sessionCookieName } from '@/application/auth/session-cookie';
 
 export function POST(request: Request): Response {
   const requestUrl = new URL(request.url);

@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
-import { requireFitnessContext } from '@/features/fitness-tracker/server/page-context';
-import { getProgram } from '@/features/fitness-tracker/server/programs';
+import { requireFitnessContext } from '@/application/fitness-tracker/page-context';
+import { getProgram } from '@/application/fitness-tracker/programs';
 import { WorkoutEditScreen } from './WorkoutEditScreen';
 
 type WorkoutEditPageProps = { params: Promise<{ programId: string; workoutId: string }> };

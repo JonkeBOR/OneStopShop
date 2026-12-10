@@ -1,5 +1,5 @@
-import { requireFitnessContext } from '@/features/fitness-tracker/server/page-context';
-import { listPrograms } from '@/features/fitness-tracker/server/programs';
+import { requireFitnessContext } from '@/application/fitness-tracker/page-context';
+import { listPrograms } from '@/application/fitness-tracker/programs';
 import { ProgramsScreen } from './ProgramsScreen';
 
 export default async function ProgramsPage() {

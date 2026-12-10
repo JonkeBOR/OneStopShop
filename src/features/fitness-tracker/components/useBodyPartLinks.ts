@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useRef, useState } from 'react';
-import { fitnessErrorStrings } from '@/lib/strings/fitness';
+import { fitnessErrorMessage } from '@/application/fitness-tracker/error-messages';
 import type { BodyPart, BodyPartLink, BodyPartRole } from '@/domain/body-part';
 import { errorCodeOf } from './useFitnessAction';
 
@@ -83,10 +83,10 @@ export function useBodyPartLinks(
             return;
           }
           const json: unknown = await response.json().catch(() => null);
-          settle(fitnessErrorStrings[errorCodeOf(json)]);
+          settle(fitnessErrorMessage(errorCodeOf(json)));
         })
         .catch(() => {
-          settle(fitnessErrorStrings.unexpected);
+          settle(fitnessErrorMessage('unexpected'));
         });
     },
     [exerciseId, roles],

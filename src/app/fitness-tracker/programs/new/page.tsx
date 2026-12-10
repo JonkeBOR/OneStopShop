@@ -1,4 +1,4 @@
-import { requireFitnessContext } from '@/features/fitness-tracker/server/page-context';
+import { requireFitnessContext } from '@/application/fitness-tracker/page-context';
 import { NewProgramScreen } from './NewProgramScreen';
 
 export default async function NewProgramPage() {

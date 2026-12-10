@@ -1,6 +1,6 @@
 import { notFound, redirect } from 'next/navigation';
-import { requireFitnessContext } from '@/features/fitness-tracker/server/page-context';
-import { getSessionSlotSettings } from '@/features/fitness-tracker/server/training';
+import { requireFitnessContext } from '@/application/fitness-tracker/page-context';
+import { getSessionSlotSettings } from '@/application/fitness-tracker/training';
 import { SlotSectionEdit } from './SlotSectionEdit';
 
 type SlotSectionEditPageProps = { params: Promise<{ sessionId: string; slotId: string }> };

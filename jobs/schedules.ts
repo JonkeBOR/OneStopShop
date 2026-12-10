@@ -1,4 +1,4 @@
-import { runWeeklyAffirmations } from '@/features/fitness-tracker/jobs/weekly-affirmations';
+import { runWeeklyAffirmations } from '@/application/fitness-tracker/jobs/weekly-affirmations';
 import { geminiGenerator, readGeminiConfig } from '@/infrastructure/gemini/client';
 import { createDatabase } from '@/infrastructure/db/client';
 

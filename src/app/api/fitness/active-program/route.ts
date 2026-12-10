@@ -1,4 +1,4 @@
-import { fitnessRoute } from '@/features/fitness-tracker/server/fitness-route';
-import { handlePause } from '@/features/fitness-tracker/server/handlers/activation';
+import { fitnessRoute } from '@/application/fitness-tracker/fitness-route';
+import { handlePause } from '@/application/fitness-tracker/handlers/activation';
 
 export const DELETE = fitnessRoute(handlePause);

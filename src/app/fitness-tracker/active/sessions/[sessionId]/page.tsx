@@ -1,6 +1,6 @@
 import { notFound, redirect } from 'next/navigation';
-import { requireFitnessContext } from '@/features/fitness-tracker/server/page-context';
-import { getSession } from '@/features/fitness-tracker/server/training';
+import { requireFitnessContext } from '@/application/fitness-tracker/page-context';
+import { getSession } from '@/application/fitness-tracker/training';
 import { WorkoutSessionScreen } from './WorkoutSessionScreen';
 
 type WorkoutSessionPageProps = { params: Promise<{ sessionId: string }> };

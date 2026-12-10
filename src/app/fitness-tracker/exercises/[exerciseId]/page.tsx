@@ -5,12 +5,12 @@ import {
   parseChartRange,
   parseExerciseMetric,
 } from '@/domain/progress-chart';
-import { listBodyParts } from '@/features/fitness-tracker/server/body-parts';
-import { getExerciseUsage } from '@/features/fitness-tracker/server/exercises';
-import { getExerciseHistory } from '@/features/fitness-tracker/server/history';
-import { requireFitnessContext } from '@/features/fitness-tracker/server/page-context';
-import { listAllVariants, listProgramSessions } from '@/features/fitness-tracker/server/progress';
-import { readTimeZone } from '@/features/fitness-tracker/server/time-zone';
+import { listBodyParts } from '@/application/fitness-tracker/body-parts';
+import { getExerciseUsage } from '@/application/fitness-tracker/exercises';
+import { getExerciseHistory } from '@/application/fitness-tracker/history';
+import { requireFitnessContext } from '@/application/fitness-tracker/page-context';
+import { listAllVariants, listProgramSessions } from '@/application/fitness-tracker/progress';
+import { readTimeZone } from '@/application/fitness-tracker/time-zone';
 import { ExerciseEditScreen } from './ExerciseEditScreen';
 
 type ExerciseEditPageProps = {

@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 import { safeReturnTo } from '@/lib/return-to';
-import { getSession } from '@/lib/server/session-cookie';
+import { getSession } from '@/application/auth/session-cookie';
 import { parseSignInError } from '@/lib/sign-in-error';
 import { SignInScreen } from './SignInScreen';
 

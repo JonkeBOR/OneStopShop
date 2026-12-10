@@ -1,7 +1,7 @@
 import type { GenerateJson } from '@/infrastructure/gemini/client';
 import type { Database } from '@/infrastructure/db/client';
 import { affirmationWeekStart } from '@/domain/affirmation';
-import { readAffirmationSetGeneratedAt, replaceAffirmationSet } from '../server/affirmations';
+import { readAffirmationSetGeneratedAt, replaceAffirmationSet } from '../affirmations';
 import { type Sleep, writeAffirmationSet } from './affirmation-writer';
 
 export type WeeklyAffirmationsOutcome = 'disabled' | 'current' | 'failed' | 'replaced';

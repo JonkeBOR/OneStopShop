@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useCallback, useRef, useState } from 'react';
-import { fitnessErrorStrings } from '@/lib/strings/fitness';
+import { fitnessErrorMessage } from '@/application/fitness-tracker/error-messages';
 import { type FitnessErrorCode, isFitnessErrorCode } from '@/domain/errors';
 
 type Method = 'POST' | 'PATCH' | 'PUT' | 'DELETE';
@@ -67,13 +67,13 @@ export function useFitnessAction(): FitnessAction {
           return true;
         }
         const code = errorCodeOf(json);
-        setErrorMessage(fitnessErrorStrings[code]);
+        setErrorMessage(fitnessErrorMessage(code));
         if (staleViewCodes.includes(code)) {
           router.refresh();
         }
         return false;
       } catch {
-        setErrorMessage(fitnessErrorStrings.unexpected);
+        setErrorMessage(fitnessErrorMessage('unexpected'));
         return false;
       } finally {
         inFlight.current = false;

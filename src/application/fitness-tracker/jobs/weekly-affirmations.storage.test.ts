@@ -5,10 +5,10 @@ import {
   readAffirmations,
   readAffirmationSetGeneratedAt,
   replaceAffirmationSet,
-} from '../server/affirmations';
+} from '../affirmations';
 import { affirmations } from '@/infrastructure/db/schema';
 import { openTestDatabase, type TestDatabase } from '@/infrastructure/db/storage-test-database';
-import { affirmationSetOf } from '../server/storage-test-support';
+import { affirmationSetOf } from '../storage-test-support';
 import type { Sleep } from './affirmation-writer';
 import { runWeeklyAffirmations } from './weekly-affirmations';
 
