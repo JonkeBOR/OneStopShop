@@ -8,7 +8,7 @@
   position: absolute;
   inset: -1px;
   z-index: -1;
-  padding: 2px;
+  padding: 1.5px;
   border-radius: inherit;
   background: linear-gradient(
     115deg,

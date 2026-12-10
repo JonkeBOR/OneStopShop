@@ -1,4 +1,4 @@
-import { ArrowLeft } from 'lucide-react';
+import { ChevronLeft } from 'lucide-react';
 import Link from 'next/link';
 import styles from './BackLink.module.css';
 
@@ -8,7 +8,7 @@ export function BackLink({ href, label }: BackLinkProps) {
   return (
     <Link className={styles.back} href={href} aria-label={label}>
       <span className={styles.circle}>
-        <ArrowLeft className={styles.icon} aria-hidden="true" />
+        <ChevronLeft className={styles.icon} aria-hidden="true" />
       </span>
     </Link>
   );

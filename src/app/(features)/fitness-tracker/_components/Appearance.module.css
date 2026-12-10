@@ -1,0 +1,226 @@
+.panel {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--gradient-surface);
+}
+
+.heroPanel {
+  border: 1px solid var(--color-hero-border);
+  border-radius: var(--radius-lg);
+  background: var(--gradient-hero);
+}
+
+.highlightPanel {
+  border: 1px solid var(--color-border-highlight);
+  border-radius: var(--radius-lg);
+  background: var(--gradient-surface);
+}
+
+.pressable {
+  font: inherit;
+  cursor: pointer;
+  transition:
+    transform 120ms ease-out,
+    filter 120ms ease-out;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pressable:active {
+  filter: brightness(0.94);
+  transform: scale(0.97);
+}
+
+.pressable:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+.pressable:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pressable {
+    transition: none;
+  }
+
+  .pressable:active {
+    transform: none;
+  }
+}
+
+.metalFill {
+  composes: pressable;
+  border: none;
+  background: var(--gradient-metal);
+  box-shadow: var(--shadow-metal);
+  color: var(--color-on-metal);
+  font-weight: 700;
+}
+
+.metalFillGlow {
+  composes: metalFill;
+  box-shadow: var(--shadow-metal), var(--shadow-finish);
+}
+
+.secondaryButton {
+  composes: pressable;
+  min-height: var(--tap-target-min);
+  padding-inline: var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface-muted);
+  color: var(--color-text);
+  font-size: var(--font-size-callout);
+  font-weight: 600;
+}
+
+.cancelButton {
+  composes: pressable;
+  min-height: var(--field-height);
+  padding-inline: var(--space-3);
+  border: none;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-cancel);
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+.dangerFill {
+  composes: pressable;
+  border: none;
+  background-color: var(--color-danger-fill);
+  color: var(--color-on-danger);
+  font-weight: 700;
+}
+
+.dangerText {
+  composes: pressable;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap-target-min);
+  padding-inline: var(--space-1);
+  border: none;
+  background: transparent;
+  color: var(--color-danger);
+  font-weight: 600;
+}
+
+.dangerIcon {
+  composes: pressable;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap-target-min);
+  height: var(--tap-target-min);
+  padding: 0;
+  border: 1px solid var(--color-danger-border);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-danger-tint);
+  color: var(--color-danger);
+}
+
+.textLink {
+  color: var(--color-accent);
+  font-size: var(--font-size-callout);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--color-link-underline);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.sectionLabel {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  letter-spacing: var(--letter-spacing-label);
+  text-transform: uppercase;
+}
+
+.field {
+  min-height: var(--field-height);
+  padding-inline: var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-muted);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.field:focus {
+  border-color: var(--color-metal-shadow);
+  outline: none;
+  background-color: var(--color-background);
+}
+
+.switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 3.25rem;
+  height: 2rem;
+  margin: 0;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface-muted);
+  cursor: pointer;
+  appearance: none;
+  transition: background-color 150ms ease-out;
+}
+
+.switch::after {
+  position: absolute;
+  inset-block-start: 0.125rem;
+  inset-inline-start: 0.125rem;
+  width: 1.625rem;
+  height: 1.625rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-knob-off);
+  box-shadow: var(--shadow-metal);
+  content: '';
+  transition: transform 150ms ease-out;
+}
+
+.switch:checked {
+  border-color: transparent;
+  background: var(--gradient-metal) border-box;
+}
+
+.switch:checked::after {
+  background-color: var(--color-knob);
+  transform: translateX(1.375rem);
+}
+
+.switch:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+.switch:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switch,
+  .switch::after {
+    transition: none;
+  }
+}
+
+select.field,
+.chevron {
+  padding-inline-end: calc(var(--space-3) + 1.25rem);
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--color-accent) 50%),
+    linear-gradient(135deg, var(--color-accent) 50%, transparent 50%);
+  background-position:
+    calc(100% - var(--space-3) - 0.3125rem) 50%,
+    calc(100% - var(--space-3)) 50%;
+  background-size: 0.3125rem 0.3125rem;
+  background-repeat: no-repeat;
+  appearance: none;
+}

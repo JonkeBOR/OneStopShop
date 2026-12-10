@@ -1,12 +1,11 @@
 .section {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-3);
 }
 
 .heading {
-  margin: 0;
-  font-size: var(--font-size-lg);
+  composes: sectionLabel from '../../_components/Appearance.module.css';
 }
 
 .headingRow {
@@ -14,6 +13,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
+  min-height: var(--tap-target-min);
 }
 
 .list {
@@ -38,9 +38,13 @@
 }
 
 .badge {
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-md);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border-highlight);
+  border-radius: var(--radius-pill);
   background-color: var(--color-highlight);
-  color: var(--color-highlight-text);
-  font-weight: 600;
+  color: var(--color-accent);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  letter-spacing: var(--letter-spacing-label);
+  text-transform: uppercase;
 }

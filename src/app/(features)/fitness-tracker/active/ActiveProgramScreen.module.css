@@ -1,6 +1,5 @@
 .heading {
-  margin: 0;
-  font-size: var(--font-size-lg);
+  composes: sectionLabel from '../_components/Appearance.module.css';
 }
 
 .blocks {
@@ -19,13 +18,15 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  min-height: var(--tap-target-min);
-  padding: var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background-color: var(--color-surface);
+  min-height: 4.5rem;
+  padding: var(--space-3) var(--space-panel);
   color: var(--color-text);
   text-decoration: none;
+}
+
+.other,
+.skippable {
+  composes: panel from '../_components/Appearance.module.css';
 }
 
 .skippable {
@@ -37,13 +38,11 @@
 }
 
 .skippable:active {
-  background-color: var(--color-surface-muted);
+  opacity: 0.8;
 }
 
 .current {
-  composes: metalBorder from '../_components/MetalBorder.module.css';
-  background-color: var(--color-highlight);
-  color: var(--color-highlight-text);
+  composes: highlightPanel from '../_components/Appearance.module.css';
 }
 
 .summary {
@@ -54,7 +53,8 @@
 }
 
 .name {
-  font-weight: 600;
+  font-size: var(--font-size-headline);
+  font-weight: 700;
 }
 
 .progress {
@@ -64,7 +64,15 @@
 
 .status {
   flex-shrink: 0;
-  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  letter-spacing: var(--letter-spacing-label);
+  text-transform: uppercase;
+}
+
+.current .status {
+  color: var(--color-accent);
 }
 
 .actions {
@@ -75,8 +83,8 @@
 }
 
 .edit {
+  composes: textLink from '../_components/Appearance.module.css';
   display: inline-flex;
   align-items: center;
   min-height: var(--tap-target-min);
-  color: var(--color-accent);
 }

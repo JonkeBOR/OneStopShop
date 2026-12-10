@@ -5,6 +5,5 @@
 }
 
 .heading {
-  margin: 0;
-  font-size: var(--font-size-lg);
+  composes: sectionLabel from '../../../../../_components/Appearance.module.css';
 }

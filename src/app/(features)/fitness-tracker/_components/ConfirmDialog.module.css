@@ -1,15 +1,13 @@
 .trigger {
+  composes: secondaryButton from './Appearance.module.css';
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  min-height: var(--tap-target-min);
-  padding-inline: var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background-color: var(--color-surface);
-  color: var(--color-text);
-  font: inherit;
+}
+
+.deleteTrigger {
+  composes: dangerText from './Appearance.module.css';
 }
 
 .icon {
@@ -19,68 +17,54 @@
 }
 
 .deleteIcon {
-  display: inline-flex;
+  composes: dangerIcon from './Appearance.module.css';
   flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  min-width: var(--tap-target-min);
-  min-height: var(--tap-target-min);
-  padding: 0;
-  border: none;
-  border-radius: var(--radius-md);
-  background: none;
-  color: var(--color-danger);
-  font-size: var(--font-size-lg);
-}
-
-.deleteIcon:focus-visible {
-  outline: 2px solid var(--color-danger);
-}
-
-.deleteIcon:disabled {
-  color: var(--color-text-muted);
-}
-
-.trigger:disabled {
-  color: var(--color-text-muted);
+  font-size: var(--font-size-headline);
 }
 
 .dialog {
-  width: min(calc(100vw - var(--space-4) * 2), 24rem);
-  padding: var(--space-4);
+  width: min(calc(100vw - var(--space-screen-inline) * 2), 22rem);
+  padding: var(--space-4) var(--space-panel) var(--space-panel);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background-color: var(--color-surface);
+  border-radius: var(--radius-xl);
+  background: var(--gradient-surface);
+  box-shadow: var(--shadow-lifted);
   color: var(--color-text);
+  text-align: center;
 }
 
 .dialog::backdrop {
-  background-color: rgb(0 0 0 / 0.5);
+  background-color: var(--color-scrim);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
 }
 
 .message {
   margin: 0 0 var(--space-4);
+  font-size: var(--font-size-headline);
+  font-weight: 600;
 }
 
 .actions {
-  display: flex;
-  justify-content: flex-end;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: var(--space-2);
 }
 
-.cancel,
-.confirm {
-  min-height: var(--tap-target-min);
-  padding-inline: var(--space-3);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background-color: var(--color-surface);
-  color: var(--color-text);
-  font: inherit;
+.cancel {
+  composes: cancelButton from './Appearance.module.css';
 }
 
 .confirm {
-  border-color: var(--color-accent);
-  background-color: var(--color-accent);
-  color: var(--color-on-accent);
+  composes: metalFill from './Appearance.module.css';
+  min-height: var(--field-height);
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-sm);
+}
+
+.confirmDelete {
+  composes: dangerFill from './Appearance.module.css';
+  min-height: var(--field-height);
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-sm);
 }

@@ -1,17 +1,18 @@
 .slot,
 .optionalSlot {
+  composes: panel from './Appearance.module.css';
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-3);
+  gap: var(--space-3);
+  padding: var(--space-panel);
   container-type: inline-size;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background-color: var(--color-surface);
 }
 
 .optionalSlot {
-  background-color: var(--color-surface-muted);
+  border-style: dashed;
+}
+
+.optionalSlot .exercise {
   color: var(--color-text-muted);
 }
 
@@ -24,24 +25,33 @@
 .title {
   display: flex;
   flex: 1;
+  flex-wrap: wrap;
   align-self: center;
   align-items: baseline;
-  gap: var(--space-2);
+  gap: var(--space-1) var(--space-2);
   min-width: 0;
 }
 
 .exercise {
   min-width: 0;
   margin: 0;
-  font-size: var(--font-size-lg);
+  font-size: 1.1875rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   overflow-wrap: anywhere;
 }
 
 .variant {
   flex-shrink: 0;
-  max-width: 45%;
+  max-width: 100%;
+  padding: 0 var(--space-2);
   overflow: hidden;
-  color: var(--color-text-muted);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface-muted);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -53,25 +63,36 @@
   justify-content: center;
   min-width: var(--tap-target-min);
   min-height: var(--tap-target-min);
+  margin-block: calc(var(--space-2) * -1);
+  border-radius: var(--radius-pill);
   color: var(--color-accent);
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
 }
 
 .options:active {
-  opacity: 0.7;
+  filter: brightness(0.94);
+}
+
+.options:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
 }
 
 .optionsIcon {
   width: 1.5rem;
   height: 1.5rem;
+  padding: 0.25rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-chip-badge);
 }
 
 .tag {
   flex-shrink: 0;
   padding: 0 var(--space-2);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-muted);
   font-size: var(--font-size-sm);
 }
 
@@ -79,7 +100,8 @@
   width: 100%;
   table-layout: fixed;
   border-collapse: separate;
-  border-spacing: 0 var(--space-1);
+  border-spacing: 0 var(--space-2);
+  margin-block: calc(var(--space-2) * -1);
   isolation: isolate;
 }
 
@@ -88,14 +110,15 @@
 .logColumn {
   padding: 0 var(--space-1);
   color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-xs);
   font-weight: 600;
-  text-align: start;
+  letter-spacing: var(--letter-spacing-label);
+  text-align: center;
+  text-transform: uppercase;
 }
 
 .setColumn {
   width: 2.5rem;
-  text-align: center;
 }
 
 .logColumn {

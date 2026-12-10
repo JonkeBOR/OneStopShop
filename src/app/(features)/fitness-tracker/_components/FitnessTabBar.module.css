@@ -1,26 +1,31 @@
 .bar {
   position: fixed;
-  inset-inline: 0;
-  bottom: 0;
+  inset-inline: calc(var(--space-screen-inline) + var(--safe-area-left))
+    calc(var(--space-screen-inline) + var(--safe-area-right));
+  bottom: calc(var(--tab-bar-offset) + var(--safe-area-bottom));
   z-index: 10;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  min-height: calc(var(--tab-bar-height) + var(--safe-area-bottom));
-  padding-block-end: var(--safe-area-bottom);
-  padding-inline: var(--safe-area-left) var(--safe-area-right);
-  border-block-start: 1px solid var(--color-border);
-  background-color: color-mix(in srgb, var(--color-surface) 88%, transparent);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
+  gap: var(--space-1);
+  max-inline-size: 24rem;
+  margin-inline: auto;
+  padding: var(--space-1);
+  border: 1px solid var(--color-tab-bar-border);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-tab-bar);
+  box-shadow: var(--shadow-raised);
+  -webkit-backdrop-filter: var(--blur-tab-bar);
+  backdrop-filter: var(--blur-tab-bar);
 }
 
 .tab {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: var(--tab-bar-height);
+  min-height: calc(var(--tab-bar-height) - var(--space-2));
   padding: 0;
   border: none;
+  border-radius: var(--radius-pill);
   background: none;
   color: var(--color-text-muted);
   font: inherit;
@@ -28,17 +33,23 @@
 }
 
 .tab[aria-current='page'] {
-  color: var(--color-accent);
+  background: var(--gradient-metal);
+  box-shadow: var(--shadow-metal);
+  color: var(--color-on-metal);
 }
 
 .tab:active {
-  opacity: 0.6;
+  filter: brightness(0.94);
+  transform: scale(0.97);
 }
 
 .tab:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: -4px;
-  border-radius: var(--radius-md);
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+.tab:disabled {
+  opacity: 0.4;
 }
 
 .gradientDefinitions {
@@ -61,11 +72,12 @@
 }
 
 .icon {
-  width: 1.625rem;
-  height: 1.625rem;
+  width: 1.5rem;
+  height: 1.5rem;
   stroke: url(#fitness-tab-metal);
 }
 
 .tab[aria-current='page'] .icon {
-  stroke-width: 2.5;
+  stroke: var(--color-on-metal);
+  stroke-width: 2.25;
 }

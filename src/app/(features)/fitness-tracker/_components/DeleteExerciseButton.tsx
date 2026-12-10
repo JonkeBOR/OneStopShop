@@ -14,6 +14,7 @@ export function DeleteExerciseButton({ exerciseId }: DeleteExerciseButtonProps) 
     <ConfirmActionButton
       triggerLabel={fitnessStrings.exerciseEdit.delete}
       triggerIcon={Trash2}
+      triggerVariant="delete"
       message={fitnessStrings.exerciseEdit.deleteConfirm}
       confirmLabel={fitnessStrings.exerciseEdit.deleteConfirmLabel}
       method="DELETE"
