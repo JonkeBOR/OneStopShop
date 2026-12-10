@@ -29,14 +29,14 @@
 
 .ring {
   fill: none;
-  stroke: var(--color-metal-base);
+  stroke: var(--color-success);
   stroke-width: 2.5;
   stroke-dasharray: 1;
   animation: draw 600ms ease-out both;
 }
 
 .disc {
-  fill: var(--color-metal-base);
+  fill: var(--color-success-surface);
   transform-box: fill-box;
   transform-origin: center;
   animation: grow 450ms cubic-bezier(0.2, 0.8, 0.2, 1) 500ms both;
@@ -44,7 +44,7 @@
 
 .tick {
   fill: none;
-  stroke: var(--color-on-metal);
+  stroke: var(--color-success);
   stroke-width: 4;
   stroke-linecap: round;
   stroke-linejoin: round;
