@@ -1,8 +1,4 @@
-import {
-  bodyweightChart,
-  localDay,
-  parseChartRange,
-} from '@/domain/progress-chart';
+import { bodyweightChart, localDay, parseChartRange } from '@/domain/progress-chart';
 import { getWeighInStatus, listBodyweight } from '@/features/fitness-tracker/server/bodyweight';
 import { requireFitnessContext } from '@/features/fitness-tracker/server/page-context';
 import { readTimeZone } from '@/features/fitness-tracker/server/time-zone';

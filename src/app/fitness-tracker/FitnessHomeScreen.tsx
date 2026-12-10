@@ -3,10 +3,7 @@ import { ChartFilters } from '@/features/fitness-tracker/components/ChartFilters
 import { ProgressLineChart } from '@/features/fitness-tracker/components/ProgressLineChart';
 import { Screen } from '@/features/fitness-tracker/components/Screen';
 import { WeighInRow } from '@/features/fitness-tracker/components/WeighInRow';
-import {
-  chartRanges,
-  type BodyweightChart,
-} from '@/domain/progress-chart';
+import { chartRanges, type BodyweightChart } from '@/domain/progress-chart';
 import type { TrainingOverview } from '@/domain/types';
 import { featureStrings } from '@/lib/strings/features';
 import { fitnessStrings } from '@/lib/strings/fitness';
