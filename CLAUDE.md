@@ -45,13 +45,13 @@ and the D1 binding. See
 The fitness tracker is built end to end. The domain is Drizzle ORM with a sixteen-table schema in
 `src/infrastructure/db/schema.ts`, migrations generated into `src/infrastructure/db/migrations/`,
 pure rules in `src/domain/`, and server-only operations in `src/application/fitness-tracker/` that
-take a `Database` (the type from `src/infrastructure/db/client.ts`) as their first argument. Its screens are under `src/app/fitness-tracker/`: home with the daily weigh-in,
+take a `Database` (the type from `src/infrastructure/db/client.ts`) as their first argument. Its screens are under `src/app/(features)/fitness-tracker/`: home with the daily weigh-in,
 the active program and its current block, the workout session, programs, program, workout and slot
 editing, and the exercise catalog, where an exercise's muscles are marked on an anatomy chart
 (`AnatomyChart`, seeded `body_parts`). Pages read through the operations in Server Components. Writes go
 through JSON route handlers under `src/app/api/fitness/`, each a plain function in
 `src/application/fitness-tracker/handlers/` wrapped by `fitnessRoute`, which each `route.ts` binds to
-an HTTP method. Shared client pieces are in `src/app/fitness-tracker/_components/`, and all text is in `src/lib/strings/fitness.ts`. A
+an HTTP method. Shared client pieces are in `src/app/(features)/fitness-tracker/_components/`, and all text is in `src/lib/strings/fitness.ts`. A
 program has one cycle that only records where the user is (the current block and a pass counter), and
 history lives in the set logs. An exercise slot is periodized, with its own scheme and last weights in each
 block, or not, with one scheme whose last weights carry from block to block. Each exercise–body part
@@ -141,7 +141,7 @@ adding code. `src/` holds six layers and nothing else:
 
 ```text
 src/
-  app/              Frontend client: pages, layouts, components, thin route.ts shells
+  app/              Frontend client: feature screens in the (features) route group, api/ route shells, app shell
   application/      BFF: operations, route handlers, request context, auth, jobs (feature-sliced)
   worker/           Cron adapter of the onestopshop-jobs Worker
   domain/           Pure rules (flat)

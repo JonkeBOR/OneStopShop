@@ -55,7 +55,7 @@ provider message, stack trace or token to the client.
 ## Folder structure
 
     src/
-      app/              routes, layouts, components under <route>/_components/, and thin route.ts shells
+      app/              feature screens in the (features) route group, components under <route>/_components/, api/ route.ts shells
       application/      operations, route handlers, request context, auth and jobs, sliced by feature
       worker/           cron adapter of the jobs Worker
       domain/           pure business rules

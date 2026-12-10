@@ -19,7 +19,10 @@ Six layers under `src/`, and nothing else:
 ```text
 src/
   app/             Frontend client: pages, layouts, components, thin route shells
-    fitness-tracker/_components/   Components of the fitness tracker screens
+    (features)/                    Route group, not in the URL: feature screens
+      fitness-tracker/             Screens and their _components/
+      sign-in/                     Sign-in screen
+    api/                           Thin route.ts shells that bind HTTP methods to handlers
   application/     BFF: orchestrates domain and infrastructure
     fitness-tracker/               Operations, route handlers, request context, jobs
     auth/                          Session cookie and Google sign-in
@@ -33,7 +36,7 @@ src/
   lib/             User-facing strings and small generic utilities
 ```
 
-`app` and `application` are sliced by feature; `domain` and `infrastructure` are not.
+`app` and `application` are sliced by feature; `domain` and `infrastructure` are not. Feature screens live in the `(features)` route group, which Next keeps out of the URL, so `/fitness-tracker` and `/sign-in` are unchanged. `api/` and the app shell stay at the root of `app`.
 
 ### What each layer is
 
