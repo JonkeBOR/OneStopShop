@@ -40,7 +40,7 @@ pages, layouts and route segment files.
 
 ## Module boundaries
 
-Import application code through the `@/*` alias (`@/lib/server/config`) rather than long relative chains.
+Import application code through the `@/*` alias (`@/infrastructure/config`) rather than long relative chains.
 Relative imports are for siblings within the same feature folder.
 
 Server-only modules — anything touching configuration, secrets, the session or the database — must never

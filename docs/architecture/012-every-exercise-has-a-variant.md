@@ -43,7 +43,7 @@ removed with it.
 
 ### The migration
 
-`migrations/0011_default_variants.sql` runs once on deploy:
+`src/infrastructure/db/migrations/0011_default_variants.sql` runs once on deploy:
 
 1. Every exercise without an active variant gets a `Default` variant, which includes an exercise
    whose variants were all retired. Its ids are `lower(hex(randomblob(16)))` and its `created_at` is

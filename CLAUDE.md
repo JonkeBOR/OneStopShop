@@ -29,30 +29,29 @@ code that uses them, user-facing text in `src/lib/strings/`, and a typed `src/ap
 icons and iOS metadata so the app installs to the Home Screen and launches in standalone mode.
 
 Testing exists: Vitest for unit tests colocated as `src/**/*.test.ts(x)` (a `node` project for
-`src/lib/`, `src/features/` and route handlers, a `jsdom` project for components, and a `storage`
+`src/lib/`, `src/domain/`, `src/application/`, `src/infrastructure/`, `src/worker/` and `src/app/`, a `jsdom` project for components, and a `storage`
 project for `*.storage.test.ts` files that run against an in-memory SQLite locally and against
 Miniflare's D1 in CI, see [010](docs/architecture/010-storage-tests-in-memory.md)), Playwright for end-to-end
 tests in `e2e/` that sign in by minting a session cookie, and a Playwright MCP browser configured in
 `.mcp.json`.
 
-Sign-in exists: `/sign-in`, the `/api/auth/*` route handlers, and `src/lib/server/` (config,
-session cookie, Google sign-in). Every protected page calls `requireSession(path)`; there is no
+Sign-in exists: `/sign-in`, the `/api/auth/*` route handlers, `src/application/auth/` (session
+cookie, Google sign-in) and `src/infrastructure/config.ts`. Every protected page calls `requireSession(path)`; there is no
 Proxy, which OpenNext cannot run. The landing page lists features from `src/lib/features.ts`, and
 the fitness tracker at `/fitness-tracker` is the app's first feature. `wrangler.jsonc` configures the Worker
 and the D1 binding. See
 [004-hosting-and-persistence.md](docs/architecture/004-hosting-and-persistence.md).
 
 The fitness tracker is built end to end. The domain is Drizzle ORM with a sixteen-table schema in
-`src/features/fitness-tracker/server/schema.ts`, migrations generated into `migrations/`, pure rules
-in `src/features/fitness-tracker/domain/`, and server-only operations in
-`src/features/fitness-tracker/server/` that take a `Database` from `src/lib/server/database.ts` as
-their first argument. Its screens are under `src/app/fitness-tracker/`: home with the daily weigh-in,
+`src/infrastructure/db/schema.ts`, migrations generated into `src/infrastructure/db/migrations/`,
+pure rules in `src/domain/`, and server-only operations in `src/application/fitness-tracker/` that
+take a `Database` (the type from `src/infrastructure/db/client.ts`) as their first argument. Its screens are under `src/app/fitness-tracker/`: home with the daily weigh-in,
 the active program and its current block, the workout session, programs, program, workout and slot
 editing, and the exercise catalog, where an exercise's muscles are marked on an anatomy chart
 (`AnatomyChart`, seeded `body_parts`). Pages read through the operations in Server Components. Writes go
 through JSON route handlers under `src/app/api/fitness/`, each a plain function in
-`src/features/fitness-tracker/server/handlers/` wrapped by `fitnessRoute`. Shared client pieces are in
-`src/features/fitness-tracker/components/`, and all text is in `src/lib/strings/fitness.ts`. A
+`src/application/fitness-tracker/handlers/` wrapped by `fitnessRoute`, which each `route.ts` binds to
+an HTTP method. Shared client pieces are in `src/app/fitness-tracker/_components/`, and all text is in `src/lib/strings/fitness.ts`. A
 program has one cycle that only records where the user is (the current block and a pass counter), and
 history lives in the set logs. An exercise slot is periodized, with its own scheme and last weights in each
 block, or not, with one scheme whose last weights carry from block to block. Each exercise–body part
@@ -73,10 +72,11 @@ bands of each session's heaviest weight, or of its best estimated 1RM, built wit
 `domain/progress-chart.ts`. The finished screen classifies the session into one of six achievement
 categories (`domain/achievement.ts`) and shows one of that category's stored affirmations, picked by
 the session's position in its week, and falls back to the fixed lines. It never calls Gemini. The
-affirmations come from a weekly job in a separate cron-only Worker, `onestopshop-jobs` in `jobs/`,
-which asks Gemini through the feature-agnostic client in `src/lib/gemini/client.ts` and replaces the
-`affirmations` table on success. Jobs are plain functions under `src/features/<feature>/jobs/`, and
-`jobs/` holds only the Cloudflare adapter and the schedule map. See
+affirmations come from a weekly job in a separate cron-only Worker, `onestopshop-jobs`, which asks
+Gemini through the feature-agnostic client in `src/infrastructure/gemini/client.ts` and replaces the
+`affirmations` table on success. Jobs are plain functions under
+`src/application/<feature>/jobs/`, `src/worker/` holds the Cloudflare adapter and the schedule map,
+and `jobs/` holds only the Worker's deploy configuration. See
 [006-domain-persistence.md](docs/architecture/006-domain-persistence.md),
 [007-cycle-as-container-and-bff.md](docs/architecture/007-cycle-as-container-and-bff.md),
 [008-weekly-volume-estimate.md](docs/architecture/008-weekly-volume-estimate.md),
@@ -84,8 +84,9 @@ which asks Gemini through the feature-agnostic client in `src/lib/gemini/client.
 [011-progress-charts.md](docs/architecture/011-progress-charts.md),
 [012-every-exercise-has-a-variant.md](docs/architecture/012-every-exercise-has-a-variant.md),
 [013-ai-affirmations.md](docs/architecture/013-ai-affirmations.md) (superseded),
-[014-scheduled-jobs.md](docs/architecture/014-scheduled-jobs.md) and
-[015-weekly-affirmation-categories.md](docs/architecture/015-weekly-affirmation-categories.md).
+[014-scheduled-jobs.md](docs/architecture/014-scheduled-jobs.md),
+[015-weekly-affirmation-categories.md](docs/architecture/015-weekly-affirmation-categories.md) and
+[016-clean-architecture-layers.md](docs/architecture/016-clean-architecture-layers.md).
 
 Deployment is continuous: `.github/workflows/deploy.yml` runs the gate, the remote D1 migrations
 and the OpenNext build and deploy, then deploys the jobs Worker, on every push to `main`. Merging
@@ -132,6 +133,33 @@ command — `npm test` alone is only Vitest:
   skill, which must exit 0.
 - Writing or running a test, including test-driven red-green steps → the **test** skill.
 - Seeing a change in a real browser → the **run-app** skill.
+
+## Folder structure
+
+Read [016-clean-architecture-layers.md](docs/architecture/016-clean-architecture-layers.md) before
+adding code. `src/` holds six layers and nothing else:
+
+```text
+src/
+  app/              Frontend client: pages, layouts, components, thin route.ts shells
+  application/      BFF: operations, route handlers, request context, auth, jobs (feature-sliced)
+  worker/           Cron adapter of the onestopshop-jobs Worker
+  domain/           Pure rules (flat)
+  infrastructure/   Drizzle schema and migrations, database client, config, Gemini client (flat)
+  lib/              User-facing strings and small generic utilities
+```
+
+Dependency rules, enforced by ESLint:
+
+- `app` imports `application`, `domain` and `lib`, never `infrastructure` or `worker`.
+- `application` orchestrates `domain` and `infrastructure`, may use Next's server APIs, never imports
+  `app` or `worker`.
+- `infrastructure` and `worker` never import `next`, `react`, `server-only` or `@opennextjs`;
+  `infrastructure` imports no entry point or `application`.
+- `domain` imports only `domain`. `lib` imports no other layer.
+
+A new layer needs a decision record and a change to `scripts/check-structure.mjs`. Operations still
+take a `Database` first argument; there are no ports.
 
 ## Guidelines
 

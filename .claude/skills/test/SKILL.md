@@ -69,7 +69,7 @@ Anything that needs a real database to prove - a batch rolling back, a trigger r
 query scoped to one profile - goes in `*.storage.test.ts`, which a third Vitest project (`storage`)
 runs. Pure rules do not belong here; keep them in `domain/` and test them without a database.
 
-    npx vitest run --project storage src/features/fitness-tracker/server/training
+    npx vitest run --project storage src/application/fitness-tracker/training
 
 Locally the storage tests run against an in-memory SQLite (`node:sqlite`) behind a D1-shaped
 adapter, `sqlite-d1-binding.ts`, so drizzle's D1 driver is used unchanged. Each test file gets its
@@ -77,7 +77,7 @@ own database with every migration applied, files run in parallel, and the whole 
 seconds. A running dev server and a second Vitest run do not interfere.
 
 Open the database with `openTestDatabase()` from
-`src/features/fitness-tracker/server/storage-test-database.ts` in `beforeAll`. A migration test
+`src/infrastructure/db/storage-test-database.ts` in `beforeAll`. A migration test
 that applies migrations itself uses `openEmptyTestDatabase(name)`. Tests in a file share the
 database, so they must not depend on rows from other tests: create a fresh profile per test with
 `ensureProfile(db, crypto.randomUUID(), now)`. A test that installs a temporary trigger drops it in

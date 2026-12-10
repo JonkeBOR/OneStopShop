@@ -13,36 +13,37 @@ overturned the plan.
 
 ## Decision
 
-### Drizzle writes straight into `migrations/`
+### Drizzle writes straight into `src/infrastructure/db/migrations/`
 
 `drizzle-orm` 0.45 and `drizzle-kit` 0.31 are the stable lines. 0.31 writes flat `NNNN_name.sql`
 files plus a `meta/` folder, and Wrangler applies every `.sql` file in `migrations_dir` that it has
-not recorded yet and ignores subfolders, so `drizzle.config.ts` sets `out: './migrations'` and
-nothing is copied. 004's worry about a folder per migration applies to the 1.0 beta line only.
+not recorded yet and ignores subfolders, so `drizzle.config.ts` sets `out: './src/infrastructure/db/migrations'`
+and nothing is copied. 004's worry about a folder per migration applies to the 1.0 beta line only.
 
 The empty baseline `0001_baseline.sql` was deleted. Drizzle starts at `0000`, and a leftover
 baseline would have collided with the next file's prefix. The deployed database keeps a row for it
 in `d1_migrations`, which is harmless.
 
-`migrations/meta/` is generated and rewritten by every `drizzle-kit generate`, so it is in
+`src/infrastructure/db/migrations/meta/` is generated and rewritten by every `drizzle-kit generate`, so it is in
 `.prettierignore`.
 
 Schema changes always go through `drizzle-kit generate`; generated SQL is never hand-edited. The one
 exception is the custom migration for the immutability triggers (`generate --custom`).
 
-`src/features/fitness-tracker/server/schema.ts` does **not** import `server-only`, unlike the other
+`src/infrastructure/db/schema.ts` does **not** import `server-only`, unlike the other
 server modules, because `drizzle-kit` loads it outside Next.js and `server-only` throws there. It
 declares tables only; everything that uses it is server-only.
 
-### One module owns the `DB` binding
+### Two modules own the `DB` binding
 
-`src/lib/server/database.ts` exports `createDatabase(binding)` and `getDatabase()`. Every fitness
-operation takes `db: Database` as its first parameter and the caller passes `getDatabase()`. That is
+`src/infrastructure/db/client.ts` exports `createDatabase(binding)` and the `Database` type, and
+`src/application/database.ts` exports `getDatabase()`, which finds the binding through OpenNext. Every
+fitness operation takes `db: Database` as its first parameter and the caller passes `getDatabase()`. That is
 003's "keep the edge thin" applied to storage: operations run in Vitest against a real local D1, and
 only the one-line adapter needs the OpenNext request context. No repository interface exists and
 nothing is mocked.
 
-`src/lib/server/cloudflare-env.d.ts` declares the binding as `unknown`, and `createDatabase` narrows
+`src/infrastructure/cloudflare-env.d.ts` declares the binding as `unknown`, and `createDatabase` narrows
 it with a guard. The obvious alternative, installing `@cloudflare/workers-types` for a typed
 `D1Database`, was tried and rejected: the package declares Workers globals that clash with the DOM
 types and broke three existing tests' types. `wrangler types` was rejected too, because its output
@@ -50,8 +51,8 @@ imports `./.open-next/worker`, which does not exist in CI's typecheck.
 
 ### Functional core, imperative shell
 
-`src/features/<feature>/domain/` is pure TypeScript with no I/O and no clock, and holds the rules.
-`src/features/<feature>/server/` loads rows with Drizzle, calls the domain, and writes.
+`src/domain/` is pure TypeScript with no I/O and no clock, and holds the rules.
+`src/application/<feature>/` loads rows with Drizzle, calls the domain, and writes.
 
 Operations return `Result<T, E>` (`domain/result.ts`). Refusals a user can cause are stable string
 codes, which the calling feature maps to text in `src/lib/strings/`. Unexpected failures throw. A
@@ -69,7 +70,7 @@ accepted for one user, and unique indexes turn the races that matter (one active
 one session per workout per block, one weigh-in per day) into clean refusals.
 
 Two D1 limits shaped the code. A statement may bind at most 100 parameters, so bulk inserts are
-chunked (`chunkRows` in `server/batch.ts`). And a unique index is checked after every statement,
+chunked (`chunkRows` in `infrastructure/db/batch.ts`). And a unique index is checked after every statement,
 not at the end of a batch, so renumbering positions first negates them and then writes the final
 values.
 
@@ -78,7 +79,7 @@ batch to fail with a temporary trigger.
 
 ### Set logs are immutable in the database
 
-Triggers on `set_logs` abort every `UPDATE` and `DELETE` (`migrations/0001_set_log_immutability.sql`).
+Triggers on `set_logs` abort every `UPDATE` and `DELETE` (`src/infrastructure/db/migrations/0001_set_log_immutability.sql`).
 Context columns on `set_logs` and `workout_sessions` carry no foreign keys, so deleting a program
 never touches history. The one foreign key is `exercise_id … ON DELETE RESTRICT`.
 
@@ -141,9 +142,9 @@ to need it.
 - 007 changed the cycle described here: a program now has one cycle for its whole life instead of one
   per pass, and sessions refer to blocks by identity. See
   [007-cycle-as-container-and-bff.md](007-cycle-as-container-and-bff.md).
-- A later feature adds its tables to its own `server/schema.ts` and re-exports them where
-  `src/lib/server/database.ts` builds the schema. Today that file imports the fitness schema
-  directly, which is the point to generalise when a second feature stores data.
+- A later feature adds its tables to `src/infrastructure/db/schema.ts` or a sibling schema file
+  and re-exports them where `src/infrastructure/db/client.ts` builds the schema. Today that file
+  imports the fitness schema directly, which is the point to generalise when a second feature stores data.
 - `scripts/test.ps1` used to report `SKIP` with exit 0 when Vitest crashed before running any test.
   It now reports `ERROR` and exits 2 in that case. This was found when a project configuration
   mistake made the whole run execute no tests while the gate still passed.

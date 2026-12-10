@@ -47,7 +47,7 @@ working.
 
 Next 16's Proxy (formerly middleware) runs on the Node.js runtime, which OpenNext does not support,
 and Next's own guidance treats Proxy only as an optional optimistic check. Every protected page
-calls `requireSession(path)` from `src/lib/server/session-cookie.ts`, which redirects to
+calls `requireSession(path)` from `src/application/auth/session-cookie.ts`, which redirects to
 `/sign-in` without a valid session. Any future route handler that touches personal data checks the
 session the same way before doing anything. Checks do not go in layouts, which do not re-render on
 client navigation.
@@ -73,12 +73,12 @@ The database is Cloudflare D1, bound as `DB`. Locally it is the SQLite file Wran
 `.wrangler/state/`, reached by `next dev` through the same binding, so there is one driver in both
 environments.
 
-Migrations are plain SQL files in `migrations/`, applied with
+Migrations are plain SQL files in `src/infrastructure/db/migrations/`, applied with
 `wrangler d1 migrations apply --local|--remote`. When this record was written the only migration
 was a baseline holding `SELECT 1;`, because Wrangler refuses a migration with no statements.
 
 Drizzle ORM, deferred here until the first table, arrived with the fitness domain model.
-The baseline was removed, Drizzle's generated files now live in `migrations/`, and how they meet
+The baseline was removed, Drizzle's generated files now live in `src/infrastructure/db/migrations/`, and how they meet
 Wrangler is recorded in [006-domain-persistence.md](006-domain-persistence.md).
 
 ### Configuration
@@ -90,7 +90,7 @@ Wrangler is recorded in [006-domain-persistence.md](006-domain-persistence.md).
 | `GOOGLE_CLIENT_SECRET` | `.env.local` and `.dev.vars` | `wrangler secret put`   |
 | `SESSION_SECRET`       | `.env.local` and `.dev.vars` | `wrangler secret put`   |
 
-Only `src/lib/server/config.ts` reads them. The OAuth redirect URI is derived from the request's
+Only `src/infrastructure/config.ts` reads them. The OAuth redirect URI is derived from the request's
 origin, so there is no `APP_URL`.
 
 The app Worker holds no Gemini configuration. `GEMINI_API_KEY` and `GEMINI_ENABLED` belong to the

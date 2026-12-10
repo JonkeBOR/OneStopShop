@@ -42,7 +42,7 @@ holds the application session cookie.
 ## Protecting pages
 
 Every page that needs the owner starts with `await requireSession(path)` from
-`@/lib/server/session-cookie`, which redirects to `/sign-in` without a valid session. Auth checks
+`@/application/auth/session-cookie`, which redirects to `/sign-in` without a valid session. Auth checks
 never go in Proxy, which OpenNext cannot run on Workers, and never only in a layout, which does not
 re-render on client navigation. See `docs/architecture/004-hosting-and-persistence.md`.
 
@@ -55,14 +55,16 @@ provider message, stack trace or token to the client.
 ## Folder structure
 
     src/
-      app/            routes, layouts, and route handlers under app/api/
-      components/     shared presentational components
-      features/       feature folders, each owning its components and logic
-      lib/            shared non-UI code
-      lib/server/     server-only modules (config, session cookie, google sign-in, database)
-      lib/strings/    user-facing text constants
+      app/              routes, layouts, components under <route>/_components/, and thin route.ts shells
+      application/      operations, route handlers, request context, auth and jobs, sliced by feature
+      worker/           cron adapter of the jobs Worker
+      domain/           pure business rules
+      infrastructure/   database schema and client, migrations, config, Gemini client
+      lib/              shared non-UI code
+      lib/strings/      user-facing text constants
 
-Code used by one feature lives in that feature's folder until a second consumer appears.
+See `docs/architecture/016-clean-architecture-layers.md` for what each layer may import. Components
+used by one route group live in that group's `_components/` folder until a second consumer appears.
 
 ## Components
 
