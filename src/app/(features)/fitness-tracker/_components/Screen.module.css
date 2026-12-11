@@ -14,10 +14,10 @@
   inset-block-start: 0;
   z-index: 5;
   display: grid;
-  grid-template-columns: 1fr minmax(0, max-content) 1fr;
+  grid-template-columns: var(--header-corner-size) minmax(0, 1fr) var(--header-corner-size);
   align-items: center;
   gap: var(--space-2);
-  padding-block: calc(var(--space-2) + var(--safe-area-top)) var(--space-2);
+  padding-block: calc(var(--space-screen-inline) + var(--safe-area-top)) var(--space-2);
 }
 
 .header::before {
@@ -49,19 +49,6 @@
   display: flex;
   grid-column: 3;
   justify-self: end;
-}
-
-.withoutBack {
-  grid-template-columns: minmax(0, 1fr) auto;
-}
-
-.withoutBack .title {
-  grid-column: 1;
-  text-align: start;
-}
-
-.withoutBack .action {
-  grid-column: 2;
 }
 
 .main {
