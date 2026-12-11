@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { fitnessErrorStrings, fitnessStrings } from '@/lib/strings/fitness';
 import type { SessionPlannedSet, SetLog } from '@/domain/types';
 import { formatKg, parseKgInput } from '@/domain/values';
+import { differsFrom, parseReps, weightTextOf } from './set-values';
 import { InlineError } from './InlineError';
 import styles from './SetRow.module.css';
 import { useFitnessAction } from './useFitnessAction';
@@ -24,28 +25,7 @@ type SetRowProps = {
   onLogSettled: (succeeded: boolean) => void;
 };
 
-const wholeNumber = /^\d+$/;
-const maxReps = 999;
 const columnCount = 4;
-
-function parseReps(text: string): number | null {
-  const trimmed = text.trim();
-  if (!wholeNumber.test(trimmed)) {
-    return null;
-  }
-  const reps = Number(trimmed);
-  return reps >= 1 && reps <= maxReps ? reps : null;
-}
-
-function weightTextOf(weightKg: number | null): string {
-  return weightKg === null ? '' : formatKg(weightKg);
-}
-
-function differsFrom(shown: LoggedValues, weightText: string, repsText: string): boolean {
-  const weightKg = parseKgInput(weightText);
-  const reps = parseReps(repsText);
-  return !weightKg.ok || weightKg.value !== shown.weightKg || reps !== shown.reps;
-}
 
 export function SetRow({
   sessionId,

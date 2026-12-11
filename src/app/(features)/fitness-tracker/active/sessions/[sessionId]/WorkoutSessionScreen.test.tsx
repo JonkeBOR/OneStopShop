@@ -640,6 +640,28 @@ describe('WorkoutSessionScreen', () => {
       );
     });
 
+    it('asks first when a logged set has an unsaved correction, and sends nothing until confirmed', async () => {
+      fetchMock.mockResolvedValue(Response.json({ progression: 'none', completedBlockNumber: 2 }));
+      const session = withFirstSetLogged(freshSession());
+      render(<WorkoutSessionScreen session={session} />);
+      fireEvent.change(weightBox(1), { target: { value: '70' } });
+
+      fireEvent.click(finishButton());
+
+      expect(
+        screen.getByText(fitnessStrings.session.finishUnsavedConfirm).closest('dialog[open]'),
+      ).not.toBeNull();
+      expect(fetchMock).not.toHaveBeenCalled();
+      fireEvent.click(
+        screen.getByRole('button', { name: fitnessStrings.session.finishEmptyConfirmLabel }),
+      );
+      await waitFor(() =>
+        expect(router.push).toHaveBeenCalledWith(
+          `/fitness-tracker/active/sessions/${session.id}/finished`,
+        ),
+      );
+    });
+
     it('waits while a set is being logged, then finishes with no dialog before the page refreshes', async () => {
       let answerLog: (response: Response) => void = () => undefined;
       fetchMock.mockReturnValueOnce(

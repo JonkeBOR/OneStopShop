@@ -239,6 +239,7 @@ export const fitnessStrings = {
     finishWorkout: 'Finish workout',
     finishEmptyConfirmLabel: 'Finish',
     finishEmptyConfirm: 'Finish without logging any sets?',
+    finishUnsavedConfirm: 'Finish without saving your corrections?',
     nothingToLog: 'There is nothing to log in this workout.',
     variantLabel: (exerciseName: string) => `Variant, ${exerciseName}`,
     slotOptionsLabel: (exerciseName: string) => `Options, ${exerciseName}`,

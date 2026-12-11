@@ -4,18 +4,14 @@ import { Ellipsis } from 'lucide-react';
 import Link from 'next/link';
 import { useId } from 'react';
 import { fitnessStrings } from '@/lib/strings/fitness';
-import type { SessionSlot, SessionView, SetLog } from '@/domain/types';
+import type { SessionSlot, SessionView } from '@/domain/types';
+import { loggedFor } from './set-values';
 import { SetRow } from './SetRow';
 import styles from './SessionBody.module.css';
 import { useSetDrafts } from './useSetDrafts';
 import type { SetLogging } from './useSetLogging';
 
 type SessionBodyProps = { session: SessionView; logging: SetLogging };
-
-function loggedFor(slot: SessionSlot, setNumber: number): SetLog | null {
-  const matches = slot.loggedSets.filter((logged) => logged.setNumber === setNumber);
-  return matches[matches.length - 1] ?? null;
-}
 
 function SlotSection({
   session,
