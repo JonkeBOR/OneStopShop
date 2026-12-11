@@ -9,6 +9,7 @@ import { createProgramFromSpec, expectOk, type ProgramSpec } from '../storage-te
 import { getSession, startWorkout } from '../training';
 import { handlerContext, jsonOf } from './handler-test-support';
 import {
+  handleEditSetLog,
   handleFinishSession,
   handleLogSet,
   handleStartSession,
@@ -347,6 +348,63 @@ describe('training handlers', () => {
       expect(
         await testDatabase.db.select().from(setLogs).where(eq(setLogs.workoutSessionId, sessionId)),
       ).toEqual([]);
+    });
+
+    describe('editing a set', () => {
+      function edit(sessionId: string, setLogId: string, body: unknown) {
+        return handleEditSetLog(context({ body, params: { id: sessionId, setLogId } }));
+      }
+
+      async function loggedSet() {
+        const { sessionId, plannedSets } = await openSession();
+        const logged = await jsonOf(
+          await log(sessionId, { plannedSetId: plannedSets[0]?.id, reps: 10, weightKg: 40 }),
+        );
+        const setLogId =
+          typeof logged === 'object' && logged !== null && 'id' in logged ? String(logged.id) : '';
+        return { sessionId, setLogId };
+      }
+
+      it('answers the corrected set', async () => {
+        const { sessionId, setLogId } = await loggedSet();
+
+        const response = await edit(sessionId, setLogId, { reps: 9, weightKg: 45 });
+
+        expect(response.status).toBe(200);
+        expect(await jsonOf(response)).toMatchObject({
+          id: setLogId,
+          setNumber: 1,
+          reps: 9,
+          weightKg: 45,
+        });
+      });
+
+      it('answers 400 invalid-body when the weight is a string', async () => {
+        const { sessionId, setLogId } = await loggedSet();
+
+        const response = await edit(sessionId, setLogId, { reps: 9, weightKg: '45' });
+
+        expect(response.status).toBe(400);
+        expect(await jsonOf(response)).toEqual({ error: 'invalid-body' });
+      });
+
+      it('answers 404 for a log that does not exist', async () => {
+        const { sessionId } = await loggedSet();
+
+        const response = await edit(sessionId, crypto.randomUUID(), { reps: 9, weightKg: 45 });
+
+        expect(response.status).toBe(404);
+      });
+
+      it('answers 409 session-not-in-progress after the workout is finished', async () => {
+        const { sessionId, setLogId } = await loggedSet();
+        await handleFinishSession(context({ params: { id: sessionId } }));
+
+        const response = await edit(sessionId, setLogId, { reps: 9, weightKg: 45 });
+
+        expect(response.status).toBe(409);
+        expect(await jsonOf(response)).toEqual({ error: 'session-not-in-progress' });
+      });
     });
   });
 

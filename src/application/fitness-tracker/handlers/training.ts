@@ -12,7 +12,14 @@ import {
   respond,
   respondWith,
 } from '../http';
-import { finishWorkout, getSession, logSet, startUpcomingWorkout, startWorkout } from '../training';
+import {
+  editSetLog,
+  finishWorkout,
+  getSession,
+  logSet,
+  startUpcomingWorkout,
+  startWorkout,
+} from '../training';
 
 export async function handleStartSession({
   db,
@@ -84,6 +91,32 @@ export async function handleLogSet({
       { reps: reps.value, weightKg: weightKg.value, expectedVariantId: variantId.value },
       now,
     ),
+  );
+}
+
+export async function handleEditSetLog({
+  db,
+  profileId,
+  request,
+  params,
+}: FitnessRequestContext): Promise<Response> {
+  const body = await readJson(request);
+  if (!body.ok) {
+    return respond(body);
+  }
+  const reps = readNumber(body.value, 'reps');
+  const weightKg = readNullableNumber(body.value, 'weightKg');
+  if (!reps.ok) {
+    return respond(reps);
+  }
+  if (!weightKg.ok) {
+    return respond(weightKg);
+  }
+  return respond(
+    await editSetLog(db, profileId, params.id ?? '', params.setLogId ?? '', {
+      reps: reps.value,
+      weightKg: weightKg.value,
+    }),
   );
 }
 
