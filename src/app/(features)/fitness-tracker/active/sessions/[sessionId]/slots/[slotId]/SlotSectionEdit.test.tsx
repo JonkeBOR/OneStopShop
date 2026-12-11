@@ -18,8 +18,8 @@ function settingsFixture(overrides: Partial<SessionSlotSettings> = {}): SessionS
     exercise: { id: 'e1', name: 'Incline bench press', isArchived: false },
     plannedSetIds: ['p1', 'p2'],
     variants: [
-      { id: 'v1', name: 'Barbell' },
-      { id: 'v2', name: 'Dumbbell' },
+      { id: 'v1', name: 'Barbell', description: null },
+      { id: 'v2', name: 'Dumbbell', description: null },
     ],
     selectedVariantId: 'v1',
     isLocked: false,

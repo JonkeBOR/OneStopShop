@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { fail, succeed } from './result';
-import { decideVariantRemoval, decideVariantSwitch, fallbackVariantId } from './variant';
+import {
+  decideVariantRemoval,
+  decideVariantSwitch,
+  fallbackVariantId,
+  parseVariantDescription,
+} from './variant';
 
 const base = {
   sessionStatus: 'in_progress' as const,
@@ -57,5 +62,30 @@ describe('decideVariantRemoval', () => {
     const input = { activeVariantIds: ['a', 'b'], variantId: 'a' };
     expect(decideVariantRemoval({ ...input, hasSetLogs: true })).toEqual(succeed('retire'));
     expect(decideVariantRemoval({ ...input, hasSetLogs: false })).toEqual(succeed('delete'));
+  });
+});
+
+describe('parseVariantDescription', () => {
+  it('keeps no description as none', () => {
+    expect(parseVariantDescription(null)).toEqual(succeed(null));
+  });
+
+  it('turns a description of only spaces and blank lines into none', () => {
+    expect(parseVariantDescription('  \n \n  ')).toEqual(succeed(null));
+  });
+
+  it('trims both ends and keeps the line breaks inside', () => {
+    expect(parseVariantDescription('  Seat 4\n\nFeet high \n')).toEqual(
+      succeed('Seat 4\n\nFeet high'),
+    );
+  });
+
+  it('accepts 2000 characters and refuses 2001', () => {
+    expect(parseVariantDescription('x'.repeat(2000))).toEqual(succeed('x'.repeat(2000)));
+    expect(parseVariantDescription('x'.repeat(2001))).toEqual(fail('description-too-long'));
+  });
+
+  it('measures the length after trimming', () => {
+    expect(parseVariantDescription(` ${'x'.repeat(2000)} `)).toEqual(succeed('x'.repeat(2000)));
   });
 });

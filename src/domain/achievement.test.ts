@@ -62,7 +62,7 @@ function slot({
       suggestedWeightKg: null,
     })),
     loggedSets: logged.map((set, index) => setLog(exerciseId, variantId, set, index)),
-    variant: { id: variantId, name: variantId },
+    variant: { id: variantId, name: variantId, description: null },
     hasVariantChoice: false,
   };
 }

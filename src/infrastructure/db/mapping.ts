@@ -55,7 +55,7 @@ export function toExercise(row: ExerciseRow): Exercise {
 }
 
 export function toExerciseVariant(row: ExerciseVariantRow): ExerciseVariant {
-  return { id: row.id, name: row.name };
+  return { id: row.id, name: row.name, description: row.description };
 }
 
 export function toCycle(row: CycleRow): Cycle {

@@ -69,7 +69,7 @@ function usage(overrides: Partial<ExerciseUsage> = {}): ExerciseUsage {
     ],
     hasSetLogs: true,
     bodyParts: [{ bodyPart: 'chest', role: 'primary' }],
-    variants: [{ id: 'v1', name: 'Default' }],
+    variants: [{ id: 'v1', name: 'Default', description: null }],
     ...overrides,
   };
 }
@@ -111,7 +111,7 @@ describe('ExerciseEditScreen', () => {
   });
 
   it('has a Variants region listing the exercise variants', () => {
-    renderScreen({ variants: [{ id: 'v1', name: 'Gym A' }] });
+    renderScreen({ variants: [{ id: 'v1', name: 'Gym A', description: null }] });
 
     const region = screen.getByRole('region', {
       name: fitnessStrings.exerciseEdit.variants.heading,

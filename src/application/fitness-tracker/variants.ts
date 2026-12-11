@@ -73,6 +73,7 @@ export async function addVariant(
     exerciseId,
     name: name.value,
     nameKey: key,
+    description: null,
     createdAt: now,
     removedAt: null,
   };

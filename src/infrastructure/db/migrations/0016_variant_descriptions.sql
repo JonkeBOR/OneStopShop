@@ -1,0 +1,1 @@
+ALTER TABLE `exercise_variants` ADD `description` text;

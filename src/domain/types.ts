@@ -5,7 +5,7 @@ export type Profile = { id: string };
 
 export type Exercise = { id: string; name: string; isArchived: boolean };
 
-export type ExerciseVariant = { id: string; name: string };
+export type ExerciseVariant = { id: string; name: string; description: string | null };
 
 export type RecordedVariant = ExerciseVariant & { isRetired: boolean };
 

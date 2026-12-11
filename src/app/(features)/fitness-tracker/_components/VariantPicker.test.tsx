@@ -18,8 +18,8 @@ const router = vi.hoisted(() => ({ refresh: vi.fn(), push: vi.fn() }));
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
 
 const variants = [
-  { id: 'v1', name: 'Barbell' },
-  { id: 'v2', name: 'Dumbbell' },
+  { id: 'v1', name: 'Barbell', description: null },
+  { id: 'v2', name: 'Dumbbell', description: null },
 ];
 
 describe('VariantPicker', () => {

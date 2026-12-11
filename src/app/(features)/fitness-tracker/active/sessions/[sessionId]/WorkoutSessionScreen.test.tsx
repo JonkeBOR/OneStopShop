@@ -337,7 +337,11 @@ describe('WorkoutSessionScreen', () => {
         ...session,
         slots: session.slots.map((slot) =>
           slot.id === 's1'
-            ? { ...slot, variant: { id: 'v1', name: 'Barbell' }, hasVariantChoice: true }
+            ? {
+                ...slot,
+                variant: { id: 'v1', name: 'Barbell', description: null },
+                hasVariantChoice: true,
+              }
             : slot,
         ),
       };
@@ -379,7 +383,11 @@ describe('WorkoutSessionScreen', () => {
         ...lone,
         slots: lone.slots.map((slot) =>
           slot.id === 's1'
-            ? { ...slot, variant: { id: 'v1', name: 'Default' }, hasVariantChoice: false }
+            ? {
+                ...slot,
+                variant: { id: 'v1', name: 'Default', description: null },
+                hasVariantChoice: false,
+              }
             : slot,
         ),
       };

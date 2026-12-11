@@ -306,7 +306,7 @@ describe('exercise variants', () => {
       await renameVariant(db, profileId, squatId, gymB.id, { name: ' Gym C ' }),
     );
 
-    expect(renamed).toEqual({ id: gymB.id, name: 'Gym C' });
+    expect(renamed).toEqual({ id: gymB.id, name: 'Gym C', description: null });
     expect(await activeNames(squatId)).toEqual(['Gym A', 'Gym C']);
     expect(await renameVariant(db, profileId, squatId, gymB.id, { name: 'gym a' })).toEqual(
       fail('name-taken'),

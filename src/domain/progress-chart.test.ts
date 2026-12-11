@@ -206,8 +206,8 @@ function chartFor(
     metric: extra.metric ?? '1rm',
     setLogs,
     variants: [
-      { id: 'a', name: 'Gym A', isRetired: false },
-      { id: 'b', name: 'Gym B', isRetired: false },
+      { id: 'a', name: 'Gym A', description: null, isRetired: false },
+      { id: 'b', name: 'Gym B', description: null, isRetired: false },
     ],
     sessions: extra.sessions ?? [],
     today: '2026-10-21',
@@ -265,8 +265,8 @@ describe('exerciseChart estimated 1RM', () => {
         setLog({ day: '2026-10-02', reps: 5, weightKg: 80, variantId: 'b' }),
       ],
       variants: [
-        { id: 'a', name: 'Gym A', isRetired: true },
-        { id: 'b', name: 'Gym B', isRetired: false },
+        { id: 'a', name: 'Gym A', description: null, isRetired: true },
+        { id: 'b', name: 'Gym B', description: null, isRetired: false },
       ],
       sessions: [],
       today: '2026-10-21',

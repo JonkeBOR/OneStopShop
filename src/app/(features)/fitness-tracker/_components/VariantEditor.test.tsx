@@ -30,8 +30,8 @@ describe('VariantEditor', () => {
   });
 
   const variants = [
-    { id: 'v1', name: 'Gym A' },
-    { id: 'v2', name: 'Gym B' },
+    { id: 'v1', name: 'Gym A', description: null },
+    { id: 'v2', name: 'Gym B', description: null },
   ];
 
   it('lists each variant with a remove button', () => {
@@ -67,7 +67,12 @@ describe('VariantEditor', () => {
   });
 
   it('lists a lone variant with a rename form and no remove button', () => {
-    render(<VariantEditor exerciseId="e1" variants={[{ id: 'v1', name: 'Default' }]} />);
+    render(
+      <VariantEditor
+        exerciseId="e1"
+        variants={[{ id: 'v1', name: 'Default', description: null }]}
+      />,
+    );
 
     const input = screen.getByRole<HTMLInputElement>('textbox', {
       name: copy.renameLabel('Default'),
@@ -77,7 +82,12 @@ describe('VariantEditor', () => {
   });
 
   it('renames a variant on leaving its field, without a Rename button', async () => {
-    render(<VariantEditor exerciseId="e1" variants={[{ id: 'v1', name: 'Default' }]} />);
+    render(
+      <VariantEditor
+        exerciseId="e1"
+        variants={[{ id: 'v1', name: 'Default', description: null }]}
+      />,
+    );
 
     expect(screen.queryByRole('button', { name: fitnessStrings.common.rename })).toBeNull();
     const input = screen.getByRole('textbox', { name: copy.renameLabel('Default') });

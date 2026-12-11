@@ -51,7 +51,7 @@ describe('exercise catalog', () => {
     const variants = await listActiveVariants(db, [added.id]);
 
     expect(variants.get(added.id)).toEqual([
-      { id: (await defaultVariantOf(db, added.id)).id, name: 'Default' },
+      { id: (await defaultVariantOf(db, added.id)).id, name: 'Default', description: null },
     ]);
   });
 
@@ -255,7 +255,9 @@ describe('exercise usage', () => {
       slots: [],
       hasSetLogs: false,
       bodyParts: [],
-      variants: [{ id: (await defaultVariantOf(db, exercise.id)).id, name: 'Default' }],
+      variants: [
+        { id: (await defaultVariantOf(db, exercise.id)).id, name: 'Default', description: null },
+      ],
     });
   });
 
