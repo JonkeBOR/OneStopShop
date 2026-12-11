@@ -8,6 +8,8 @@ export type LogSetDecision = {
   newLastWeightGrams: number | null;
 };
 
+type SetValuesInput = { reps: number; weightKg?: number | null };
+
 type LogSetError =
   'session-not-in-progress' | 'planned-set-not-in-session' | 'invalid-reps' | 'invalid-weight';
 
@@ -33,7 +35,7 @@ export function prefill(
 export function decideLogSet(input: {
   session: { status: SessionStatus; workoutId: string; trainingBlockId: string };
   plannedSet: { slotWorkoutId: string; trainingBlockId: string };
-  input: { reps: number; weightKg?: number | null };
+  input: SetValuesInput;
 }): Result<LogSetDecision, LogSetError> {
   const { session, plannedSet } = input;
   if (session.status !== 'in_progress') {
@@ -45,11 +47,27 @@ export function decideLogSet(input: {
   ) {
     return fail('planned-set-not-in-session');
   }
-  const reps = parseLoggedReps(input.input.reps);
+  return decideValues(input.input);
+}
+
+export function decideSetEdit(input: {
+  sessionStatus: SessionStatus;
+  input: SetValuesInput;
+}): Result<LogSetDecision, 'session-not-in-progress' | 'invalid-reps' | 'invalid-weight'> {
+  if (input.sessionStatus !== 'in_progress') {
+    return fail('session-not-in-progress');
+  }
+  return decideValues(input.input);
+}
+
+function decideValues(
+  input: SetValuesInput,
+): Result<LogSetDecision, 'invalid-reps' | 'invalid-weight'> {
+  const reps = parseLoggedReps(input.reps);
   if (!reps.ok) {
     return fail(reps.error);
   }
-  const weightKg = input.input.weightKg ?? null;
+  const weightKg = input.weightKg ?? null;
   if (weightKg === null) {
     return succeed({ reps: reps.value, weightGrams: null, newLastWeightGrams: null });
   }

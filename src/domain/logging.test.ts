@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { decideLogSet, isPlannedSetLogged, prefill } from './logging';
+import { decideLogSet, decideSetEdit, isPlannedSetLogged, prefill } from './logging';
 
 describe('prefill', () => {
   it('rule 14: suggests the last weight in kilograms and nothing when there is none', () => {
@@ -14,6 +14,46 @@ describe('prefill', () => {
       { id: 'p2', setNumber: 2, targetReps: 12, suggestedWeightKg: 62 },
       { id: 'p3', setNumber: 3, targetReps: 12, suggestedWeightKg: null },
     ]);
+  });
+});
+
+describe('decideSetEdit', () => {
+  it('returns the corrected reps and weight and the new last weight', () => {
+    expect(
+      decideSetEdit({ sessionStatus: 'in_progress', input: { reps: 8, weightKg: 47.5 } }),
+    ).toEqual({
+      ok: true,
+      value: { reps: 8, weightGrams: 47500, newLastWeightGrams: 47500 },
+    });
+  });
+
+  it('accepts a correction without weight, which clears the last weight', () => {
+    expect(
+      decideSetEdit({ sessionStatus: 'in_progress', input: { reps: 8, weightKg: null } }),
+    ).toEqual({
+      ok: true,
+      value: { reps: 8, weightGrams: null, newLastWeightGrams: null },
+    });
+  });
+
+  it('refuses a session that is finished', () => {
+    expect(decideSetEdit({ sessionStatus: 'finished', input: { reps: 8, weightKg: 40 } })).toEqual({
+      ok: false,
+      error: 'session-not-in-progress',
+    });
+  });
+
+  it('refuses invalid reps and weights', () => {
+    expect(decideSetEdit({ sessionStatus: 'in_progress', input: { reps: 0 } })).toEqual({
+      ok: false,
+      error: 'invalid-reps',
+    });
+    expect(
+      decideSetEdit({ sessionStatus: 'in_progress', input: { reps: 5, weightKg: -2 } }),
+    ).toEqual({
+      ok: false,
+      error: 'invalid-weight',
+    });
   });
 });
 

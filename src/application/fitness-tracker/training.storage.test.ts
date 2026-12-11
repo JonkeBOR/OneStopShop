@@ -14,6 +14,7 @@ import {
 } from './storage-test-support';
 import {
   countEarlierSessionsThisWeek,
+  editSetLog,
   finishWorkout,
   getSession,
   getSessionSlotSettings,
@@ -402,6 +403,130 @@ describe('training', () => {
       error: 'workout-not-in-active-program',
     });
     expect(await getTrainingOverview(db, crypto.randomUUID())).toBeNull();
+  });
+
+  describe('editSetLog', () => {
+    async function loggedFirstSet(spec: ProgramSpec = fourWorkouts) {
+      const program = await activeProgram(spec);
+      const session = await open(program.workouts[0]?.id ?? '');
+      const logged = expectOk(
+        await logSet(
+          testDatabase.db,
+          profileId,
+          session.id,
+          session.slots[0]?.plannedSets[0]?.id ?? '',
+          { reps: 10, weightKg: 100 },
+          now,
+        ),
+      );
+      return { program, session, logged };
+    }
+
+    async function sessionLogs(sessionId: string) {
+      return testDatabase.db.select().from(setLogs).where(eq(setLogs.workoutSessionId, sessionId));
+    }
+
+    it('replaces the reps and weight of the same log, keeping its time, variant and context', async () => {
+      const { db } = testDatabase;
+      const { program, session, logged } = await loggedFirstSet();
+
+      const edited = expectOk(
+        await editSetLog(db, profileId, session.id, logged.id, { reps: 9, weightKg: 10 }),
+      );
+
+      expect(edited).toEqual({ ...logged, reps: 9, weightKg: 10 });
+      expect(await sessionLogs(session.id)).toHaveLength(1);
+      const viewed = expectOk(await getSession(db, profileId, session.id));
+      expect(viewed.slots[0]?.loggedSets.map((log) => [log.reps, log.weightKg])).toEqual([[9, 10]]);
+      const weights = await lastWeights(program.id);
+      expect(weights[0]).toEqual([10, null]);
+      expect(weights[1]).toEqual([null, null]);
+    });
+
+    it('updates that set number in every block when the slot is not periodized', async () => {
+      const { db } = testDatabase;
+      const { program, session, logged } = await loggedFirstSet({
+        blockCount: 2,
+        workouts: [
+          {
+            name: 'Upper',
+            slots: [{ exercise: 'Row', targetReps: [10, 10], isPeriodized: false }],
+          },
+        ],
+      });
+
+      expectOk(await editSetLog(db, profileId, session.id, logged.id, { reps: 10, weightKg: 10 }));
+
+      expect(await lastWeights(program.id)).toEqual([
+        [10, null],
+        [10, null],
+      ]);
+    });
+
+    it('clears the last weight when the weight is edited away', async () => {
+      const { db } = testDatabase;
+      const { program, session, logged } = await loggedFirstSet();
+
+      const edited = expectOk(
+        await editSetLog(db, profileId, session.id, logged.id, { reps: 8, weightKg: null }),
+      );
+
+      expect(edited.weightKg).toBeNull();
+      expect((await lastWeights(program.id))[0]).toEqual([null, null]);
+    });
+
+    it('refuses once the session is finished, changing nothing', async () => {
+      const { db } = testDatabase;
+      const { program, session, logged } = await loggedFirstSet();
+      expectOk(await finishWorkout(db, profileId, session.id, now));
+
+      expect(
+        await editSetLog(db, profileId, session.id, logged.id, { reps: 9, weightKg: 10 }),
+      ).toEqual({ ok: false, error: 'session-not-in-progress' });
+      expect((await sessionLogs(session.id)).map((log) => [log.reps, log.weightGrams])).toEqual([
+        [10, 100000],
+      ]);
+      expect((await lastWeights(program.id))[0]).toEqual([100, null]);
+    });
+
+    it('answers not-found for an unknown log, a log of another session or another profile', async () => {
+      const { db } = testDatabase;
+      const { program, session, logged } = await loggedFirstSet();
+      const otherSession = await open(program.workouts[1]?.id ?? '');
+      const otherProfileId = (await ensureProfile(db, crypto.randomUUID(), now)).id;
+      const input = { reps: 9, weightKg: 10 };
+
+      expect(await editSetLog(db, profileId, session.id, crypto.randomUUID(), input)).toEqual({
+        ok: false,
+        error: 'not-found',
+      });
+      expect(await editSetLog(db, profileId, otherSession.id, logged.id, input)).toEqual({
+        ok: false,
+        error: 'not-found',
+      });
+      expect(await editSetLog(db, otherProfileId, session.id, logged.id, input)).toEqual({
+        ok: false,
+        error: 'not-found',
+      });
+      expect((await sessionLogs(session.id)).map((log) => log.reps)).toEqual([10]);
+    });
+
+    it('refuses invalid reps and weights, changing nothing', async () => {
+      const { db } = testDatabase;
+      const { program, session, logged } = await loggedFirstSet();
+
+      expect(await editSetLog(db, profileId, session.id, logged.id, { reps: 0 })).toEqual({
+        ok: false,
+        error: 'invalid-reps',
+      });
+      expect(
+        await editSetLog(db, profileId, session.id, logged.id, { reps: 5, weightKg: -2 }),
+      ).toEqual({ ok: false, error: 'invalid-weight' });
+      expect((await sessionLogs(session.id)).map((log) => [log.reps, log.weightGrams])).toEqual([
+        [10, 100000],
+      ]);
+      expect((await lastWeights(program.id))[0]).toEqual([100, null]);
+    });
   });
 
   describe('with exercise variants', () => {
