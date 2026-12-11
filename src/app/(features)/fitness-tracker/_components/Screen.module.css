@@ -31,7 +31,7 @@
   background-color: var(--color-header-backdrop);
   -webkit-backdrop-filter: var(--blur-tab-bar);
   backdrop-filter: var(--blur-tab-bar);
-  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--header-fade-height)), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--header-fade-length)), transparent);
 }
 
 .title {
