@@ -7,6 +7,7 @@ const secret = randomBytes(32).toString('base64');
 const otherSecret = randomBytes(32).toString('base64');
 const issuedAt = new Date('2026-10-01T12:00:00Z');
 const owner = { sub: 'google-subject-1', email: 'owner@example.com' };
+const named = { ...owner, name: 'Alex Morgan', givenName: 'Alex', familyName: 'Morgan' };
 
 function secondsAfter(date: Date, seconds: number): Date {
   return new Date(date.getTime() + seconds * 1000);
@@ -15,6 +16,29 @@ function secondsAfter(date: Date, seconds: number): Date {
 describe('session token', () => {
   test('a signed token verifies back to its claims', async () => {
     const token = await signSessionToken(owner, secret, issuedAt);
+
+    await expect(verifySessionToken(token, secret, issuedAt)).resolves.toEqual(owner);
+  });
+
+  test('a token keeps the owner name', async () => {
+    const token = await signSessionToken(named, secret, issuedAt);
+
+    await expect(verifySessionToken(token, secret, issuedAt)).resolves.toEqual(named);
+  });
+
+  test('a token from before names were kept still verifies, without a name', async () => {
+    const token = await signSessionToken(owner, secret, issuedAt);
+
+    await expect(verifySessionToken(token, secret, issuedAt)).resolves.toEqual(owner);
+  });
+
+  test('a name claim that is not a string is dropped', async () => {
+    const token = await new SignJWT({ email: owner.email, name: 42, given_name: ['Alex'] })
+      .setProtectedHeader({ alg: 'HS256' })
+      .setSubject(owner.sub)
+      .setIssuedAt(issuedAt)
+      .setExpirationTime(secondsAfter(issuedAt, 60))
+      .sign(Buffer.from(secret, 'base64'));
 
     await expect(verifySessionToken(token, secret, issuedAt)).resolves.toEqual(owner);
   });
