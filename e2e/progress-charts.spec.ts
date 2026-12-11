@@ -21,19 +21,20 @@ test('the profile screen charts bodyweight and the exercise page charts the heav
   const bodyweightChart = page.getByRole('figure', { name: progress.bodyweight.chartLabel });
   const heaviestChart = page.getByRole('figure', { name: progress.metrics.heaviest.chartLabel });
   const legend = page.getByRole('list', { name: progress.legendLabel });
+  const tabBar = page.getByRole('navigation', { name: fitnessStrings.tabBar.label });
   await signIn(context);
 
   await page.goto('/fitness-tracker/profile');
   await expect(bodyweightChart).not.toBeVisible();
   await expect(page.getByText(progress.bodyweight.empty)).toBeVisible();
 
-  await page.goto('/fitness-tracker');
+  await tabBar.getByRole('link', { name: fitnessStrings.tabBar.home }).click();
   await page.getByRole('button', { name: fitnessStrings.home.weighIn }).click();
   await page.getByRole('textbox', { name: fitnessStrings.home.weighInInputLabel }).fill('80');
   await page.getByRole('button', { name: fitnessStrings.common.save }).click();
   await expect(page.getByRole('button', { name: fitnessStrings.home.weighIn })).toBeDisabled();
 
-  await page.goto('/fitness-tracker/profile');
+  await tabBar.getByRole('link', { name: fitnessStrings.tabBar.profile }).click();
   await expect(bodyweightChart).toBeVisible();
 
   await page.getByRole('link', { name: fitnessStrings.profile.programsLink }).click();
