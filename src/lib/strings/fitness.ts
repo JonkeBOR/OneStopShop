@@ -26,8 +26,8 @@ export const fitnessStrings = {
   tabBar: {
     label: 'Fitness tracker',
     home: 'Home',
-    block: 'Current block',
-    workout: 'Next workout',
+    profile: 'Profile',
+    workout: 'Workout',
   },
   navigation: {
     toHome: 'Fitness Tracker',
@@ -38,6 +38,7 @@ export const fitnessStrings = {
     toBlock: 'Current block',
     toExercises: 'Exercises',
     toSession: 'Workout session',
+    toProfile: 'Profile',
   },
   notFound: {
     title: 'Not found',
@@ -45,14 +46,26 @@ export const fitnessStrings = {
   },
   home: {
     title: 'Fitness Tracker',
-    programsLink: 'Programs',
-    exercisesLink: 'Exercises',
     weighIn: 'Weigh in',
     weighInInputLabel: 'Bodyweight in kg',
     lastEntry: (kg: string) => `Last entry: ${kg} kg`,
-    currentProgram: (programName: string) => `Current program: ${programName}`,
+    activeProgram: 'Active program',
+    programBlock: (blockNumber: number, blockCount: number, label: string | null) =>
+      label === null
+        ? `Block ${blockNumber} of ${blockCount}`
+        : `Block ${blockNumber} of ${blockCount} · ${label}`,
+    programCardLabel: (programName: string, block: string) =>
+      `Active program: ${programName}, ${block}`,
+    blockProgress: 'Block progress',
+    blockProgressValue: (finished: number, total: number) =>
+      `${finished} of ${total} workouts finished`,
     noActiveProgram: 'No active program',
     chooseProgram: 'Choose a program to start training.',
+  },
+  profile: {
+    title: 'Profile',
+    programsLink: 'Programs',
+    exercisesLink: 'Exercises',
   },
   progress: {
     heading: 'Progress',
@@ -205,7 +218,6 @@ export const fitnessStrings = {
     blockComplete: (blockNumber: number) => `Block ${blockNumber} complete`,
     programComplete: 'Program complete, starting again at block 1',
     suggested: 'Up next',
-    upNext: (workoutName: string) => `Up next: ${workoutName}`,
     finishedOn: (date: string) => `Finished ${date}`,
     inProgress: 'In progress',
     notStarted: 'Not started',

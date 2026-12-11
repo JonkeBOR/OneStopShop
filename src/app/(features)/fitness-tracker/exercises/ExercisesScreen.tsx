@@ -10,7 +10,7 @@ export function ExercisesScreen({ exercises }: ExercisesScreenProps) {
   return (
     <Screen
       title={fitnessStrings.exercises.title}
-      back={{ href: '/fitness-tracker', label: fitnessStrings.navigation.toHome }}
+      back={{ href: '/fitness-tracker/profile', label: fitnessStrings.navigation.toProfile }}
       action={
         <AddLink href="/fitness-tracker/exercises/new" label={fitnessStrings.exercises.add} />
       }

@@ -96,15 +96,11 @@ test.describe('account panel', () => {
 });
 
 test.describe('fitness tracker home', () => {
-  test('signed in, the fitness tracker offers the weigh-in and the programs link', async ({
-    page,
-    context,
-  }) => {
+  test('signed in, the fitness tracker offers the weigh-in', async ({ page, context }) => {
     await signIn(context);
     await page.goto('/fitness-tracker');
 
     await expect(page.getByRole('button', { name: fitnessStrings.home.weighIn })).toBeVisible();
-    await expect(page.getByRole('link', { name: fitnessStrings.home.programsLink })).toBeVisible();
   });
 
   test('the fitness tracker opens directly from its address', async ({ page, context }) => {

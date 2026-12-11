@@ -49,8 +49,8 @@ describe('ExercisesScreen', () => {
       screen.getByRole('heading', { level: 1, name: fitnessStrings.exercises.title }),
     ).toBeDefined();
     expect(
-      screen.getByRole('link', { name: fitnessStrings.navigation.toHome }).getAttribute('href'),
-    ).toBe('/fitness-tracker');
+      screen.getByRole('link', { name: fitnessStrings.navigation.toProfile }).getAttribute('href'),
+    ).toBe('/fitness-tracker/profile');
   });
 
   it('FR-035: lists the active exercises alphabetically, ignoring case', () => {

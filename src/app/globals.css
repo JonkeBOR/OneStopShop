@@ -15,6 +15,7 @@
   --color-knob-off: #a8927f;
   --color-cancel: rgb(42 29 21 / 0.06);
   --color-chip-badge: #e9dfd2;
+  --color-progress-track: #e9dfd2;
   --color-link-underline: rgb(142 79 64 / 0.35);
   --color-metal-ring: #b67768;
   --color-danger: #a8322a;
@@ -141,6 +142,7 @@
     --color-knob-off: #8a7264;
     --color-cancel: rgb(247 233 220 / 0.07);
     --color-chip-badge: #3b2b25;
+    --color-progress-track: #3b2b25;
     --color-link-underline: rgb(233 173 146 / 0.4);
     --color-metal-ring: #dca286;
     --color-metal-shadow: #af735e;

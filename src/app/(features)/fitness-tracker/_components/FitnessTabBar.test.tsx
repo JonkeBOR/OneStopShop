@@ -54,38 +54,46 @@ describe('FitnessTabBar', () => {
     return screen.getByRole('link', { name: fitnessStrings.tabBar.home });
   }
 
-  function blockTab() {
-    return screen.getByRole('link', { name: fitnessStrings.tabBar.block });
+  function profileTab() {
+    return screen.getByRole('link', { name: fitnessStrings.tabBar.profile });
   }
 
   function workoutTab() {
     return screen.getByRole('button', { name: fitnessStrings.tabBar.workout });
   }
 
-  it('is a labelled navigation with three icon tabs', () => {
+  it('is a labelled navigation with three labelled tabs', () => {
     render(<FitnessTabBar />);
 
     expect(screen.getByRole('navigation', { name: fitnessStrings.tabBar.label })).toBeDefined();
     expect(homeTab().getAttribute('href')).toBe('/fitness-tracker');
-    expect(blockTab().getAttribute('href')).toBe('/fitness-tracker/active/block');
-    for (const tab of [homeTab(), blockTab(), workoutTab()]) {
-      expect(tab.textContent).toBe('');
+    expect(profileTab().getAttribute('href')).toBe('/fitness-tracker/profile');
+    const labelled = [
+      [homeTab(), fitnessStrings.tabBar.home],
+      [profileTab(), fitnessStrings.tabBar.profile],
+      [workoutTab(), fitnessStrings.tabBar.workout],
+    ] as const;
+    for (const [tab, label] of labelled) {
+      expect(tab.textContent).toBe(label);
+      expect(tab.hasAttribute('aria-label')).toBe(false);
       expect(tab.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
     }
   });
 
   it.each([
     ['/fitness-tracker', 'home'],
-    ['/fitness-tracker/programs/p1', 'home'],
-    ['/fitness-tracker/exercises', 'home'],
-    ['/fitness-tracker/active', 'block'],
-    ['/fitness-tracker/active/block', 'block'],
+    ['/fitness-tracker/active', 'home'],
+    ['/fitness-tracker/active/block', 'home'],
+    ['/fitness-tracker/profile', 'profile'],
+    ['/fitness-tracker/programs', 'profile'],
+    ['/fitness-tracker/programs/p1/workouts/w1', 'profile'],
+    ['/fitness-tracker/exercises/new', 'profile'],
     ['/fitness-tracker/active/sessions/s1', 'workout'],
   ] as const)('marks the tab for %s as the current one (%s)', (pathname, current) => {
     navigation.pathname = pathname;
     render(<FitnessTabBar />);
 
-    const tabs = { home: homeTab(), block: blockTab(), workout: workoutTab() };
+    const tabs = { home: homeTab(), profile: profileTab(), workout: workoutTab() };
     for (const [name, tab] of Object.entries(tabs)) {
       expect(tab.getAttribute('aria-current')).toBe(name === current ? 'page' : null);
     }
@@ -109,19 +117,19 @@ describe('FitnessTabBar', () => {
   }
 
   it("puts the highlight on the current page's tab", () => {
-    navigation.pathname = '/fitness-tracker/active/block';
+    navigation.pathname = '/fitness-tracker/programs';
     render(<FitnessTabBar />);
 
-    expect(highlight()?.getAttribute('data-tab')).toBe('block');
+    expect(highlight()?.getAttribute('data-tab')).toBe('profile');
     expect(highlight()?.getAttribute('aria-hidden')).toBe('true');
   });
 
   it('moves the highlight to a tapped tab while the page loads', () => {
     renderWhileNavigationLoads();
 
-    fireEvent.click(blockTab());
+    fireEvent.click(profileTab());
 
-    expect(highlight()?.getAttribute('data-tab')).toBe('block');
+    expect(highlight()?.getAttribute('data-tab')).toBe('profile');
     expect(homeTab().getAttribute('aria-current')).toBe('page');
   });
 
@@ -138,9 +146,9 @@ describe('FitnessTabBar', () => {
   it('returns the highlight to the current tab when the tapped page redirects back', () => {
     render(<FitnessTabBar />);
 
-    fireEvent.click(blockTab());
+    fireEvent.click(profileTab());
 
-    expect(navigation.router.push).toHaveBeenCalledWith('/fitness-tracker/active/block');
+    expect(navigation.router.push).toHaveBeenCalledWith('/fitness-tracker/profile');
     expect(highlight()?.getAttribute('data-tab')).toBe('home');
   });
 
@@ -150,9 +158,9 @@ describe('FitnessTabBar', () => {
     renderWhileNavigationLoads();
 
     fireEvent.click(workoutTab());
-    fireEvent.click(blockTab());
+    fireEvent.click(profileTab());
 
-    expect(highlight()?.getAttribute('data-tab')).toBe('block');
+    expect(highlight()?.getAttribute('data-tab')).toBe('profile');
     answer(Response.json({ sessionId: 's9' }));
     await waitFor(() => expect(workoutTab().hasAttribute('disabled')).toBe(false));
     expect(navigation.router.push).not.toHaveBeenCalledWith('/fitness-tracker/active/sessions/s9');
@@ -160,22 +168,22 @@ describe('FitnessTabBar', () => {
 
   it('follows the page when the pathname changes', () => {
     const { rerender } = render(<FitnessTabBar />);
-    fireEvent.click(blockTab());
+    fireEvent.click(profileTab());
 
     navigation.pathname = '/fitness-tracker/exercises';
     rerender(<FitnessTabBar />);
 
-    expect(highlight()?.getAttribute('data-tab')).toBe('home');
+    expect(highlight()?.getAttribute('data-tab')).toBe('profile');
   });
 
-  it('returns the highlight to the block tab when the workout falls back to the open block', async () => {
-    navigation.pathname = '/fitness-tracker/active/block';
+  it('moves the highlight to Home when the workout falls back to the current block', async () => {
+    navigation.pathname = '/fitness-tracker/profile';
     fetchMock.mockResolvedValue(Response.json({ error: 'no-active-program' }, { status: 409 }));
     render(<FitnessTabBar />);
 
     fireEvent.click(workoutTab());
 
-    await waitFor(() => expect(highlight()?.getAttribute('data-tab')).toBe('block'));
+    await waitFor(() => expect(highlight()?.getAttribute('data-tab')).toBe('home'));
     expect(navigation.router.push).toHaveBeenCalledWith('/fitness-tracker/active/block');
   });
 

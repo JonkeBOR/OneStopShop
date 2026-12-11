@@ -47,8 +47,10 @@ and the D1 binding. See
 The fitness tracker is built end to end. The domain is Drizzle ORM with a sixteen-table schema in
 `src/infrastructure/db/schema.ts`, migrations generated into `src/infrastructure/db/migrations/`,
 pure rules in `src/domain/`, and server-only operations in `src/application/fitness-tracker/` that
-take a `Database` (the type from `src/infrastructure/db/client.ts`) as their first argument. Its screens are under `src/app/(features)/fitness-tracker/`: home with the daily weigh-in,
-the active program and its current block, the workout session, programs, program, workout and slot
+take a `Database` (the type from `src/infrastructure/db/client.ts`) as their first argument. Its screens are under `src/app/(features)/fitness-tracker/`: home with the daily weigh-in
+and the active program card (block n of N, workouts finished in the current block, up next), a profile
+with the bodyweight chart and the programs and exercises links, the active program and its current
+block, the workout session, programs, program, workout and slot
 editing, and the exercise catalog, where an exercise's muscles are marked on an anatomy chart
 (`AnatomyChart`, seeded `body_parts`). Pages read through the operations in Server Components. Writes go
 through JSON route handlers under `src/app/api/fitness/`, each a plain function in
@@ -74,7 +76,7 @@ Deleting a program is a soft delete: its row stays as a
 tombstone with its name and `deleted_at`, its plan is removed, and every program operation treats
 it as not found. A logged set's reps and weight can be corrected from its row while the session is
 in progress: the log keeps its time, and the planned set's last weight follows the correction. A
-trigger keeps every other column, and every log of a finished session, immutable. The home page has a bodyweight chart and the exercise page a chart with program
+trigger keeps every other column, and every log of a finished session, immutable. The profile page has a bodyweight chart and the exercise page a chart with program
 bands of each session's heaviest weight, or of its best estimated 1RM, built with Recharts from
 `domain/progress-chart.ts`. The finished screen classifies the session into one of six achievement
 categories (`domain/achievement.ts`) and shows one of that category's stored affirmations, picked by
@@ -94,8 +96,9 @@ and `jobs/` holds only the Worker's deploy configuration. See
 [014-scheduled-jobs.md](docs/architecture/014-scheduled-jobs.md),
 [015-weekly-affirmation-categories.md](docs/architecture/015-weekly-affirmation-categories.md),
 [016-clean-architecture-layers.md](docs/architecture/016-clean-architecture-layers.md),
-[017-editable-set-logs-in-progress.md](docs/architecture/017-editable-set-logs-in-progress.md) and
-[018-variant-descriptions.md](docs/architecture/018-variant-descriptions.md).
+[017-editable-set-logs-in-progress.md](docs/architecture/017-editable-set-logs-in-progress.md),
+[018-variant-descriptions.md](docs/architecture/018-variant-descriptions.md) and
+[019-home-and-profile.md](docs/architecture/019-home-and-profile.md).
 
 Deployment is continuous: `.github/workflows/deploy.yml` runs the gate, the remote D1 migrations
 and the OpenNext build and deploy, then deploys the jobs Worker, on every push to `main`. Merging
@@ -200,7 +203,7 @@ reading.
 - New architecture or hosting decisions belong in `docs/architecture/`, and any stack change must
   also be reflected in the constitution.
 - Don't add a dependency, abstraction or service without a concrete present need.
-- `src/app/(features)/fitness-tracker/FitnessHomeScreen.tsx` with its CSS Module and
+- `src/app/(features)/fitness-tracker/ActiveProgramCard.tsx` with its CSS Module and
   `src/lib/strings/fitness.ts` is the worked example of the conventions stack — Server Component,
   CSS Module, design tokens, no bare strings.
 

@@ -11,7 +11,7 @@ export function ProgramsScreen({ programs }: ProgramsScreenProps) {
   return (
     <Screen
       title={fitnessStrings.programs.title}
-      back={{ href: '/fitness-tracker', label: fitnessStrings.navigation.toHome }}
+      back={{ href: '/fitness-tracker/profile', label: fitnessStrings.navigation.toProfile }}
       action={<AddLink href="/fitness-tracker/programs/new" label={fitnessStrings.programs.add} />}
     >
       {programs.length === 0 ? (

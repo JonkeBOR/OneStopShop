@@ -54,12 +54,12 @@ describe('ProgramsScreen', () => {
     expect(screen.queryByRole('textbox')).toBeNull();
   });
 
-  it('FR-003: links back to the fitness tracker', () => {
+  it('FR-003: links back to Profile', () => {
     render(<ProgramsScreen programs={programs} />);
 
     expect(
-      screen.getByRole('link', { name: fitnessStrings.navigation.toHome }).getAttribute('href'),
-    ).toBe('/fitness-tracker');
+      screen.getByRole('link', { name: fitnessStrings.navigation.toProfile }).getAttribute('href'),
+    ).toBe('/fitness-tracker/profile');
     expect(
       screen.getByRole('heading', { level: 1, name: fitnessStrings.programs.title }),
     ).toBeDefined();
