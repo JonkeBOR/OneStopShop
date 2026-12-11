@@ -68,6 +68,7 @@
 .panel {
   display: flex;
   flex-direction: column;
+  outline: none;
   padding: var(--space-panel) var(--space-panel) var(--space-2);
 }
 

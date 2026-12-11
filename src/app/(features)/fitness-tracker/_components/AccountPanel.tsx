@@ -8,6 +8,7 @@ import styles from './AccountPanel.module.css';
 
 export function AccountPanel({ initials, displayName }: AccountIdentity) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -23,18 +24,23 @@ export function AccountPanel({ initials, displayName }: AccountIdentity) {
     return () => dialog.removeEventListener('click', closeOnBackdrop);
   }, []);
 
+  function open() {
+    dialogRef.current?.showModal();
+    panelRef.current?.focus();
+  }
+
   return (
     <>
       <button
         type="button"
         className={styles.trigger}
         aria-label={authStrings.account}
-        onClick={() => dialogRef.current?.showModal()}
+        onClick={open}
       >
         {initials}
       </button>
       <dialog ref={dialogRef} className={styles.dialog}>
-        <div className={styles.panel}>
+        <div ref={panelRef} className={styles.panel} tabIndex={-1}>
           <div className={styles.who}>
             <span className={styles.avatar} aria-hidden="true">
               {initials}

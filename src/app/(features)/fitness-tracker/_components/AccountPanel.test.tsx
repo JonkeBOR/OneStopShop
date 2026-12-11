@@ -49,3 +49,12 @@ it('stays open on a tap inside the panel', () => {
 
   expect(panel.hasAttribute('open')).toBe(true);
 });
+
+it('focuses the panel rather than Sign out when it opens', () => {
+  const panel = openPanel();
+
+  expect(document.activeElement).not.toBe(
+    within(panel).getByRole('button', { name: authStrings.signOut }),
+  );
+  expect(panel.contains(document.activeElement)).toBe(true);
+});
