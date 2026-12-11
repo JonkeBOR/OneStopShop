@@ -23,6 +23,7 @@
   --color-danger-tint: #f8e1dc;
   --color-danger-border: #e3a79d;
   --color-surface-muted: #efe6da;
+  --color-back-button: rgb(239 230 218 / 0.72);
   --color-highlight: #f4e8de;
   --color-highlight-text: #2a1d15;
   --color-success: #4e6b45;
@@ -93,6 +94,7 @@
   --tab-bar-offset: 1.25rem;
   --duration-tab-slide: 380ms;
   --ease-tab-slide: cubic-bezier(0.32, 0.72, 0, 1);
+  --header-fade-height: 1.5rem;
 
   --font-size-xs: 0.75rem;
   --font-size-sm: 0.8125rem;
@@ -128,6 +130,7 @@
     --color-danger-tint: #3a1a16;
     --color-danger-border: #7a2e25;
     --color-surface-muted: #2d211c;
+    --color-back-button: rgb(45 33 28 / 0.72);
     --color-highlight: #33241e;
     --color-highlight-text: #f7e9dc;
     --color-success: #8fa885;
