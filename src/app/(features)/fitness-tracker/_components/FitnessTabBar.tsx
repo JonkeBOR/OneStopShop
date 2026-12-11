@@ -1,6 +1,6 @@
 'use client';
 
-import { Dumbbell, House, Layers } from 'lucide-react';
+import { Dumbbell, House, User } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { startTransition, useOptimistic, useRef, useState } from 'react';
@@ -8,17 +8,21 @@ import { fitnessStrings } from '@/lib/strings/fitness';
 import styles from './FitnessTabBar.module.css';
 import { readStringField } from './read-id';
 
-type Tab = 'home' | 'block' | 'workout';
+type Tab = 'home' | 'profile' | 'workout';
 
 const homeHref = '/fitness-tracker';
+const profileHref = '/fitness-tracker/profile';
 const blockHref = '/fitness-tracker/active/block';
+const profileSections = [profileHref, '/fitness-tracker/programs', '/fitness-tracker/exercises'];
 
 function currentTab(pathname: string): Tab {
   if (pathname.startsWith('/fitness-tracker/active/sessions/')) {
     return 'workout';
   }
-  if (pathname === '/fitness-tracker/active' || pathname === blockHref) {
-    return 'block';
+  if (
+    profileSections.some((section) => pathname === section || pathname.startsWith(`${section}/`))
+  ) {
+    return 'profile';
   }
   return 'home';
 }
@@ -58,7 +62,7 @@ export function FitnessTabBar() {
     setIsOpening(true);
     const href = await upcomingSessionHref();
     if (tap === latestTap.current) {
-      goTo(href === blockHref ? 'block' : 'workout', href);
+      goTo(href === blockHref ? 'home' : 'workout', href);
     }
   }
 
@@ -88,7 +92,6 @@ export function FitnessTabBar() {
       <Link
         className={styles.tab}
         href={homeHref}
-        aria-label={fitnessStrings.tabBar.home}
         aria-current={current === 'home' ? 'page' : undefined}
         onClick={(event) => {
           event.preventDefault();
@@ -96,28 +99,29 @@ export function FitnessTabBar() {
         }}
       >
         <House className={styles.icon} aria-hidden="true" />
+        <span className={styles.label}>{fitnessStrings.tabBar.home}</span>
       </Link>
       <Link
         className={styles.tab}
-        href={blockHref}
-        aria-label={fitnessStrings.tabBar.block}
-        aria-current={current === 'block' ? 'page' : undefined}
+        href={profileHref}
+        aria-current={current === 'profile' ? 'page' : undefined}
         onClick={(event) => {
           event.preventDefault();
-          goTo('block', blockHref);
+          goTo('profile', profileHref);
         }}
       >
-        <Layers className={styles.icon} aria-hidden="true" />
+        <User className={styles.icon} aria-hidden="true" />
+        <span className={styles.label}>{fitnessStrings.tabBar.profile}</span>
       </Link>
       <button
         type="button"
         className={styles.tab}
-        aria-label={fitnessStrings.tabBar.workout}
         aria-current={current === 'workout' ? 'page' : undefined}
         disabled={isOpening}
         onClick={() => void openUpcomingSession()}
       >
         <Dumbbell className={styles.icon} aria-hidden="true" />
+        <span className={styles.label}>{fitnessStrings.tabBar.workout}</span>
       </button>
     </nav>
   );

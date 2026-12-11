@@ -26,8 +26,8 @@ export const fitnessStrings = {
   tabBar: {
     label: 'Fitness tracker',
     home: 'Home',
-    block: 'Current block',
-    workout: 'Next workout',
+    profile: 'Profile',
+    workout: 'Workout',
   },
   navigation: {
     toHome: 'Fitness Tracker',

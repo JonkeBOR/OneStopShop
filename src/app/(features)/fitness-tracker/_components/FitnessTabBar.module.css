@@ -33,7 +33,7 @@
   transition: transform var(--duration-tab-slide) var(--ease-tab-slide);
 }
 
-.bar .highlight[data-tab='block'] {
+.bar .highlight[data-tab='profile'] {
   transform: translateX(calc(100% + var(--space-1)));
 }
 
@@ -50,8 +50,10 @@
 .tab {
   position: relative;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: calc(var(--space-1) / 2);
   min-height: calc(var(--tab-bar-height) - var(--space-2));
   padding: 0;
   border: none;
@@ -96,11 +98,22 @@
 }
 
 .icon {
-  width: 1.5rem;
-  height: 1.5rem;
+  width: 1.375rem;
+  height: 1.375rem;
   stroke: url(#fitness-tab-metal);
+}
+
+.label {
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  line-height: 1.2;
 }
 
 .tab[aria-current='page'] .icon {
   stroke-width: 2.25;
+}
+
+.tab[aria-current='page'] .label {
+  color: var(--color-text);
+  font-weight: 700;
 }
