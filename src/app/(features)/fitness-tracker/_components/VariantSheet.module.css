@@ -65,6 +65,10 @@
   min-block-size: 0;
 }
 
+.form:focus {
+  outline: none;
+}
+
 .body {
   display: flex;
   flex: 1;
@@ -99,12 +103,18 @@
   resize: none;
 }
 
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-panel) calc(var(--space-panel) + var(--safe-area-bottom));
+  border-block-start: 1px solid var(--color-border);
+}
+
 .actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--space-2);
-  padding: var(--space-2) var(--space-panel) calc(var(--space-panel) + var(--safe-area-bottom));
-  border-block-start: 1px solid var(--color-border);
 }
 
 .cancel {

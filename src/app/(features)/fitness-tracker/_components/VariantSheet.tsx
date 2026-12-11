@@ -19,6 +19,7 @@ export function VariantSheet({ exerciseId, variant }: VariantSheetProps) {
   const router = useRouter();
   const action = useFitnessAction();
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
   const titleId = useId();
   const nameId = useId();
   const descriptionId = useId();
@@ -31,6 +32,7 @@ export function VariantSheet({ exerciseId, variant }: VariantSheetProps) {
     setDescription(variant?.description ?? '');
     action.clearError();
     dialogRef.current?.showModal();
+    formRef.current?.focus();
   }
 
   function close() {
@@ -65,7 +67,7 @@ export function VariantSheet({ exerciseId, variant }: VariantSheetProps) {
         </button>
       )}
       <dialog ref={dialogRef} className={styles.sheet} aria-labelledby={titleId}>
-        <form className={styles.form} onSubmit={submit}>
+        <form ref={formRef} className={styles.form} tabIndex={-1} onSubmit={submit}>
           <div className={styles.body}>
             <h2 id={titleId} className={styles.title}>
               {variant === null ? copy.sheet.createTitle : copy.sheet.editTitle}
@@ -89,15 +91,17 @@ export function VariantSheet({ exerciseId, variant }: VariantSheetProps) {
               maxLength={maxDescriptionLength}
               onChange={(event) => setDescription(event.target.value)}
             />
-            <InlineError message={action.errorMessage} />
           </div>
-          <div className={styles.actions}>
-            <button type="button" className={styles.cancel} onClick={close}>
-              {fitnessStrings.common.cancel}
-            </button>
-            <button type="submit" className={styles.submit} disabled={action.pending}>
-              {variant === null ? copy.sheet.create : copy.sheet.save}
-            </button>
+          <div className={styles.footer}>
+            <InlineError message={action.errorMessage} />
+            <div className={styles.actions}>
+              <button type="button" className={styles.cancel} onClick={close}>
+                {fitnessStrings.common.cancel}
+              </button>
+              <button type="submit" className={styles.submit} disabled={action.pending}>
+                {variant === null ? copy.sheet.create : copy.sheet.save}
+              </button>
+            </div>
           </div>
         </form>
       </dialog>

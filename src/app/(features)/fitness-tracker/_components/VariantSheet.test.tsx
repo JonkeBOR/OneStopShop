@@ -174,6 +174,29 @@ describe('VariantSheet', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
+  it('focuses the sheet itself on opening, not the name field, so the keyboard stays down', () => {
+    render(<VariantSheet exerciseId="e1" variant={gymA} />);
+
+    fireEvent.click(screen.getByRole('button', { name: copy.edit('Gym A') }));
+
+    expect(document.activeElement).not.toBe(field(copy.sheet.nameLabel));
+    expect(sheet().contains(document.activeElement)).toBe(true);
+  });
+
+  it('shows a refusal beside the buttons, outside the scrolling fields', async () => {
+    fetchMock.mockResolvedValue(Response.json({ error: 'name-taken' }, { status: 409 }));
+    render(<VariantSheet exerciseId="e1" variant={gymA} />);
+    fireEvent.click(screen.getByRole('button', { name: copy.edit('Gym A') }));
+
+    fireEvent.click(within(sheet()).getByRole('button', { name: copy.sheet.save }));
+
+    const alert = await within(sheet()).findByRole('alert');
+    expect(
+      alert.parentElement?.contains(within(sheet()).getByRole('button', { name: copy.sheet.save })),
+    ).toBe(true);
+    expect(alert.parentElement?.contains(field(copy.sheet.descriptionLabel))).toBe(false);
+  });
+
   it('limits the description to 2000 characters', () => {
     render(<VariantSheet exerciseId="e1" variant={null} />);
     fireEvent.click(screen.getByRole('button', { name: copy.add }));
