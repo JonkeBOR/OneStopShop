@@ -59,11 +59,6 @@
   font-weight: 700;
 }
 
-.metalFillGlow {
-  composes: metalFill;
-  box-shadow: var(--shadow-metal), var(--shadow-finish);
-}
-
 .secondaryButton {
   composes: pressable;
   min-height: var(--tap-target-min);

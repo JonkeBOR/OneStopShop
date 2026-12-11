@@ -3,8 +3,8 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  min-width: var(--tap-target-min);
-  min-height: var(--tap-target-min);
+  min-width: var(--corner-button-size, var(--tap-target-min));
+  min-height: var(--corner-button-size, var(--tap-target-min));
   border-radius: var(--radius-pill);
   -webkit-tap-highlight-color: transparent;
 }
@@ -19,8 +19,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: var(--tap-target-min);
-  height: var(--tap-target-min);
+  width: var(--corner-button-size, var(--tap-target-min));
+  height: var(--corner-button-size, var(--tap-target-min));
   border-radius: var(--radius-pill);
 }
 

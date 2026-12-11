@@ -8,13 +8,13 @@
 }
 
 .button {
-  composes: metalFillGlow from './Appearance.module.css';
+  composes: metalFill from './Appearance.module.css';
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: var(--field-height);
-  height: var(--field-height);
+  width: var(--header-corner-size);
+  height: var(--header-corner-size);
   padding: 0;
   border-radius: var(--radius-pill);
   font-size: var(--font-size-lg);
