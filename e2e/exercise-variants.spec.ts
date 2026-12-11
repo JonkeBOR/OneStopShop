@@ -26,7 +26,7 @@ async function openExercise(page: Page, exerciseName: string) {
   await expect(page.getByRole('heading', { level: 1, name: exerciseName })).toBeVisible();
 }
 
-test('every exercise starts with a default variant that can be renamed, kept, switched and retired', async ({
+test('every exercise starts with a default variant that can be described, kept, switched and retired', async ({
   page,
   context,
 }) => {
@@ -49,6 +49,10 @@ test('every exercise starts with a default variant that can be renamed, kept, sw
     name: fitnessStrings.session.slotOptionsLabel(exerciseName),
   });
   const card = page.getByRole('region', { name: exerciseName });
+  const sheet = page.getByRole('dialog');
+  const gymANotes = 'Seat at notch 4.\nFeet high on the platform.';
+  const gymANotesText = page.getByText('Seat at notch 4.', { exact: false });
+  const backToSession = page.getByRole('link', { name: fitnessStrings.navigation.toSession });
   await signIn(context);
 
   await page.goto('/fitness-tracker');
@@ -83,7 +87,10 @@ test('every exercise starts with a default variant that can be renamed, kept, sw
 
   await openBlockWorkout(page, programName, 1, workoutName);
   await expect(card.getByText('Default', { exact: true })).toHaveCount(0);
-  await expect(slotOptions).toHaveCount(0);
+  await slotOptions.click();
+  await expect(variantPicker).toBeDisabled();
+  await expect(variantPicker.locator('option:checked')).toHaveText('Default');
+  await backToSession.click();
   await weight.fill('40');
   await logButton.click();
   await expect(page.getByText(fitnessStrings.session.loggedLabel(1))).toBeVisible();
@@ -97,13 +104,25 @@ test('every exercise starts with a default variant that can be renamed, kept, sw
   await expect(
     page.getByRole('button', { name: variants.remove('Default'), exact: true }),
   ).toHaveCount(0);
-  const defaultName = page.getByRole('textbox', { name: variants.renameLabel('Default') });
-  await defaultName.fill('Gym A');
-  await defaultName.blur();
-  await expect(page.getByRole('textbox', { name: variants.renameLabel('Gym A') })).toBeVisible();
-  await page.getByLabel(variants.nameLabel, { exact: true }).fill('Gym B');
+  await page.getByRole('button', { name: variants.edit('Default'), exact: true }).click();
+  await expect(sheet.getByRole('heading', { name: variants.sheet.editTitle })).toBeVisible();
+  await sheet.getByLabel(variants.sheet.nameLabel, { exact: true }).fill('Gym A');
+  await sheet.getByLabel(variants.sheet.descriptionLabel, { exact: true }).fill(gymANotes);
+  await sheet.getByRole('button', { name: variants.sheet.save, exact: true }).click();
+  await expect(sheet).toHaveCount(0);
+  await expect(variantsRegion.getByText('Gym A', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: variants.add, exact: true }).click();
-  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(sheet.getByRole('heading', { name: variants.sheet.createTitle })).toBeVisible();
+  const sheetBox = await sheet.boundingBox();
+  const description = sheet.getByLabel(variants.sheet.descriptionLabel, { exact: true });
+  const create = sheet.getByRole('button', { name: variants.sheet.create, exact: true });
+  await sheet.getByLabel(variants.sheet.nameLabel, { exact: true }).fill('Gym B');
+  await description.fill('Line\n'.repeat(60));
+  expect((await sheet.boundingBox())?.height).toBe(sheetBox?.height);
+  await expect(create).toBeInViewport();
+  await description.fill('');
+  await create.click();
+  await expect(sheet).toHaveCount(0);
   await expect(variantsRegion).toContainText('Gym A');
   await expect(variantsRegion).toContainText('Gym B');
   await expect(
@@ -123,7 +142,12 @@ test('every exercise starts with a default variant that can be renamed, kept, sw
   await expect(page.getByRole('heading', { level: 1, name: exerciseName })).toBeVisible();
   await page.waitForLoadState('networkidle');
   await expect(variantPicker.locator('option:checked')).toHaveText('Gym A');
+  await expect(gymANotesText).toBeVisible();
   await variantPicker.selectOption({ label: 'Gym B' });
+  await expect(variantPicker.locator('option:checked')).toHaveText('Gym B');
+  await expect(gymANotesText).toHaveCount(0);
+  await expect(page).not.toHaveURL(sessionUrl);
+  await backToSession.click();
   await expect(page).toHaveURL(sessionUrl);
   await expect(card.getByText('Gym B', { exact: true })).toBeVisible();
   await expect(weight).toHaveAttribute('placeholder', '');
@@ -172,6 +196,8 @@ test('every exercise starts with a default variant that can be renamed, kept, sw
 
   await openBlockWorkout(page, programName, 1, workoutName);
   await expect(card.getByText('Gym A', { exact: true })).toHaveCount(0);
-  await expect(slotOptions).toHaveCount(0);
   await expect(weight).toHaveAttribute('placeholder', '40');
+  await slotOptions.click();
+  await expect(variantPicker).toBeDisabled();
+  await expect(gymANotesText).toBeVisible();
 });
