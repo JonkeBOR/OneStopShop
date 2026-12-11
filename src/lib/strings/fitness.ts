@@ -38,6 +38,7 @@ export const fitnessStrings = {
     toBlock: 'Current block',
     toExercises: 'Exercises',
     toSession: 'Workout session',
+    toProfile: 'Profile',
   },
   notFound: {
     title: 'Not found',
@@ -45,14 +46,17 @@ export const fitnessStrings = {
   },
   home: {
     title: 'Fitness Tracker',
-    programsLink: 'Programs',
-    exercisesLink: 'Exercises',
     weighIn: 'Weigh in',
     weighInInputLabel: 'Bodyweight in kg',
     lastEntry: (kg: string) => `Last entry: ${kg} kg`,
     currentProgram: (programName: string) => `Current program: ${programName}`,
     noActiveProgram: 'No active program',
     chooseProgram: 'Choose a program to start training.',
+  },
+  profile: {
+    title: 'Profile',
+    programsLink: 'Programs',
+    exercisesLink: 'Exercises',
   },
   progress: {
     heading: 'Progress',

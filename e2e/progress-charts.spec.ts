@@ -8,7 +8,7 @@ async function openExercise(page: Page, exerciseName: string) {
   await expect(page.getByRole('heading', { level: 1, name: exerciseName })).toBeVisible();
 }
 
-test('the home screen charts bodyweight and the exercise page charts the heaviest set by program, or estimated 1RM', async ({
+test('the profile screen charts bodyweight and the exercise page charts the heaviest set by program, or estimated 1RM', async ({
   page,
   context,
 }) => {
@@ -23,16 +23,20 @@ test('the home screen charts bodyweight and the exercise page charts the heavies
   const legend = page.getByRole('list', { name: progress.legendLabel });
   await signIn(context);
 
-  await page.goto('/fitness-tracker');
+  await page.goto('/fitness-tracker/profile');
   await expect(bodyweightChart).not.toBeVisible();
   await expect(page.getByText(progress.bodyweight.empty)).toBeVisible();
 
+  await page.goto('/fitness-tracker');
   await page.getByRole('button', { name: fitnessStrings.home.weighIn }).click();
   await page.getByRole('textbox', { name: fitnessStrings.home.weighInInputLabel }).fill('80');
   await page.getByRole('button', { name: fitnessStrings.common.save }).click();
+  await expect(page.getByRole('button', { name: fitnessStrings.home.weighIn })).toBeDisabled();
+
+  await page.goto('/fitness-tracker/profile');
   await expect(bodyweightChart).toBeVisible();
 
-  await page.getByRole('link', { name: fitnessStrings.home.programsLink }).click();
+  await page.getByRole('link', { name: fitnessStrings.profile.programsLink }).click();
   await page.getByRole('link', { name: fitnessStrings.programs.add }).click();
   await page.getByLabel(fitnessStrings.programEdit.nameLabel, { exact: true }).fill(programName);
   await page.getByRole('button', { name: fitnessStrings.common.submit }).click();

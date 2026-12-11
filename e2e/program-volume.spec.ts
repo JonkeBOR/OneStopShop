@@ -27,8 +27,8 @@ test('estimates the weekly sets each body part gets from the program', async ({
   const exerciseName = `Press ${run}`;
   await signIn(context);
 
-  await page.goto('/fitness-tracker');
-  await page.getByRole('link', { name: fitnessStrings.home.programsLink }).click();
+  await page.goto('/fitness-tracker/profile');
+  await page.getByRole('link', { name: fitnessStrings.profile.programsLink }).click();
   await page.getByRole('link', { name: fitnessStrings.programs.add }).click();
   await page.getByLabel(fitnessStrings.programEdit.nameLabel, { exact: true }).fill(programName);
   await page.getByRole('button', { name: fitnessStrings.common.submit }).click();

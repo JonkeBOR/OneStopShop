@@ -1,6 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { BodyweightChart } from '@/domain/progress-chart';
 import { overviewFixture } from '@/app/(features)/fitness-tracker/_components/test-fixtures';
 import { authStrings } from '@/lib/strings/auth';
 import { fitnessStrings } from '@/lib/strings/fitness';
@@ -9,18 +8,6 @@ import { FitnessHomeScreen } from './FitnessHomeScreen';
 const router = vi.hoisted(() => ({ refresh: vi.fn(), push: vi.fn() }));
 
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
-vi.mock('@/app/(features)/fitness-tracker/_components/ProgressLineChart', () => ({
-  ProgressLineChart: ({ label }: { label: string }) => <figure aria-label={label} />,
-}));
-
-const bodyweightFixture: BodyweightChart = {
-  range: '3m',
-  domain: [0, 2],
-  points: [
-    { time: 0, kg: 80 },
-    { time: 1, kg: 79.5 },
-  ],
-};
 
 function renderHome(overrides: Partial<Parameters<typeof FitnessHomeScreen>[0]> = {}) {
   return render(
@@ -28,7 +15,6 @@ function renderHome(overrides: Partial<Parameters<typeof FitnessHomeScreen>[0]> 
       isWeighInAvailable
       lastEntryKg={74.5}
       overview={overviewFixture()}
-      bodyweight={bodyweightFixture}
       account={{ initials: 'AM', displayName: 'Alex Morgan' }}
       {...overrides}
     />,
@@ -100,15 +86,16 @@ describe('FitnessHomeScreen', () => {
     expect(screen.queryByText(/Last entry/)).toBeNull();
   });
 
-  it('FR-009: links to Programs and Exercises', () => {
+  it('has no bodyweight chart and no Programs or Exercises links', () => {
     renderHome();
 
     expect(
-      screen.getByRole('link', { name: fitnessStrings.home.programsLink }).getAttribute('href'),
-    ).toBe('/fitness-tracker/programs');
-    expect(
-      screen.getByRole('link', { name: fitnessStrings.home.exercisesLink }).getAttribute('href'),
-    ).toBe('/fitness-tracker/exercises');
+      screen.queryByRole('heading', { name: fitnessStrings.progress.bodyweight.heading }),
+    ).toBeNull();
+    expect(screen.queryByRole('figure')).toBeNull();
+    const hrefs = screen.getAllByRole('link').map((link) => link.getAttribute('href'));
+    expect(hrefs).not.toContain('/fitness-tracker/programs');
+    expect(hrefs).not.toContain('/fitness-tracker/exercises');
   });
 
   describe('the active program card', () => {
@@ -147,46 +134,5 @@ describe('FitnessHomeScreen', () => {
     expect(
       screen.getByRole('textbox', { name: fitnessStrings.home.weighInInputLabel }),
     ).toBeDefined();
-  });
-
-  it('shows the bodyweight chart under the weigh-in row with a range dropdown', () => {
-    renderHome();
-
-    expect(
-      screen.getByRole('heading', { name: fitnessStrings.progress.bodyweight.heading }),
-    ).toBeDefined();
-    expect(
-      screen.getByRole('figure', { name: fitnessStrings.progress.bodyweight.chartLabel }),
-    ).toBeDefined();
-    const range = screen.getByRole<HTMLSelectElement>('combobox', {
-      name: fitnessStrings.progress.rangeLabel,
-    });
-    expect(range.value).toBe('3m');
-    expect(
-      within(range)
-        .getAllByRole('option')
-        .map((option) => option.textContent),
-    ).toEqual([
-      fitnessStrings.progress.ranges['3m'],
-      fitnessStrings.progress.ranges['1y'],
-      fitnessStrings.progress.ranges.all,
-    ]);
-  });
-
-  it('switches the bodyweight range from the dropdown', () => {
-    renderHome();
-
-    fireEvent.change(screen.getByRole('combobox', { name: fitnessStrings.progress.rangeLabel }), {
-      target: { value: 'all' },
-    });
-
-    expect(router.push).toHaveBeenCalledWith('/fitness-tracker?range=all', { scroll: false });
-  });
-
-  it('shows the bodyweight empty state when the range has no points', () => {
-    renderHome({ bodyweight: { range: '3m', domain: [0, 1], points: [] } });
-
-    expect(screen.getByText(fitnessStrings.progress.bodyweight.empty)).toBeDefined();
-    expect(screen.queryByRole('figure')).toBeNull();
   });
 });
