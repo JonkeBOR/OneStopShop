@@ -13,7 +13,7 @@ import { plannedSets, plannedSetVariantWeights } from '@/infrastructure/db/schem
 import { openTestDatabase, type TestDatabase } from '@/infrastructure/db/storage-test-database';
 import { createProgramFromSpec, defaultVariantOf, expectOk } from './storage-test-support';
 import { finishWorkout, logSet, startWorkout } from './training';
-import { addVariant, renameVariant } from './variants';
+import { addVariant, updateVariant } from './variants';
 
 describe('periodization', () => {
   let testDatabase: TestDatabase;
@@ -108,7 +108,7 @@ describe('periodization', () => {
     const [first, ...rest] = names;
     const defaultVariant = await defaultVariantOf(db, exerciseId);
     expectOk(
-      await renameVariant(db, profileId, exerciseId, defaultVariant.id, { name: first ?? '' }),
+      await updateVariant(db, profileId, exerciseId, defaultVariant.id, { name: first ?? '' }),
     );
     const ids = [defaultVariant.id];
     for (const name of rest) {

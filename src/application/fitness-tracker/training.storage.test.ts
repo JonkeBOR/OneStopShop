@@ -22,7 +22,7 @@ import {
   logSet,
   startWorkout,
 } from './training';
-import { addVariant, removeVariant, renameVariant, switchSlotVariant } from './variants';
+import { addVariant, removeVariant, updateVariant, switchSlotVariant } from './variants';
 
 describe('training', () => {
   let testDatabase: TestDatabase;
@@ -550,7 +550,7 @@ describe('training', () => {
       const slot = program.workouts[0]?.slots[0];
       const exerciseId = slot?.exercise.id ?? '';
       const barbell = expectOk(
-        await renameVariant(
+        await updateVariant(
           db,
           profileId,
           exerciseId,
@@ -636,6 +636,23 @@ describe('training', () => {
         selectedVariantId: barbell.id,
         isLocked: false,
       });
+    });
+
+    it('getSessionSlotSettings and getSession carry the variants’ descriptions', async () => {
+      const { db } = testDatabase;
+      const { slotId, exercise, barbell, session } = await variantSession();
+      expectOk(
+        await updateVariant(db, profileId, exercise?.id ?? '', barbell.id, {
+          name: 'Barbell',
+          description: 'Seat 4',
+        }),
+      );
+
+      const settings = expectOk(await getSessionSlotSettings(db, profileId, session.id, slotId));
+      const viewed = expectOk(await getSession(db, profileId, session.id));
+
+      expect(settings.variants.map((variant) => variant.description)).toEqual(['Seat 4', null]);
+      expect(viewed.slots[0]?.variant?.description).toBe('Seat 4');
     });
 
     it('getSessionSlotSettings is locked once a set of the slot is logged in the session', async () => {

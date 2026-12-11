@@ -4,7 +4,12 @@ import type { Database } from '@/infrastructure/db/client';
 import { fail, type Result, succeed } from '@/domain/result';
 import type { ExerciseVariant } from '@/domain/types';
 import { nameKey, parseName } from '@/domain/values';
-import { decideVariantRemoval, decideVariantSwitch, fallbackVariantId } from '@/domain/variant';
+import {
+  decideVariantRemoval,
+  decideVariantSwitch,
+  fallbackVariantId,
+  parseVariantDescription,
+} from '@/domain/variant';
 import { chunkIds, runBatch, type Statement } from '@/infrastructure/db/batch';
 import { toExerciseVariant } from '@/infrastructure/db/mapping';
 import {
@@ -35,6 +40,11 @@ export async function listActiveVariants(
   return variants;
 }
 
+type VariantInput = { name: string; description?: string | null };
+
+type VariantInputError =
+  'name-required' | 'name-too-long' | 'name-taken' | 'not-found' | 'description-too-long';
+
 async function ownsExercise(db: Database, profileId: string, exerciseId: string): Promise<boolean> {
   const [exercise] = await db
     .select({ id: exercises.id })
@@ -48,14 +58,16 @@ export async function addVariant(
   db: Database,
   profileId: string,
   exerciseId: string,
-  input: { name: string },
+  input: VariantInput,
   now: Date,
-): Promise<
-  Result<ExerciseVariant, 'name-required' | 'name-too-long' | 'name-taken' | 'not-found'>
-> {
+): Promise<Result<ExerciseVariant, VariantInputError>> {
   const name = parseName(input.name);
   if (!name.ok) {
     return fail(name.error);
+  }
+  const description = parseVariantDescription(input.description ?? null);
+  if (!description.ok) {
+    return fail(description.error);
   }
   if (!(await ownsExercise(db, profileId, exerciseId))) {
     return fail('not-found');
@@ -73,7 +85,7 @@ export async function addVariant(
     exerciseId,
     name: name.value,
     nameKey: key,
-    description: null,
+    description: description.value,
     createdAt: now,
     removedAt: null,
   };
@@ -81,18 +93,21 @@ export async function addVariant(
   return succeed(toExerciseVariant(row));
 }
 
-export async function renameVariant(
+export async function updateVariant(
   db: Database,
   profileId: string,
   exerciseId: string,
   variantId: string,
-  input: { name: string },
-): Promise<
-  Result<ExerciseVariant, 'name-required' | 'name-too-long' | 'name-taken' | 'not-found'>
-> {
+  input: VariantInput,
+): Promise<Result<ExerciseVariant, VariantInputError>> {
   const name = parseName(input.name);
   if (!name.ok) {
     return fail(name.error);
+  }
+  const description =
+    input.description === undefined ? undefined : parseVariantDescription(input.description);
+  if (description && !description.ok) {
+    return fail(description.error);
   }
   if (!(await ownsExercise(db, profileId, exerciseId))) {
     return fail('not-found');
@@ -109,11 +124,13 @@ export async function renameVariant(
   if (active.some((entry) => entry.id !== variantId && entry.nameKey === key)) {
     return fail('name-taken');
   }
-  await db
-    .update(exerciseVariants)
-    .set({ name: name.value, nameKey: key })
-    .where(eq(exerciseVariants.id, variantId));
-  return succeed(toExerciseVariant({ ...variant, name: name.value, nameKey: key }));
+  const changes = {
+    name: name.value,
+    nameKey: key,
+    description: description ? description.value : variant.description,
+  };
+  await db.update(exerciseVariants).set(changes).where(eq(exerciseVariants.id, variantId));
+  return succeed(toExerciseVariant({ ...variant, ...changes }));
 }
 
 export async function removeVariant(

@@ -13,7 +13,7 @@ import { exerciseSlots, exerciseVariants } from '@/infrastructure/db/schema';
 import { createProgramFromSpec, defaultVariantOf, expectOk } from './storage-test-support';
 import { openTestDatabase, type TestDatabase } from '@/infrastructure/db/storage-test-database';
 import { logSet, startWorkout } from './training';
-import { addVariant, listActiveVariants, removeVariant, renameVariant } from './variants';
+import { addVariant, listActiveVariants, removeVariant, updateVariant } from './variants';
 
 describe('exercise catalog', () => {
   let testDatabase: TestDatabase;
@@ -265,7 +265,7 @@ describe('exercise usage', () => {
     const { db } = testDatabase;
     const exercise = expectOk(await addExercise(db, profileId, { name: 'Squat' }, now));
     const barbell = expectOk(
-      await renameVariant(
+      await updateVariant(
         db,
         profileId,
         exercise.id,

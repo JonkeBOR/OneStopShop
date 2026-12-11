@@ -39,7 +39,7 @@ import {
   type ProgramSpec,
 } from './storage-test-support';
 import { finishWorkout, logSet, startWorkout } from './training';
-import { addVariant, renameVariant } from './variants';
+import { addVariant, updateVariant } from './variants';
 
 function targetsByBlock(program: Program, workoutIndex: number, slotIndex: number): number[][] {
   const slot = program.workouts[workoutIndex]?.slots[slotIndex];
@@ -412,7 +412,7 @@ describe('program structure', () => {
     const [first, ...rest] = names;
     const defaultVariant = await defaultVariantOf(db, exerciseId);
     expectOk(
-      await renameVariant(db, profileId, exerciseId, defaultVariant.id, { name: first ?? '' }),
+      await updateVariant(db, profileId, exerciseId, defaultVariant.id, { name: first ?? '' }),
     );
     const ids = [defaultVariant.id];
     for (const [index, name] of rest.entries()) {

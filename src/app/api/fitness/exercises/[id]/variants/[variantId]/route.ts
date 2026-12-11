@@ -1,8 +1,8 @@
 import { fitnessRoute } from '@/application/fitness-tracker/fitness-route';
 import {
   handleRemoveVariant,
-  handleRenameVariant,
+  handleUpdateVariant,
 } from '@/application/fitness-tracker/handlers/variants';
 
-export const PATCH = fitnessRoute(handleRenameVariant);
+export const PATCH = fitnessRoute(handleUpdateVariant);
 export const DELETE = fitnessRoute(handleRemoveVariant);
