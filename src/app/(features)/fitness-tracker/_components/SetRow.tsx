@@ -100,7 +100,6 @@ export function SetRow({
       ? `${styles.logged} ${styles.sweep}`
       : styles.logged
     : styles.row;
-  const inputClassName = isLogged ? styles.loggedInput : styles.input;
 
   return (
     <>
@@ -108,7 +107,7 @@ export function SetRow({
         <td className={styles.number}>{plannedSet.setNumber}</td>
         <td>
           <input
-            className={inputClassName}
+            className={styles.input}
             type="text"
             inputMode="decimal"
             autoComplete="off"
@@ -121,7 +120,7 @@ export function SetRow({
         </td>
         <td>
           <input
-            className={inputClassName}
+            className={styles.input}
             type="text"
             inputMode="numeric"
             autoComplete="off"
