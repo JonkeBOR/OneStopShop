@@ -9,6 +9,15 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+.button {
+  composes: link;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
 .link:focus-visible {
   outline: none;
   box-shadow: var(--shadow-focus);
@@ -24,7 +33,8 @@
   border-radius: var(--radius-pill);
 }
 
-.link:active .circle {
+.link:active .circle,
+.button:active .circle {
   filter: brightness(0.94);
   transform: scale(0.97);
 }
