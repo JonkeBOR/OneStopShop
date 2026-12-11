@@ -152,9 +152,16 @@ test('every exercise starts with a default variant that can be described, kept, 
   await page.waitForLoadState('networkidle');
   await expect(variantPicker.locator('option:checked')).toHaveText('Gym A');
   await expect(gymANotesText).toBeVisible();
+  await expect(
+    page.getByRole('heading', {
+      level: 2,
+      name: fitnessStrings.slotSectionEdit.descriptionHeading,
+    }),
+  ).toBeVisible();
   await variantPicker.selectOption({ label: 'Gym B' });
   await expect(variantPicker.locator('option:checked')).toHaveText('Gym B');
   await expect(gymANotesText).toHaveCount(0);
+  await expect(page.getByText(fitnessStrings.slotSectionEdit.noDescription)).toBeVisible();
   await expect(page).not.toHaveURL(sessionUrl);
   await backToSession.click();
   await expect(page).toHaveURL(sessionUrl);

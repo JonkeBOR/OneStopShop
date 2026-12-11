@@ -27,10 +27,13 @@ variants, and most exercises have only `Default`.
   inline add form and the rename-on-blur field are gone. The dialog is centred on the screen, with
   the tab bar dimmed behind it but not clickable, keeps a fixed size and scrolls its fields; a
   backdrop tap does not close it, so a stray tap cannot discard a description.
-- Every session card has the options link. The slot's page shows the chosen variant's description
-  under the picker, also when the picker is locked. With a single variant the picker is shown
-  disabled. Choosing a variant switches it as before but the page stays open and refreshes; the
-  back link returns to the session.
+- Every session card has the options link. The slot's page shows one panel (`Exercise variant`,
+  the picker; `Description`, the chosen variant's description) with the design's usual panel
+  styling. The description sits in a read-only, field-styled box, at a larger reading size, with
+  its line breaks kept; a variant without one shows a placeholder line instead. Both show also
+  when the picker is locked. With a single variant the picker is shown disabled. Choosing a
+  variant switches it as before but the page stays open and refreshes; the back link returns to
+  the session.
 
 ## Consequences
 

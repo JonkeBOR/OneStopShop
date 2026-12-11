@@ -248,6 +248,8 @@ export const fitnessStrings = {
   },
   slotSectionEdit: {
     variantHeading: 'Exercise variant',
+    descriptionHeading: 'Description',
+    noDescription: 'No description yet. Add one on the exercise page.',
   },
   finished: {
     affirmations: [

@@ -79,10 +79,12 @@ describe('SlotSectionEdit', () => {
     expect(within(section).getByRole('combobox')).toBe(picker());
   });
 
-  it('disables the picker once a set of the slot is logged', () => {
+  it('disables the picker once a set of the slot is logged, with the hint and the description shown', () => {
     render(<SlotSectionEdit slotId="s1" settings={settingsFixture({ isLocked: true })} />);
 
     expect(picker().disabled).toBe(true);
+    expect(screen.getByText(fitnessStrings.session.variantLockedHint)).toBeDefined();
+    expect(screen.getByText('Bench at 30°')).toBeDefined();
   });
 
   it('drops the slot’s typed weights and stays on the page after a switch', async () => {
@@ -125,19 +127,39 @@ describe('SlotSectionEdit', () => {
     return screen.getByRole('region', { name: fitnessStrings.slotSectionEdit.variantHeading });
   }
 
-  it('shows the selected variant’s description under the picker', () => {
+  it('orders the panel’s headings as Exercise variant then Description', () => {
     render(<SlotSectionEdit slotId="s1" settings={settingsFixture()} />);
 
-    expect(within(variantRegion()).getByText('Bench at 30°')).toBeDefined();
+    const headings = within(variantRegion()).getAllByRole('heading', { level: 2 });
+    expect(headings.map((heading) => heading.textContent)).toEqual([
+      fitnessStrings.slotSectionEdit.variantHeading,
+      fitnessStrings.slotSectionEdit.descriptionHeading,
+    ]);
   });
 
-  it('shows the chosen variant’s description as soon as it is chosen', () => {
+  it('shows the selected variant’s description under the picker, after the Description heading', () => {
+    render(<SlotSectionEdit slotId="s1" settings={settingsFixture()} />);
+
+    const heading = within(variantRegion()).getByRole('heading', {
+      level: 2,
+      name: fitnessStrings.slotSectionEdit.descriptionHeading,
+    });
+    const description = within(variantRegion()).getByText('Bench at 30°');
+    expect(
+      heading.compareDocumentPosition(description) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it('shows the chosen variant’s description as soon as it is chosen, and the no-description message while it has none', () => {
     fetchMock.mockReturnValue(new Promise<Response>(() => undefined));
     render(<SlotSectionEdit slotId="s1" settings={settingsFixture()} />);
 
     fireEvent.change(picker(), { target: { value: 'v2' } });
 
     expect(within(variantRegion()).queryByText('Bench at 30°')).toBeNull();
+    expect(
+      within(variantRegion()).getByText(fitnessStrings.slotSectionEdit.noDescription),
+    ).toBeDefined();
   });
 
   it('still shows the description once the picker is locked', () => {
@@ -179,10 +201,12 @@ describe('SlotSectionEdit', () => {
     ).toBeNull();
   });
 
-  it('shows no description block for a variant without one', () => {
+  it('shows the no-description message for a variant without one', () => {
     const settings = settingsFixture({ selectedVariantId: 'v2' });
     render(<SlotSectionEdit slotId="s1" settings={settings} />);
 
-    expect(variantRegion().querySelectorAll('p')).toHaveLength(0);
+    expect(
+      within(variantRegion()).getByText(fitnessStrings.slotSectionEdit.noDescription),
+    ).toBeDefined();
   });
 });

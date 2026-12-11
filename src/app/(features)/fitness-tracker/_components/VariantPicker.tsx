@@ -51,34 +51,41 @@ export function VariantPicker({
 
   return (
     <div className={styles.picker}>
-      <label htmlFor={selectId} className={styles.visuallyHidden}>
-        {fitnessStrings.session.variantLabel(exerciseName)}
-      </label>
-      <select
-        id={selectId}
-        className={styles.select}
-        value={choice}
-        disabled={locked || variants.length < 2 || action.pending}
-        aria-describedby={describedBy === '' ? undefined : describedBy}
-        onChange={(event) => void choose(event.target.value)}
-      >
-        {variants.map((variant) => (
-          <option key={variant.id} value={variant.id}>
-            {variant.name}
-          </option>
-        ))}
-      </select>
-      {description === null ? null : (
-        <p id={descriptionId} className={styles.description}>
-          {description}
-        </p>
-      )}
-      {locked ? (
-        <p id={hintId} className={styles.hint}>
-          {fitnessStrings.session.variantLockedHint}
-        </p>
-      ) : null}
-      <InlineError message={action.errorMessage} />
+      <div className={styles.group}>
+        <label htmlFor={selectId} className={styles.visuallyHidden}>
+          {fitnessStrings.session.variantLabel(exerciseName)}
+        </label>
+        <select
+          id={selectId}
+          className={styles.select}
+          value={choice}
+          disabled={locked || variants.length < 2 || action.pending}
+          aria-describedby={describedBy === '' ? undefined : describedBy}
+          onChange={(event) => void choose(event.target.value)}
+        >
+          {variants.map((variant) => (
+            <option key={variant.id} value={variant.id}>
+              {variant.name}
+            </option>
+          ))}
+        </select>
+        {locked ? (
+          <p id={hintId} className={styles.hint}>
+            {fitnessStrings.session.variantLockedHint}
+          </p>
+        ) : null}
+        <InlineError message={action.errorMessage} />
+      </div>
+      <div className={styles.group}>
+        <h2 className={styles.heading}>{fitnessStrings.slotSectionEdit.descriptionHeading}</h2>
+        {description === null ? (
+          <p className={styles.empty}>{fitnessStrings.slotSectionEdit.noDescription}</p>
+        ) : (
+          <p id={descriptionId} className={styles.description}>
+            {description}
+          </p>
+        )}
+      </div>
     </div>
   );
 }
