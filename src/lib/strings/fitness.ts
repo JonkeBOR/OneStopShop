@@ -230,6 +230,10 @@ export const fitnessStrings = {
       exerciseName === undefined
         ? `Log, set ${setNumber}`
         : `Log, set ${setNumber}, ${exerciseName}`,
+    saveLabel: (setNumber: number, exerciseName?: string) =>
+      exerciseName === undefined
+        ? `Save, set ${setNumber}`
+        : `Save, set ${setNumber}, ${exerciseName}`,
     loggedLabel: (setNumber: number) => `Set ${setNumber} logged`,
     columns: { set: 'Set', weight: 'Weight (kg)', reps: 'Reps', log: 'Log' },
     finishWorkout: 'Finish workout',
