@@ -106,7 +106,10 @@ test('builds a program, trains it, corrects a logged set, and finds the correcte
   await expect(save).toHaveCount(0);
   await weight.fill('45');
   await reps.fill('4');
-  await save.click();
+  await Promise.all([
+    page.waitForResponse((response) => response.request().method() === 'PATCH' && response.ok()),
+    save.click(),
+  ]);
   await expect(save).toHaveCount(0);
   await page.reload();
   await expect(weight).toHaveValue('45');
