@@ -285,7 +285,6 @@ export const fitnessStrings = {
     musclesHeading: 'Muscles worked',
     variants: {
       heading: 'Variants',
-      nameLabel: 'New variant name',
       add: 'Add variant',
       edit: (name: string) => `Edit ${name}`,
       sheet: {
@@ -296,7 +295,6 @@ export const fitnessStrings = {
         create: 'Add',
         save: 'Save',
       },
-      renameLabel: (name: string) => `Variant name, ${name}`,
       remove: (name: string) => `Remove ${name}`,
       removeConfirm: 'Last weights for this variant will be deleted.',
       removeConfirmLabel: 'Remove',
