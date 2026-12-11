@@ -67,9 +67,10 @@ per profile and workout names per program. An exercise can have variants (one pe
 machine): the slot's selected variant and its weight sit on the planned sets, the other variants'
 weights are parked in `planned_set_variant_weights`, and the variant is switched mid-session until a
 set is logged. An exercise is created with a `Default` variant and always keeps at least one active
-variant; variants can be renamed and carry an optional description, both edited in a sheet on the
-exercise page. Every session card has an options link to the slot's page, which shows the selected
-variant's description under the variant picker and stays open after a switch. Deleting a program is a soft delete: its row stays as a
+variant; variants can be renamed and carry an optional description, both edited in a centred
+dialog on the exercise page. Every session card has an options link to the slot's page, which
+shows the selected variant's description under the variant picker and stays open after a switch.
+Deleting a program is a soft delete: its row stays as a
 tombstone with its name and `deleted_at`, its plan is removed, and every program operation treats
 it as not found. A logged set's reps and weight can be corrected from its row while the session is
 in progress: the log keeps its time, and the planned set's last weight follows the correction. A

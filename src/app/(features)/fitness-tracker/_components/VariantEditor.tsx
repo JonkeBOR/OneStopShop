@@ -1,7 +1,7 @@
 import type { ExerciseVariant } from '@/domain/types';
 import { fitnessStrings } from '@/lib/strings/fitness';
 import { ConfirmActionButton } from './ConfirmActionButton';
-import { VariantSheet } from './VariantSheet';
+import { VariantDialog } from './VariantDialog';
 import styles from './VariantEditor.module.css';
 
 type VariantEditorProps = { exerciseId: string; variants: readonly ExerciseVariant[] };
@@ -16,7 +16,7 @@ export function VariantEditor({ exerciseId, variants }: VariantEditorProps) {
       {variants.map((variant) => (
         <li key={variant.id} className={styles.item}>
           <span className={styles.name}>{variant.name}</span>
-          <VariantSheet exerciseId={exerciseId} variant={variant} />
+          <VariantDialog exerciseId={exerciseId} variant={variant} />
           {variants.length > 1 ? (
             <ConfirmActionButton
               triggerLabel={copy.remove(variant.name)}

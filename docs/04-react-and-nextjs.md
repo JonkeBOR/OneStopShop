@@ -97,8 +97,9 @@ variant per exercise — and compared with `nameKey`, ignoring letter case and s
 rename as well as on create.
 
 A small child item of an edit page, with a few fields and no children of its own, such as an
-exercise variant, is created and edited in a sheet on that page: a + button beside the section
-title and an edit button on each row open the same form. An entity that needs no input at all is
+exercise variant, is created and edited in a dialog on that page: a + button beside the section
+title and an edit button on each row open the same form, centred on the screen. An entity that
+needs no input at all is
 added with `ActionButton`, as a training block is. Quick-creating an exercise from the slot form's
 exercise picker stays inline on purpose: it happens in the middle of another task.
 

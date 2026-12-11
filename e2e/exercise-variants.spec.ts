@@ -49,7 +49,7 @@ test('every exercise starts with a default variant that can be described, kept, 
     name: fitnessStrings.session.slotOptionsLabel(exerciseName),
   });
   const card = page.getByRole('region', { name: exerciseName });
-  const sheet = page.getByRole('dialog');
+  const dialog = page.getByRole('dialog');
   const gymANotes = 'Seat at notch 4.\nFeet high on the platform.';
   const gymANotesText = page.getByText('Seat at notch 4.', { exact: false });
   const backToSession = page.getByRole('link', { name: fitnessStrings.navigation.toSession });
@@ -105,24 +105,33 @@ test('every exercise starts with a default variant that can be described, kept, 
     page.getByRole('button', { name: variants.remove('Default'), exact: true }),
   ).toHaveCount(0);
   await page.getByRole('button', { name: variants.edit('Default'), exact: true }).click();
-  await expect(sheet.getByRole('heading', { name: variants.sheet.editTitle })).toBeVisible();
-  await sheet.getByLabel(variants.sheet.nameLabel, { exact: true }).fill('Gym A');
-  await sheet.getByLabel(variants.sheet.descriptionLabel, { exact: true }).fill(gymANotes);
-  await sheet.getByRole('button', { name: variants.sheet.save, exact: true }).click();
-  await expect(sheet).toHaveCount(0);
+  await expect(dialog.getByRole('heading', { name: variants.dialog.editTitle })).toBeVisible();
+  await dialog.getByLabel(variants.dialog.nameLabel, { exact: true }).fill('Gym A');
+  await dialog.getByLabel(variants.dialog.descriptionLabel, { exact: true }).fill(gymANotes);
+  await dialog.getByRole('button', { name: variants.dialog.save, exact: true }).click();
+  await expect(dialog).toHaveCount(0);
   await expect(variantsRegion.getByText('Gym A', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: variants.add, exact: true }).click();
-  await expect(sheet.getByRole('heading', { name: variants.sheet.createTitle })).toBeVisible();
-  const sheetBox = await sheet.boundingBox();
-  const description = sheet.getByLabel(variants.sheet.descriptionLabel, { exact: true });
-  const create = sheet.getByRole('button', { name: variants.sheet.create, exact: true });
-  await sheet.getByLabel(variants.sheet.nameLabel, { exact: true }).fill('Gym B');
+  await expect(dialog.getByRole('heading', { name: variants.dialog.createTitle })).toBeVisible();
+  const dialogBox = await dialog.boundingBox();
+  const description = dialog.getByLabel(variants.dialog.descriptionLabel, { exact: true });
+  const create = dialog.getByRole('button', { name: variants.dialog.create, exact: true });
+  await dialog.getByLabel(variants.dialog.nameLabel, { exact: true }).fill('Gym B');
   await description.fill('Line\n'.repeat(60));
-  expect((await sheet.boundingBox())?.height).toBeCloseTo(sheetBox?.height ?? 0, 0);
+  expect((await dialog.boundingBox())?.height).toBeCloseTo(dialogBox?.height ?? 0, 0);
   await expect(create).toBeInViewport();
+  const tabBar = page.getByRole('navigation', { name: fitnessStrings.tabBar.label });
+  await expect(tabBar).toBeVisible();
+  const openDialogBox = await dialog.boundingBox();
+  const tabBarBox = await tabBar.boundingBox();
+  const viewport = page.viewportSize();
+  expect(
+    Math.abs((openDialogBox?.x ?? 0) * 2 + (openDialogBox?.width ?? 0) - (viewport?.width ?? 0)),
+  ).toBeLessThan(2);
+  expect((openDialogBox?.y ?? 0) + (openDialogBox?.height ?? 0)).toBeLessThan(tabBarBox?.y ?? 0);
   await description.fill('');
   await create.click();
-  await expect(sheet).toHaveCount(0);
+  await expect(dialog).toHaveCount(0);
   await expect(variantsRegion).toContainText('Gym A');
   await expect(variantsRegion).toContainText('Gym B');
   await expect(

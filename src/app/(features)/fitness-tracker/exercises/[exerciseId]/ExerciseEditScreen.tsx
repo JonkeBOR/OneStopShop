@@ -9,7 +9,7 @@ import {
 import { ProgramLegend } from '@/app/(features)/fitness-tracker/_components/ProgramLegend';
 import { ProgressLineChart } from '@/app/(features)/fitness-tracker/_components/ProgressLineChart';
 import { VariantEditor } from '@/app/(features)/fitness-tracker/_components/VariantEditor';
-import { VariantSheet } from '@/app/(features)/fitness-tracker/_components/VariantSheet';
+import { VariantDialog } from '@/app/(features)/fitness-tracker/_components/VariantDialog';
 import { RenameForm } from '@/app/(features)/fitness-tracker/_components/RenameForm';
 import { Screen } from '@/app/(features)/fitness-tracker/_components/Screen';
 import {
@@ -129,7 +129,7 @@ export function ExerciseEditScreen({ usage, bodyParts, chart }: ExerciseEditScre
           <h2 id={variantsHeadingId} className={styles.heading}>
             {fitnessStrings.exerciseEdit.variants.heading}
           </h2>
-          <VariantSheet exerciseId={exercise.id} variant={null} />
+          <VariantDialog exerciseId={exercise.id} variant={null} />
         </div>
         <VariantEditor exerciseId={exercise.id} variants={usage.variants} />
       </section>

@@ -22,9 +22,10 @@ variants, and most exercises have only `Default`.
 - `POST /api/fitness/exercises/[id]/variants` and `PATCH …/variants/[variantId]` take
   `{ name, description? }`. A PATCH without the `description` key leaves the description unchanged,
   so a page opened before a deploy keeps working. `renameVariant` became `updateVariant`.
-- Variants are created and edited in a sheet (`VariantSheet`, a native `<dialog>`) on the exercise
-  page: a + button beside the Variants heading, and an edit button on each row. The inline add form
-  and the rename-on-blur field are gone. The sheet keeps a fixed size and scrolls its fields; a
+- Variants are created and edited in a dialog (`VariantDialog`, a native `<dialog>`) on the
+  exercise page: a + button beside the Variants heading, and an edit button on each row. The
+  inline add form and the rename-on-blur field are gone. The dialog is centred on the screen, with
+  the tab bar dimmed behind it but not clickable, keeps a fixed size and scrolls its fields; a
   backdrop tap does not close it, so a stray tap cannot discard a description.
 - Every session card has the options link. The slot's page shows the chosen variant's description
   under the picker, also when the picker is locked. With a single variant the picker is shown
@@ -33,8 +34,8 @@ variants, and most exercises have only `Default`.
 
 ## Consequences
 
-- A small child item of an edit page may be created in a sheet instead of on a `…/new` page; see
-  [04-react-and-nextjs.md](../04-react-and-nextjs.md).
+- A small child item of an edit page may be created in a centred dialog instead of on a `…/new`
+  page; see [04-react-and-nextjs.md](../04-react-and-nextjs.md).
 - `ExerciseVariant` and `RecordedVariant` carry `description`, so history and progress views see
   it too, though none shows it.
 - The session card shows the muted variant name only when there is a choice, while the options

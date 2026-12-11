@@ -287,7 +287,7 @@ export const fitnessStrings = {
       heading: 'Variants',
       add: 'Add variant',
       edit: (name: string) => `Edit ${name}`,
-      sheet: {
+      dialog: {
         createTitle: 'New variant',
         editTitle: 'Edit variant',
         nameLabel: 'Name',

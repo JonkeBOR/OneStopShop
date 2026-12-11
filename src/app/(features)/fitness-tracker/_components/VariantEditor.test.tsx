@@ -79,13 +79,13 @@ describe('VariantEditor', () => {
     expect(screen.queryByRole('button', { name: copy.remove('Default') })).toBeNull();
   });
 
-  it('opens the variant’s sheet from its edit button', () => {
+  it('opens the variant’s dialog from its edit button', () => {
     render(<VariantEditor exerciseId="e1" variants={variants} />);
 
     fireEvent.click(screen.getByRole('button', { name: copy.edit('Gym B') }));
 
-    const sheet = screen.getByRole('dialog', { name: copy.sheet.editTitle });
-    expect(within(sheet).getByLabelText<HTMLInputElement>(copy.sheet.nameLabel).value).toBe(
+    const dialog = screen.getByRole('dialog', { name: copy.dialog.editTitle });
+    expect(within(dialog).getByLabelText<HTMLInputElement>(copy.dialog.nameLabel).value).toBe(
       'Gym B',
     );
   });

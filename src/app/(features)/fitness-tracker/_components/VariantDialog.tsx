@@ -9,13 +9,13 @@ import { fitnessStrings } from '@/lib/strings/fitness';
 import { AddButton } from './AddLink';
 import { InlineError } from './InlineError';
 import { useFitnessAction } from './useFitnessAction';
-import styles from './VariantSheet.module.css';
+import styles from './VariantDialog.module.css';
 
-type VariantSheetProps = { exerciseId: string; variant: ExerciseVariant | null };
+type VariantDialogProps = { exerciseId: string; variant: ExerciseVariant | null };
 
 const copy = fitnessStrings.exerciseEdit.variants;
 
-export function VariantSheet({ exerciseId, variant }: VariantSheetProps) {
+export function VariantDialog({ exerciseId, variant }: VariantDialogProps) {
   const router = useRouter();
   const action = useFitnessAction();
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -66,14 +66,14 @@ export function VariantSheet({ exerciseId, variant }: VariantSheetProps) {
           <Pencil className={styles.icon} aria-hidden="true" />
         </button>
       )}
-      <dialog ref={dialogRef} className={styles.sheet} aria-labelledby={titleId}>
+      <dialog ref={dialogRef} className={styles.dialog} aria-labelledby={titleId}>
         <form ref={formRef} className={styles.form} tabIndex={-1} onSubmit={submit}>
           <div className={styles.body}>
             <h2 id={titleId} className={styles.title}>
-              {variant === null ? copy.sheet.createTitle : copy.sheet.editTitle}
+              {variant === null ? copy.dialog.createTitle : copy.dialog.editTitle}
             </h2>
             <label htmlFor={nameId} className={styles.label}>
-              {copy.sheet.nameLabel}
+              {copy.dialog.nameLabel}
             </label>
             <input
               id={nameId}
@@ -82,7 +82,7 @@ export function VariantSheet({ exerciseId, variant }: VariantSheetProps) {
               onChange={(event) => setName(event.target.value)}
             />
             <label htmlFor={descriptionId} className={styles.label}>
-              {copy.sheet.descriptionLabel}
+              {copy.dialog.descriptionLabel}
             </label>
             <textarea
               id={descriptionId}
@@ -99,7 +99,7 @@ export function VariantSheet({ exerciseId, variant }: VariantSheetProps) {
                 {fitnessStrings.common.cancel}
               </button>
               <button type="submit" className={styles.submit} disabled={action.pending}>
-                {variant === null ? copy.sheet.create : copy.sheet.save}
+                {variant === null ? copy.dialog.create : copy.dialog.save}
               </button>
             </div>
           </div>
