@@ -23,8 +23,8 @@ is non-negotiable. Cross-cutting architecture decisions are recorded in
 
 ## Project state
 
-The application foundation exists: Next.js 16 App Router under `src/`, a single landing page at
-`/`, design tokens plus a dark-mode re-declaration in `src/app/globals.css`, CSS Modules beside the
+The application foundation exists: Next.js 16 App Router under `src/`, `/` redirecting to the
+fitness home, design tokens plus a dark-mode re-declaration in `src/app/globals.css`, CSS Modules beside the
 code that uses them, user-facing text in `src/lib/strings/`, and a typed `src/app/manifest.ts` with
 icons and iOS metadata so the app installs to the Home Screen and launches in standalone mode.
 
@@ -36,9 +36,11 @@ tests in `e2e/` that sign in by minting a session cookie, and a Playwright MCP b
 `.mcp.json`.
 
 Sign-in exists: `/sign-in`, the `/api/auth/*` route handlers, `src/application/auth/` (session
-cookie, Google sign-in) and `src/infrastructure/config.ts`. Every protected page calls `requireSession(path)`; there is no
-Proxy, which OpenNext cannot run. The landing page lists features from `src/lib/features.ts`, and
-the fitness tracker at `/fitness-tracker` is the app's first feature. `wrangler.jsonc` configures the Worker
+cookie, Google sign-in) and `src/infrastructure/config.ts`. The session cookie also carries the
+owner's name from Google, which `src/lib/account-identity.ts` turns into initials. Every protected page calls `requireSession(path)`; there is no
+Proxy, which OpenNext cannot run. `/` redirects to the fitness tracker at `/fitness-tracker`, the
+app's first feature, whose home carries an initials button that opens the account panel with Sign
+out. `wrangler.jsonc` configures the Worker
 and the D1 binding. See
 [004-hosting-and-persistence.md](docs/architecture/004-hosting-and-persistence.md).
 
@@ -191,8 +193,9 @@ reading.
 - New architecture or hosting decisions belong in `docs/architecture/`, and any stack change must
   also be reflected in the constitution.
 - Don't add a dependency, abstraction or service without a concrete present need.
-- `src/app/page.tsx` with `src/app/page.module.css` and `src/lib/strings/app.ts` is the worked
-  example of the conventions stack — Server Component, CSS Module, design tokens, no bare strings.
+- `src/app/(features)/fitness-tracker/FitnessHomeScreen.tsx` with its CSS Module and
+  `src/lib/strings/fitness.ts` is the worked example of the conventions stack — Server Component,
+  CSS Module, design tokens, no bare strings.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

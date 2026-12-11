@@ -15,7 +15,13 @@ function sessionSecret(): string {
 
 export async function signIn(context: BrowserContext): Promise<void> {
   const token = await signSessionToken(
-    { sub: `e2e-${crypto.randomUUID()}`, email: 'owner@example.com' },
+    {
+      sub: `e2e-${crypto.randomUUID()}`,
+      email: 'owner@example.com',
+      name: 'Alex Morgan',
+      givenName: 'Alex',
+      familyName: 'Morgan',
+    },
     sessionSecret(),
     new Date(),
   );

@@ -1,11 +1,12 @@
 import Link from 'next/link';
+import { AccountPanel } from '@/app/(features)/fitness-tracker/_components/AccountPanel';
 import { ChartFilters } from '@/app/(features)/fitness-tracker/_components/ChartFilters';
 import { ProgressLineChart } from '@/app/(features)/fitness-tracker/_components/ProgressLineChart';
 import { Screen } from '@/app/(features)/fitness-tracker/_components/Screen';
 import { WeighInRow } from '@/app/(features)/fitness-tracker/_components/WeighInRow';
 import { chartRanges, type BodyweightChart } from '@/domain/progress-chart';
 import type { TrainingOverview } from '@/domain/types';
-import { featureStrings } from '@/lib/strings/features';
+import type { AccountIdentity } from '@/lib/account-identity';
 import { fitnessStrings } from '@/lib/strings/fitness';
 import styles from './FitnessHomeScreen.module.css';
 
@@ -14,6 +15,7 @@ type FitnessHomeScreenProps = {
   lastEntryKg: number | null;
   overview: TrainingOverview | null;
   bodyweight: BodyweightChart;
+  account: AccountIdentity;
 };
 
 function suggestedWorkoutName(overview: TrainingOverview): string | null {
@@ -71,11 +73,13 @@ export function FitnessHomeScreen({
   lastEntryKg,
   overview,
   bodyweight,
+  account,
 }: FitnessHomeScreenProps) {
   return (
     <Screen
       title={fitnessStrings.home.title}
-      back={{ href: '/', label: featureStrings.backToFeatures }}
+      back={null}
+      action={<AccountPanel initials={account.initials} displayName={account.displayName} />}
     >
       <WeighInRow isAvailable={isWeighInAvailable} lastEntryKg={lastEntryKg} />
       <BodyweightSection bodyweight={bodyweight} />

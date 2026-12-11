@@ -1,8 +1,8 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BodyweightChart } from '@/domain/progress-chart';
 import { overviewFixture } from '@/app/(features)/fitness-tracker/_components/test-fixtures';
-import { featureStrings } from '@/lib/strings/features';
+import { authStrings } from '@/lib/strings/auth';
 import { fitnessStrings } from '@/lib/strings/fitness';
 import { FitnessHomeScreen } from './FitnessHomeScreen';
 
@@ -29,6 +29,7 @@ function renderHome(overrides: Partial<Parameters<typeof FitnessHomeScreen>[0]> 
       lastEntryKg={74.5}
       overview={overviewFixture()}
       bodyweight={bodyweightFixture}
+      account={{ initials: 'AM', displayName: 'Alex Morgan' }}
       {...overrides}
     />,
   );
@@ -39,6 +40,15 @@ function isDisabled(element: HTMLElement): boolean {
 }
 
 describe('FitnessHomeScreen', () => {
+  beforeEach(() => {
+    HTMLDialogElement.prototype.showModal = function showModal() {
+      this.setAttribute('open', '');
+    };
+    HTMLDialogElement.prototype.close = function close() {
+      this.removeAttribute('open');
+    };
+  });
+
   it('FR-006: the weigh-in row is the first element of the page content', () => {
     renderHome();
 
@@ -51,15 +61,16 @@ describe('FitnessHomeScreen', () => {
     }
   });
 
-  it('names the tracker and links back to the list of tools', () => {
+  it('names the tracker, has no back link and offers the account button', () => {
     renderHome();
 
     expect(
       screen.getByRole('heading', { level: 1, name: fitnessStrings.home.title }),
     ).toBeDefined();
     expect(
-      screen.getByRole('link', { name: featureStrings.backToFeatures }).getAttribute('href'),
-    ).toBe('/');
+      screen.queryAllByRole('link').filter((link) => link.getAttribute('href') === '/'),
+    ).toEqual([]);
+    expect(screen.getByRole('button', { name: authStrings.account }).textContent).toBe('AM');
   });
 
   it('US2 scenario 1: shows an enabled Weigh in button next to the last entry', () => {

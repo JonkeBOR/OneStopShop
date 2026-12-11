@@ -1,8 +1,5 @@
-import { features } from '@/lib/features';
-import { requireSession } from '@/application/auth/session-cookie';
-import { LandingScreen } from './LandingScreen';
+import { redirect } from 'next/navigation';
 
-export default async function LandingPage() {
-  await requireSession('/');
-  return <LandingScreen features={features} />;
+export default function RootPage() {
+  redirect('/fitness-tracker');
 }
