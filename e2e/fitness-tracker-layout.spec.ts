@@ -76,6 +76,7 @@ test('SC-005: no view scrolls sideways at 375 px, in light or dark mode', async 
   const seeded = await seed(page.request, run);
   const views = {
     home: '/fitness-tracker',
+    profile: '/fitness-tracker/profile',
     active: '/fitness-tracker/active',
     block: '/fitness-tracker/active/block',
     session: `/fitness-tracker/active/sessions/${seeded.sessionId}`,

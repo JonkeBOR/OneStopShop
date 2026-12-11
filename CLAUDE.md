@@ -203,7 +203,7 @@ reading.
 - New architecture or hosting decisions belong in `docs/architecture/`, and any stack change must
   also be reflected in the constitution.
 - Don't add a dependency, abstraction or service without a concrete present need.
-- `src/app/(features)/fitness-tracker/FitnessHomeScreen.tsx` with its CSS Module and
+- `src/app/(features)/fitness-tracker/ActiveProgramCard.tsx` with its CSS Module and
   `src/lib/strings/fitness.ts` is the worked example of the conventions stack — Server Component,
   CSS Module, design tokens, no bare strings.
 
