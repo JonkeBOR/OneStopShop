@@ -20,6 +20,9 @@
 
 .highlight {
   composes: metalBorder from './MetalBorder.module.css';
+}
+
+.bar .highlight {
   position: absolute;
   inset-block: var(--space-1);
   inset-inline-start: var(--space-1);
@@ -30,16 +33,16 @@
   transition: transform var(--duration-tab-slide) var(--ease-tab-slide);
 }
 
-.highlight[data-tab='block'] {
+.bar .highlight[data-tab='block'] {
   transform: translateX(calc(100% + var(--space-1)));
 }
 
-.highlight[data-tab='workout'] {
+.bar .highlight[data-tab='workout'] {
   transform: translateX(calc(200% + 2 * var(--space-1)));
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .highlight {
+  .bar .highlight {
     transition: none;
   }
 }

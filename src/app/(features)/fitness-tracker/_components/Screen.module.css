@@ -29,7 +29,6 @@
   z-index: -1;
   background-color: var(--color-background);
   mask-image: linear-gradient(to bottom, #000 calc(100% - var(--header-fade-height)), transparent);
-  pointer-events: none;
 }
 
 .title {

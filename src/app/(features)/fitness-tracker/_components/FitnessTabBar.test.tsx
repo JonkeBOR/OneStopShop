@@ -144,6 +144,20 @@ describe('FitnessTabBar', () => {
     expect(highlight()?.getAttribute('data-tab')).toBe('home');
   });
 
+  it('drops the workout when another tab is tapped while the session opens', async () => {
+    let answer: (response: Response) => void = () => undefined;
+    fetchMock.mockReturnValue(new Promise<Response>((resolve) => (answer = resolve)));
+    renderWhileNavigationLoads();
+
+    fireEvent.click(workoutTab());
+    fireEvent.click(blockTab());
+
+    expect(highlight()?.getAttribute('data-tab')).toBe('block');
+    answer(Response.json({ sessionId: 's9' }));
+    await waitFor(() => expect(workoutTab().hasAttribute('disabled')).toBe(false));
+    expect(navigation.router.push).not.toHaveBeenCalledWith('/fitness-tracker/active/sessions/s9');
+  });
+
   it('follows the page when the pathname changes', () => {
     const { rerender } = render(<FitnessTabBar />);
     fireEvent.click(blockTab());

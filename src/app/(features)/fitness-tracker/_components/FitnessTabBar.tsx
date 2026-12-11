@@ -3,7 +3,7 @@
 import { Dumbbell, House, Layers } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { startTransition, useOptimistic, useState } from 'react';
+import { startTransition, useOptimistic, useRef, useState } from 'react';
 import { fitnessStrings } from '@/lib/strings/fitness';
 import styles from './FitnessTabBar.module.css';
 import { readStringField } from './read-id';
@@ -30,8 +30,11 @@ export function FitnessTabBar() {
   const current = currentTab(pathname);
   const [selected, setSelected] = useOptimistic(current);
   const highlighted = isOpening ? 'workout' : selected;
+  const latestTap = useRef(0);
 
   function goTo(tab: Tab, href: string) {
+    latestTap.current += 1;
+    setIsOpening(false);
     startTransition(() => {
       setSelected(tab);
       router.push(href);
@@ -50,17 +53,13 @@ export function FitnessTabBar() {
   }
 
   async function openUpcomingSession() {
+    latestTap.current += 1;
+    const tap = latestTap.current;
     setIsOpening(true);
     const href = await upcomingSessionHref();
-    setIsOpening(false);
-    goTo(href === blockHref ? 'block' : 'workout', href);
-  }
-
-  function navigateWithin(tab: Tab, href: string) {
-    return (event: { preventDefault: () => void }) => {
-      event.preventDefault();
-      goTo(tab, href);
-    };
+    if (tap === latestTap.current) {
+      goTo(href === blockHref ? 'block' : 'workout', href);
+    }
   }
 
   return (
@@ -91,7 +90,10 @@ export function FitnessTabBar() {
         href={homeHref}
         aria-label={fitnessStrings.tabBar.home}
         aria-current={current === 'home' ? 'page' : undefined}
-        onClick={navigateWithin('home', homeHref)}
+        onClick={(event) => {
+          event.preventDefault();
+          goTo('home', homeHref);
+        }}
       >
         <House className={styles.icon} aria-hidden="true" />
       </Link>
@@ -100,7 +102,10 @@ export function FitnessTabBar() {
         href={blockHref}
         aria-label={fitnessStrings.tabBar.block}
         aria-current={current === 'block' ? 'page' : undefined}
-        onClick={navigateWithin('block', blockHref)}
+        onClick={(event) => {
+          event.preventDefault();
+          goTo('block', blockHref);
+        }}
       >
         <Layers className={styles.icon} aria-hidden="true" />
       </Link>
