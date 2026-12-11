@@ -61,6 +61,7 @@
   background: none;
   color: var(--color-text-muted);
   font: inherit;
+  text-decoration: none;
   -webkit-tap-highlight-color: transparent;
 }
 
