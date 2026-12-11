@@ -1,0 +1,3 @@
+DROP TRIGGER set_logs_no_update;--> statement-breakpoint
+CREATE TRIGGER set_logs_no_update BEFORE UPDATE OF id, profile_id, exercise_id, performed_at, set_number, program_id, cycle_id, training_block_id, workout_id, exercise_slot_id, workout_session_id, cycle_number, block_number, variant_id ON set_logs BEGIN SELECT RAISE(ABORT, 'set_logs are immutable'); END;--> statement-breakpoint
+CREATE TRIGGER set_logs_edit_in_progress_only BEFORE UPDATE OF reps, weight_grams ON set_logs WHEN NOT EXISTS (SELECT 1 FROM workout_sessions WHERE id = OLD.workout_session_id AND status = 'in_progress') BEGIN SELECT RAISE(ABORT, 'set_logs are immutable'); END;

@@ -143,7 +143,9 @@ test('every exercise starts with a default variant that can be renamed, kept, sw
   const loggedRow = card
     .getByRole('row')
     .filter({ hasText: fitnessStrings.session.loggedLabel(1) });
-  await expect(loggedRow.getByRole('cell').nth(1)).toHaveText('30');
+  await expect(
+    loggedRow.getByRole('textbox', { name: fitnessStrings.session.weightLabel(1) }),
+  ).toHaveValue('30');
   await page.getByRole('button', { name: fitnessStrings.session.finishWorkout }).click();
   await expect(page).toHaveURL(/\/finished/);
 

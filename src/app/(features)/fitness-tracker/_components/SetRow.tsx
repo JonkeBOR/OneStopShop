@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { fitnessErrorStrings, fitnessStrings } from '@/lib/strings/fitness';
 import type { SessionPlannedSet, SetLog } from '@/domain/types';
 import { formatKg, parseKgInput } from '@/domain/values';
+import { differsFrom, parseReps, weightTextOf } from './set-values';
 import { InlineError } from './InlineError';
 import styles from './SetRow.module.css';
 import { useFitnessAction } from './useFitnessAction';
@@ -24,18 +25,7 @@ type SetRowProps = {
   onLogSettled: (succeeded: boolean) => void;
 };
 
-const wholeNumber = /^\d+$/;
-const maxReps = 999;
 const columnCount = 4;
-
-function parseReps(text: string): number | null {
-  const trimmed = text.trim();
-  if (!wholeNumber.test(trimmed)) {
-    return null;
-  }
-  const reps = Number(trimmed);
-  return reps >= 1 && reps <= maxReps ? reps : null;
-}
 
 export function SetRow({
   sessionId,
@@ -51,59 +41,69 @@ export function SetRow({
 }: SetRowProps) {
   const [inputError, setInputError] = useState<string | null>(null);
   const action = useFitnessAction();
-  const shown = logged ?? optimistic;
-
-  if (shown) {
-    return (
-      <tr className={optimistic ? `${styles.logged} ${styles.sweep}` : styles.logged}>
-        <td className={styles.number}>{plannedSet.setNumber}</td>
-        <td className={styles.value}>
-          {shown.weightKg === null ? fitnessStrings.common.noValue : formatKg(shown.weightKg)}
-        </td>
-        <td className={styles.value}>{shown.reps}</td>
-        <td className={styles.action}>
-          <span className={styles.check} aria-hidden="true">
-            <Check className={styles.checkIcon} />
-          </span>
-          <span className={styles.visuallyHidden}>
-            {fitnessStrings.session.loggedLabel(plannedSet.setNumber)}
-          </span>
-        </td>
-      </tr>
-    );
-  }
-
+  const shown = optimistic ?? logged;
   const suggestedWeightText =
     plannedSet.suggestedWeightKg === null ? '' : formatKg(plannedSet.suggestedWeightKg);
-  const weightText = draft?.weight ?? '';
-  const repsText = draft?.reps ?? String(plannedSet.targetReps);
+  const typed = action.pending ? undefined : draft;
+  const weightText = typed?.weight ?? (shown ? weightTextOf(shown.weightKg) : '');
+  const repsText = typed?.reps ?? String(shown ? shown.reps : plannedSet.targetReps);
   const errorMessage = inputError ?? action.errorMessage;
 
-  async function log() {
-    const weightKg = parseKgInput(weightText.trim() === '' ? suggestedWeightText : weightText);
+  function readValues(): LoggedValues | null {
+    const typedWeight = shown || weightText.trim() !== '' ? weightText : suggestedWeightText;
+    const weightKg = parseKgInput(typedWeight);
     if (!weightKg.ok) {
       setInputError(fitnessErrorStrings['invalid-weight']);
-      return;
+      return null;
     }
     const reps = parseReps(repsText);
     if (reps === null) {
       setInputError(fitnessErrorStrings['invalid-reps']);
-      return;
+      return null;
     }
     setInputError(null);
-    onLogStarted({ reps, weightKg: weightKg.value });
+    return { reps, weightKg: weightKg.value };
+  }
+
+  async function log() {
+    const values = readValues();
+    if (values === null) {
+      return;
+    }
+    onLogStarted(values);
     const succeeded = await action.run('POST', `/api/fitness/sessions/${sessionId}/sets`, {
       plannedSetId: plannedSet.id,
-      reps,
-      weightKg: weightKg.value,
+      ...values,
       variantId,
     });
     onLogSettled(succeeded);
   }
 
+  async function save(setLogId: string) {
+    const values = readValues();
+    if (values === null) {
+      return;
+    }
+    onLogStarted(values);
+    const succeeded = await action.run(
+      'PATCH',
+      `/api/fitness/sessions/${sessionId}/sets/${setLogId}`,
+      values,
+    );
+    onLogSettled(succeeded);
+  }
+
+  const isLogged = shown !== null && shown !== undefined;
+  const isEdited = isLogged && differsFrom(shown, weightText, repsText);
+  const rowClassName = isLogged
+    ? optimistic
+      ? `${styles.logged} ${styles.sweep}`
+      : styles.logged
+    : styles.row;
+
   return (
     <>
-      <tr className={styles.row}>
+      <tr className={rowClassName}>
         <td className={styles.number}>{plannedSet.setNumber}</td>
         <td>
           <input
@@ -112,7 +112,8 @@ export function SetRow({
             inputMode="decimal"
             autoComplete="off"
             aria-label={fitnessStrings.session.weightLabel(plannedSet.setNumber, exerciseName)}
-            placeholder={suggestedWeightText}
+            placeholder={isLogged ? fitnessStrings.common.noValue : suggestedWeightText}
+            readOnly={isLogged && logged === null}
             value={weightText}
             onChange={(event) => onDraftChange({ weight: event.target.value })}
           />
@@ -124,20 +125,44 @@ export function SetRow({
             inputMode="numeric"
             autoComplete="off"
             aria-label={fitnessStrings.session.repsLabel(plannedSet.setNumber, exerciseName)}
+            readOnly={isLogged && logged === null}
             value={repsText}
             onChange={(event) => onDraftChange({ reps: event.target.value })}
           />
         </td>
         <td className={styles.action}>
-          <button
-            type="button"
-            className={styles.log}
-            aria-label={fitnessStrings.session.logLabel(plannedSet.setNumber, exerciseName)}
-            disabled={action.pending}
-            onClick={() => void log()}
-          >
-            <Check className={styles.checkIcon} aria-hidden="true" />
-          </button>
+          {isLogged ? (
+            <>
+              {isEdited && logged !== null ? (
+                <button
+                  type="button"
+                  className={styles.log}
+                  aria-label={fitnessStrings.session.saveLabel(plannedSet.setNumber, exerciseName)}
+                  disabled={action.pending}
+                  onClick={() => void save(logged.id)}
+                >
+                  <Check className={styles.checkIcon} aria-hidden="true" />
+                </button>
+              ) : (
+                <span className={styles.check} aria-hidden="true">
+                  <Check className={styles.checkIcon} />
+                </span>
+              )}
+              <span className={styles.visuallyHidden}>
+                {fitnessStrings.session.loggedLabel(plannedSet.setNumber)}
+              </span>
+            </>
+          ) : (
+            <button
+              type="button"
+              className={styles.log}
+              aria-label={fitnessStrings.session.logLabel(plannedSet.setNumber, exerciseName)}
+              disabled={action.pending}
+              onClick={() => void log()}
+            >
+              <Check className={styles.checkIcon} aria-hidden="true" />
+            </button>
+          )}
         </td>
       </tr>
       {errorMessage === null ? null : (

@@ -113,10 +113,18 @@ describe('WorkoutSessionScreen', () => {
   }
 
   function loggedCells(setNumber: number, exerciseName = bench): (string | null)[] {
-    return within(loggedRow(setNumber, exerciseName))
-      .getAllByRole('cell')
-      .slice(0, 3)
-      .map((cell) => cell.textContent);
+    const row = loggedRow(setNumber, exerciseName);
+    return [
+      within(row).getAllByRole('cell')[0]?.textContent ?? null,
+      weightBox(setNumber, exerciseName).value,
+      repsBox(setNumber, exerciseName).value,
+    ];
+  }
+
+  function saveButton(setNumber: number, exerciseName = bench) {
+    return screen.queryByRole('button', {
+      name: fitnessStrings.session.saveLabel(setNumber, exerciseName),
+    });
   }
 
   it('shows the workout name with the block name', () => {
@@ -427,7 +435,7 @@ describe('WorkoutSessionScreen', () => {
   });
 
   describe('a logged set', () => {
-    it('FR-019: keeps the row, tinted, with the logged values as text, and no inputs or button', () => {
+    it('FR-019: keeps the row, tinted, with the logged values in its fields and no save button', () => {
       render(<WorkoutSessionScreen session={withFirstSetLogged(freshSession())} />);
 
       expect(loggedCells(1)).toEqual(['1', '65', '12']);
@@ -438,9 +446,8 @@ describe('WorkoutSessionScreen', () => {
           .getAllByRole('row')
           .filter((row) => /logged/.test(row.className)),
       ).toHaveLength(1);
-      expect(
-        screen.queryByRole('textbox', { name: fitnessStrings.session.weightLabel(1, bench) }),
-      ).toBeNull();
+      expect(within(loggedRow(1)).getByRole('textbox', { name: /^Weight/ })).toBe(weightBox(1));
+      expect(saveButton(1)).toBeNull();
       expect(
         screen.queryByRole('button', { name: fitnessStrings.session.logLabel(1, bench) }),
       ).toBeNull();
@@ -468,7 +475,8 @@ describe('WorkoutSessionScreen', () => {
         />,
       );
 
-      expect(loggedCells(1)).toEqual(['1', fitnessStrings.common.noValue, '8']);
+      expect(loggedCells(1)).toEqual(['1', '', '8']);
+      expect(weightBox(1).placeholder).toBe(fitnessStrings.common.noValue);
     });
 
     it('formats the logged weight without trailing zeros', () => {
@@ -487,6 +495,77 @@ describe('WorkoutSessionScreen', () => {
       );
 
       expect(loggedCells(1)[1]).toBe('62.5');
+    });
+
+    it('shows a save button once a logged value is changed, and hides it when changed back', () => {
+      render(<WorkoutSessionScreen session={withFirstSetLogged(freshSession())} />);
+
+      fireEvent.change(weightBox(1), { target: { value: '70' } });
+      expect(saveButton(1)).not.toBeNull();
+
+      fireEvent.change(weightBox(1), { target: { value: '65,0' } });
+      expect(saveButton(1)).toBeNull();
+
+      fireEvent.change(repsBox(1), { target: { value: '11' } });
+      expect(saveButton(1)).not.toBeNull();
+    });
+
+    it('saves a corrected set to the same log, without the weight it replaced', () => {
+      fetchMock.mockReturnValue(new Promise<Response>(() => undefined));
+      const session = withFirstSetLogged(freshSession());
+      render(<WorkoutSessionScreen session={session} />);
+
+      fireEvent.change(weightBox(1), { target: { value: '6,5' } });
+      fireEvent.change(repsBox(1), { target: { value: '10' } });
+      const save = saveButton(1);
+      if (!save) {
+        throw new Error('The save button is missing');
+      }
+      fireEvent.click(save);
+
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(fetchMock.mock.calls[0]?.[0]).toBe(`/api/fitness/sessions/${session.id}/sets/log-1`);
+      expect(fetchMock.mock.calls[0]?.[1]?.method).toBe('PATCH');
+      expect(fetchMock.mock.calls[0]?.[1]?.body).toBe(JSON.stringify({ reps: 10, weightKg: 6.5 }));
+      expect(loggedCells(1)).toEqual(['1', '6.5', '10']);
+      expect(saveButton(1)).toBeNull();
+    });
+
+    it('keeps the typed values, the message and the save button when saving fails', async () => {
+      fetchMock.mockResolvedValue(Response.json({ error: 'unexpected' }, { status: 500 }));
+      render(<WorkoutSessionScreen session={withFirstSetLogged(freshSession())} />);
+
+      fireEvent.change(weightBox(1), { target: { value: '70' } });
+      fireEvent.click(saveButton(1) ?? document.body);
+
+      await waitFor(() =>
+        expect(screen.getByRole('alert').textContent).toBe(fitnessErrorStrings.unexpected),
+      );
+      expect(weightBox(1).value).toBe('70');
+      expect(saveButton(1)).not.toBeNull();
+      expect(loggedRow(1)).toBeDefined();
+    });
+
+    it('keeps an unsaved correction when the session is opened again', () => {
+      const session = withFirstSetLogged(freshSession());
+      const first = render(<WorkoutSessionScreen session={session} />);
+      fireEvent.change(weightBox(1), { target: { value: '70' } });
+      first.unmount();
+
+      render(<WorkoutSessionScreen session={session} />);
+
+      expect(weightBox(1).value).toBe('70');
+      expect(saveButton(1)).not.toBeNull();
+    });
+
+    it('keeps the fields read-only until the logged set comes back', () => {
+      fetchMock.mockReturnValue(new Promise<Response>(() => undefined));
+      render(<WorkoutSessionScreen session={freshSession()} />);
+
+      fireEvent.click(logButton(1));
+
+      expect(weightBox(1).readOnly).toBe(true);
+      expect(repsBox(1).readOnly).toBe(true);
     });
   });
 
@@ -561,6 +640,28 @@ describe('WorkoutSessionScreen', () => {
       );
     });
 
+    it('asks first when a logged set has an unsaved correction, and sends nothing until confirmed', async () => {
+      fetchMock.mockResolvedValue(Response.json({ progression: 'none', completedBlockNumber: 2 }));
+      const session = withFirstSetLogged(freshSession());
+      render(<WorkoutSessionScreen session={session} />);
+      fireEvent.change(weightBox(1), { target: { value: '70' } });
+
+      fireEvent.click(finishButton());
+
+      expect(
+        screen.getByText(fitnessStrings.session.finishUnsavedConfirm).closest('dialog[open]'),
+      ).not.toBeNull();
+      expect(fetchMock).not.toHaveBeenCalled();
+      fireEvent.click(
+        screen.getByRole('button', { name: fitnessStrings.session.finishEmptyConfirmLabel }),
+      );
+      await waitFor(() =>
+        expect(router.push).toHaveBeenCalledWith(
+          `/fitness-tracker/active/sessions/${session.id}/finished`,
+        ),
+      );
+    });
+
     it('waits while a set is being logged, then finishes with no dialog before the page refreshes', async () => {
       let answerLog: (response: Response) => void = () => undefined;
       fetchMock.mockReturnValueOnce(
@@ -580,6 +681,33 @@ describe('WorkoutSessionScreen', () => {
       fireEvent.click(finishButton());
 
       expect(document.querySelector('dialog[open]')).toBeNull();
+      await waitFor(() =>
+        expect(router.push).toHaveBeenCalledWith(
+          `/fitness-tracker/active/sessions/${session.id}/finished`,
+        ),
+      );
+      expect(fetchMock.mock.calls[1]?.[0]).toBe(`/api/fitness/sessions/${session.id}/finish`);
+    });
+
+    it('waits while a correction is being saved, then finishes', async () => {
+      let answerSave: (response: Response) => void = () => undefined;
+      fetchMock.mockReturnValueOnce(
+        new Promise<Response>((resolve) => {
+          answerSave = resolve;
+        }),
+      );
+      fetchMock.mockResolvedValue(Response.json({ progression: 'none', completedBlockNumber: 2 }));
+      const session = withFirstSetLogged(freshSession());
+      render(<WorkoutSessionScreen session={session} />);
+
+      fireEvent.change(weightBox(1), { target: { value: '70' } });
+      fireEvent.click(saveButton(1) ?? document.body);
+
+      expect(finishButton().hasAttribute('disabled')).toBe(true);
+      answerSave(Response.json({}));
+      await waitFor(() => expect(finishButton().hasAttribute('disabled')).toBe(false));
+      fireEvent.click(finishButton());
+
       await waitFor(() =>
         expect(router.push).toHaveBeenCalledWith(
           `/fitness-tracker/active/sessions/${session.id}/finished`,

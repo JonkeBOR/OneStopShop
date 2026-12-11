@@ -19,7 +19,11 @@ const expectedTables = [
   'workouts',
 ];
 
-const expectedTriggers = ['set_logs_no_delete', 'set_logs_no_update'];
+const expectedTriggers = [
+  'set_logs_edit_in_progress_only',
+  'set_logs_no_delete',
+  'set_logs_no_update',
+];
 
 describe('storage harness', () => {
   let testDatabase: TestDatabase;

@@ -27,8 +27,9 @@ in `d1_migrations`, which is harmless.
 `src/infrastructure/db/migrations/meta/` is generated and rewritten by every `drizzle-kit generate`, so it is in
 `.prettierignore`.
 
-Schema changes always go through `drizzle-kit generate`; generated SQL is never hand-edited. The one
-exception is the custom migration for the immutability triggers (`generate --custom`).
+Schema changes always go through `drizzle-kit generate`; generated SQL is never hand-edited. The
+exceptions are the custom migrations (`generate --custom`) for the immutability triggers and data
+fixes: `0001`, `0011` and `0015`.
 
 `src/infrastructure/db/schema.ts` does **not** import `server-only`, unlike the other
 server modules, because `drizzle-kit` loads it outside Next.js and `server-only` throws there. It
@@ -80,6 +81,8 @@ batch to fail with a temporary trigger.
 ### Set logs are immutable in the database
 
 Triggers on `set_logs` abort every `UPDATE` and `DELETE` (`src/infrastructure/db/migrations/0001_set_log_immutability.sql`).
+Amended by [017](017-editable-set-logs-in-progress.md): reps and weight of a log stay editable while
+its session is in progress.
 Context columns on `set_logs` and `workout_sessions` carry no foreign keys, so deleting a program
 never touches history. The one foreign key is `exercise_id … ON DELETE RESTRICT`.
 

@@ -13,12 +13,14 @@ import { useSetDrafts } from './useSetDrafts';
 type FinishWorkoutButtonProps = {
   sessionId: string;
   hasLoggedSets: boolean;
+  hasUnsavedCorrections: boolean;
   waiting: boolean;
 };
 
 export function FinishWorkoutButton({
   sessionId,
   hasLoggedSets,
+  hasUnsavedCorrections,
   waiting,
 }: FinishWorkoutButtonProps) {
   const router = useRouter();
@@ -45,7 +47,7 @@ export function FinishWorkoutButton({
 
   return (
     <span className={styles.wrapper}>
-      {hasLoggedSets ? (
+      {hasLoggedSets && !hasUnsavedCorrections ? (
         <button
           type="button"
           className={styles.button}
@@ -60,7 +62,11 @@ export function FinishWorkoutButton({
           triggerLabel={fitnessStrings.session.finishWorkout}
           triggerClassName={styles.button}
           triggerContent={icon}
-          message={fitnessStrings.session.finishEmptyConfirm}
+          message={
+            hasLoggedSets
+              ? fitnessStrings.session.finishUnsavedConfirm
+              : fitnessStrings.session.finishEmptyConfirm
+          }
           confirmLabel={fitnessStrings.session.finishEmptyConfirmLabel}
           disabled={action.pending || waiting}
           onConfirm={finish}

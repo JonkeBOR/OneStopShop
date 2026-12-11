@@ -339,7 +339,7 @@ describe('editing programs without losing history', () => {
     });
   });
 
-  it('FR-033: set logs cannot be updated or deleted, even directly', async () => {
+  it('FR-033: set logs of a finished session cannot be updated or deleted, even directly', async () => {
     const { db } = testDatabase;
     const program = await activate(twoWorkouts);
     await logWorkout(program.workouts[0]?.id ?? '', [50]);
@@ -354,6 +354,44 @@ describe('editing programs without losing history', () => {
     expect(messagesOf(update)).toContain('set_logs are immutable');
     expect(messagesOf(removal)).toContain('set_logs are immutable');
     expect((await historyRows()).logs.map((log) => log.reps)).toEqual([10, 10]);
+  });
+
+  it('set logs of an in-progress session accept new reps and weight directly', async () => {
+    const { db } = testDatabase;
+    const program = await activate(twoWorkouts);
+    await logWorkout(program.workouts[0]?.id ?? '', [50], { finish: false });
+
+    await db
+      .update(setLogs)
+      .set({ reps: 7, weightGrams: 47500 })
+      .where(eq(setLogs.profileId, profileId));
+
+    expect(
+      (await historyRows()).logs.map((log) => ({ reps: log.reps, weightGrams: log.weightGrams })),
+    ).toEqual([
+      { reps: 7, weightGrams: 47500 },
+      { reps: 7, weightGrams: 47500 },
+    ]);
+  });
+
+  it('set logs of an in-progress session keep every other column, and cannot be deleted', async () => {
+    const { db } = testDatabase;
+    const program = await activate(twoWorkouts);
+    await logWorkout(program.workouts[0]?.id ?? '', [50], { finish: false });
+    const changes = [{ performedAt: new Date(0) }, { variantId: 'other' }, { setNumber: 9 }];
+
+    for (const change of changes) {
+      const update = await rejectionOf(async () => {
+        await db.update(setLogs).set(change).where(eq(setLogs.profileId, profileId));
+      });
+      expect(messagesOf(update)).toContain('set_logs are immutable');
+    }
+    const removal = await rejectionOf(async () => {
+      await db.delete(setLogs).where(eq(setLogs.profileId, profileId));
+    });
+
+    expect(messagesOf(removal)).toContain('set_logs are immutable');
+    expect((await historyRows()).logs.map((log) => log.setNumber)).toEqual([1, 2]);
   });
 
   it('FR-039: removing the only unfinished workout of the current block advances to the next block', async () => {

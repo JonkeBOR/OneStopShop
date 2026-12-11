@@ -43,7 +43,7 @@ test('creates a program name first: Back cancels, a duplicate name is refused, S
   await expect(page).toHaveURL('/fitness-tracker/programs/new');
 });
 
-test('builds a program, trains it, and finds the logged weight prefilled in the next pass', async ({
+test('builds a program, trains it, corrects a logged set, and finds the corrected weight prefilled in the next pass', async ({
   page,
   context,
 }) => {
@@ -99,7 +99,22 @@ test('builds a program, trains it, and finds the logged weight prefilled in the 
   await page.getByRole('textbox', { name: fitnessStrings.session.weightLabel(1) }).fill('42,5');
   await page.getByRole('button', { name: fitnessStrings.session.logLabel(1) }).click();
   await expect(page.getByText(fitnessStrings.session.loggedLabel(1))).toBeVisible();
-  await expect(page.getByText('42.5')).toBeVisible();
+  const weight = page.getByRole('textbox', { name: fitnessStrings.session.weightLabel(1) });
+  const reps = page.getByRole('textbox', { name: fitnessStrings.session.repsLabel(1) });
+  const save = page.getByRole('button', { name: fitnessStrings.session.saveLabel(1) });
+  await expect(weight).toHaveValue('42.5');
+  await expect(save).toHaveCount(0);
+  await weight.fill('45');
+  await reps.fill('4');
+  await Promise.all([
+    page.waitForResponse((response) => response.request().method() === 'PATCH' && response.ok()),
+    save.click(),
+  ]);
+  await expect(save).toHaveCount(0);
+  await page.reload();
+  await expect(weight).toHaveValue('45');
+  await expect(reps).toHaveValue('4');
+  await expect(page.getByText(fitnessStrings.session.loggedLabel(1))).toBeAttached();
 
   await page.getByRole('button', { name: fitnessStrings.session.finishWorkout }).click();
   await expect(page).toHaveURL(/\/finished/);
@@ -117,5 +132,5 @@ test('builds a program, trains it, and finds the logged weight prefilled in the 
   ).toBeVisible();
   await expect(
     page.getByRole('textbox', { name: fitnessStrings.session.weightLabel(1) }),
-  ).toHaveAttribute('placeholder', '42.5');
+  ).toHaveAttribute('placeholder', '45');
 });

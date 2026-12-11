@@ -2,7 +2,7 @@ import 'server-only';
 import { and, asc, count, eq, gte, isNull, lt, or, sql } from 'drizzle-orm';
 import type { Database } from '@/infrastructure/db/client';
 import { affirmationWeekStart } from '@/domain/affirmation';
-import { decideLogSet, prefill } from '@/domain/logging';
+import { decideLogSet, decideSetEdit, prefill } from '@/domain/logging';
 import { blockStatuses, decideAfterFinish } from '@/domain/progression';
 import { fail, type Result, succeed } from '@/domain/result';
 import { decideStartWorkout, suggestedNextWorkout, workoutStatuses } from '@/domain/session';
@@ -493,6 +493,69 @@ export async function logSet(
       ),
   ]);
   return succeed(toSetLog(row));
+}
+
+export async function editSetLog(
+  db: Database,
+  profileId: string,
+  sessionId: string,
+  setLogId: string,
+  input: { reps: number; weightKg?: number | null },
+): Promise<
+  Result<SetLog, 'not-found' | 'session-not-in-progress' | 'invalid-reps' | 'invalid-weight'>
+> {
+  const [found] = await db
+    .select({ log: setLogs, sessionStatus: workoutSessions.status })
+    .from(setLogs)
+    .innerJoin(workoutSessions, eq(workoutSessions.id, setLogs.workoutSessionId))
+    .where(
+      and(
+        eq(setLogs.id, setLogId),
+        eq(setLogs.profileId, profileId),
+        eq(setLogs.workoutSessionId, sessionId),
+        eq(workoutSessions.profileId, profileId),
+      ),
+    )
+    .limit(1);
+  if (!found) {
+    return fail('not-found');
+  }
+  const decision = decideSetEdit({ sessionStatus: found.sessionStatus, input });
+  if (!decision.ok) {
+    return fail(decision.error);
+  }
+  const { log } = found;
+  const [slot] = await db
+    .select({ isPeriodized: exerciseSlots.isPeriodized })
+    .from(exerciseSlots)
+    .where(eq(exerciseSlots.id, log.exerciseSlotId))
+    .limit(1);
+  const statements: Statement[] = [
+    db
+      .update(setLogs)
+      .set({ reps: decision.value.reps, weightGrams: decision.value.weightGrams })
+      .where(eq(setLogs.id, log.id)),
+  ];
+  if (slot) {
+    const sameSet = and(
+      eq(plannedSets.exerciseSlotId, log.exerciseSlotId),
+      eq(plannedSets.setNumber, log.setNumber),
+    );
+    statements.push(
+      db
+        .update(plannedSets)
+        .set({ lastWeightGrams: decision.value.newLastWeightGrams })
+        .where(
+          slot.isPeriodized
+            ? and(sameSet, eq(plannedSets.trainingBlockId, log.trainingBlockId))
+            : sameSet,
+        ),
+    );
+  }
+  await runBatch(db, statements);
+  return succeed(
+    toSetLog({ ...log, reps: decision.value.reps, weightGrams: decision.value.weightGrams }),
+  );
 }
 
 export async function finishWorkout(

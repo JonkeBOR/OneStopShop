@@ -25,12 +25,6 @@
   text-align: center;
 }
 
-.logged .value {
-  font-size: var(--font-size-headline);
-  font-weight: 600;
-  text-align: center;
-}
-
 .input {
   composes: field from './Appearance.module.css';
   width: 100%;
@@ -38,6 +32,10 @@
   font-size: var(--font-size-headline);
   font-weight: 600;
   text-align: center;
+}
+
+.logged .input:not(:focus) {
+  background-color: transparent;
 }
 
 .input::placeholder {
