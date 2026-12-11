@@ -1,7 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { appStrings } from '@/lib/strings/app';
 import { authStrings } from '@/lib/strings/auth';
-import { featureStrings } from '@/lib/strings/features';
 import { fitnessStrings } from '@/lib/strings/fitness';
 import { signIn } from './session';
 
@@ -31,24 +29,34 @@ test.describe('sign-in and session', () => {
     });
   }
 
-  test('signed in, the sign-in screen sends the owner to the landing page', async ({
+  test('signed in, the sign-in screen sends the owner to the fitness home', async ({
     page,
     context,
   }) => {
     await signIn(context);
     await page.goto('/sign-in');
 
-    await expect(page).toHaveURL('/');
-    await expect(page.getByRole('heading', { level: 1, name: appStrings.name })).toBeVisible();
+    await expect(page).toHaveURL('/fitness-tracker');
+    await expect(
+      page.getByRole('heading', { level: 1, name: fitnessStrings.home.title }),
+    ).toBeVisible();
   });
 
-  test('signing out returns to the sign-in screen and protects the app again', async ({
+  test('signed in, the app root opens the fitness home', async ({ page, context }) => {
+    await signIn(context);
+    await page.goto('/');
+
+    await expect(page).toHaveURL('/fitness-tracker');
+  });
+
+  test('signing out from the account panel returns to sign-in and protects the app again', async ({
     page,
     context,
   }) => {
     await signIn(context);
-    await page.goto('/');
-    await page.getByRole('button', { name: authStrings.signOut }).click();
+    await page.goto('/fitness-tracker');
+    await page.getByRole('button', { name: authStrings.account }).click();
+    await page.getByRole('dialog').getByRole('button', { name: authStrings.signOut }).click();
 
     await expect(page.getByRole('link', { name: authStrings.signInWithGoogle })).toBeVisible();
 
@@ -57,43 +65,33 @@ test.describe('sign-in and session', () => {
   });
 });
 
-test.describe('landing page and features', () => {
+test.describe('account panel', () => {
   test.beforeEach(async ({ context }) => {
     await signIn(context);
   });
 
-  test('the landing page lists exactly the fitness tracker', async ({ page }) => {
-    await page.goto('/');
-
-    const featureList = page.getByRole('list', { name: featureStrings.heading });
-    await expect(featureList.getByRole('link')).toHaveCount(1);
-    await expect(
-      featureList.getByRole('link', { name: new RegExp(featureStrings.fitnessTracker.title) }),
-    ).toBeVisible();
-  });
-
-  test('the fitness tracker opens from the landing page and links back', async ({ page }) => {
-    await page.goto('/');
-    await page.getByRole('link', { name: new RegExp(featureStrings.fitnessTracker.title) }).click();
-
-    await expect(page).toHaveURL('/fitness-tracker');
-
-    await page.getByRole('link', { name: featureStrings.backToFeatures }).click();
-    await expect(page).toHaveURL('/');
-  });
-
-  test('the fitness tracker opens directly from its address', async ({ page }) => {
+  test('the account button shows the initials and opens the panel with the name', async ({
+    page,
+  }) => {
     await page.goto('/fitness-tracker');
 
-    await expect(
-      page.getByRole('heading', { level: 1, name: featureStrings.fitnessTracker.title }),
-    ).toBeVisible();
+    const button = page.getByRole('button', { name: authStrings.account });
+    await expect(button).toHaveText('AM');
+    await button.click();
+
+    const panel = page.getByRole('dialog');
+    await expect(panel.getByText(authStrings.signedInAs)).toBeVisible();
+    await expect(panel.getByText('Alex Morgan')).toBeVisible();
   });
 
-  test('an unknown feature address is not found', async ({ page }) => {
-    const response = await page.goto('/no-such-feature');
+  test('a tap outside the account panel closes it', async ({ page }) => {
+    await page.goto('/fitness-tracker');
+    await page.getByRole('button', { name: authStrings.account }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
 
-    expect(response?.status()).toBe(404);
+    await page.mouse.click(20, 500);
+
+    await expect(page.getByRole('dialog')).toBeHidden();
   });
 });
 
@@ -107,5 +105,21 @@ test.describe('fitness tracker home', () => {
 
     await expect(page.getByRole('button', { name: fitnessStrings.home.weighIn })).toBeVisible();
     await expect(page.getByRole('link', { name: fitnessStrings.home.programsLink })).toBeVisible();
+  });
+
+  test('the fitness tracker opens directly from its address', async ({ page, context }) => {
+    await signIn(context);
+    await page.goto('/fitness-tracker');
+
+    await expect(
+      page.getByRole('heading', { level: 1, name: fitnessStrings.home.title }),
+    ).toBeVisible();
+  });
+
+  test('an unknown feature address is not found', async ({ page, context }) => {
+    await signIn(context);
+    const response = await page.goto('/no-such-feature');
+
+    expect(response?.status()).toBe(404);
   });
 });
