@@ -299,6 +299,45 @@ describe('completeSignIn', () => {
     expectOauthCookiesCleared(response);
   });
 
+  test('the session keeps the name Google sent', async () => {
+    const claims = {
+      ...ownerClaims,
+      name: 'Alex Morgan',
+      given_name: 'Alex',
+      family_name: 'Morgan',
+    };
+    const response = await completeSignIn(
+      callbackRequest({ query: validCallbackQuery }),
+      fakeClient({ claims }),
+      config,
+      now,
+    );
+
+    await expect(
+      verifySessionToken(cookieValue(response, 'session'), config.sessionSecret, now),
+    ).resolves.toEqual({
+      sub: ownerClaims.sub,
+      email: ownerClaims.email,
+      name: 'Alex Morgan',
+      givenName: 'Alex',
+      familyName: 'Morgan',
+    });
+  });
+
+  test('blank or missing name parts are left out of the session', async () => {
+    const claims = { ...ownerClaims, name: '  ', given_name: ' Alex ', family_name: 7 };
+    const response = await completeSignIn(
+      callbackRequest({ query: validCallbackQuery }),
+      fakeClient({ claims }),
+      config,
+      now,
+    );
+
+    await expect(
+      verifySessionToken(cookieValue(response, 'session'), config.sessionSecret, now),
+    ).resolves.toEqual({ sub: ownerClaims.sub, email: ownerClaims.email, givenName: 'Alex' });
+  });
+
   test('an unsafe remembered return path falls back to the landing page', async () => {
     const response = await completeSignIn(
       callbackRequest({

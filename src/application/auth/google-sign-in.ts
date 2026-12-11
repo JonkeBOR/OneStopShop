@@ -3,7 +3,7 @@ import { Google, decodeIdToken, generateCodeVerifier, generateState } from 'arct
 import { NextResponse, type NextRequest } from 'next/server';
 import { safeReturnTo } from '@/lib/return-to';
 import type { SignInError } from '@/lib/sign-in-error';
-import { signSessionToken, sessionLifetimeSeconds } from '@/lib/session-token';
+import { type SessionClaims, signSessionToken, sessionLifetimeSeconds } from '@/lib/session-token';
 import type { Config } from '@/infrastructure/config';
 import {
   cookieAttributes,
@@ -22,6 +22,9 @@ type IdentityClaims = {
   sub: string;
   email: string;
   email_verified: boolean;
+  name?: unknown;
+  given_name?: unknown;
+  family_name?: unknown;
 };
 
 const identityScopes = ['openid', 'email', 'profile'];
@@ -42,6 +45,24 @@ export function isOwner(claims: Partial<IdentityClaims>, ownerEmail: string): bo
     typeof claims.email === 'string' &&
     claims.email.toLowerCase() === ownerEmail.toLowerCase()
   );
+}
+
+function trimmedName(value: unknown): string | undefined {
+  const trimmed = typeof value === 'string' ? value.trim() : '';
+  return trimmed === '' ? undefined : trimmed;
+}
+
+function sessionClaimsFor(claims: IdentityClaims): SessionClaims {
+  const name = trimmedName(claims.name);
+  const givenName = trimmedName(claims.given_name);
+  const familyName = trimmedName(claims.family_name);
+  return {
+    sub: claims.sub,
+    email: claims.email,
+    ...(name === undefined ? {} : { name }),
+    ...(givenName === undefined ? {} : { givenName }),
+    ...(familyName === undefined ? {} : { familyName }),
+  };
 }
 
 function isIdentityClaims(value: object): value is IdentityClaims {
@@ -119,11 +140,7 @@ export async function completeSignIn(
     return signInFailed(request, 'not-allowed');
   }
 
-  const sessionToken = await signSessionToken(
-    { sub: claims.sub, email: claims.email },
-    config.sessionSecret,
-    now,
-  );
+  const sessionToken = await signSessionToken(sessionClaimsFor(claims), config.sessionSecret, now);
   const returnTo = safeReturnTo(request.cookies.get(oauthReturnToCookieName)?.value);
   const response = finishAttempt(request, returnTo);
   response.cookies.set(
