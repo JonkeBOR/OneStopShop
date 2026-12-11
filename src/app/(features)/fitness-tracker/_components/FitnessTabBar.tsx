@@ -28,16 +28,35 @@ export function FitnessTabBar() {
   const router = useRouter();
   const [isOpening, setIsOpening] = useState(false);
   const current = currentTab(pathname);
+  const [selection, setSelection] = useState<{ pathname: string; tab: Tab }>({
+    pathname,
+    tab: current,
+  });
+  const selected = selection.pathname === pathname ? selection.tab : current;
+
+  function select(tab: Tab) {
+    setSelection({ pathname, tab });
+  }
+
+  function fallBackToBlock() {
+    select('block');
+    router.push(blockHref);
+  }
 
   async function openUpcomingSession() {
+    select('workout');
     setIsOpening(true);
     try {
       const response = await fetch('/api/fitness/active-program/session', { method: 'POST' });
       const body: unknown = await response.json().catch(() => null);
       const sessionId = response.ok ? readStringField(body, 'sessionId') : null;
-      router.push(sessionId === null ? blockHref : `/fitness-tracker/active/sessions/${sessionId}`);
+      if (sessionId === null) {
+        fallBackToBlock();
+      } else {
+        router.push(`/fitness-tracker/active/sessions/${sessionId}`);
+      }
     } catch {
-      router.push(blockHref);
+      fallBackToBlock();
     } finally {
       setIsOpening(false);
     }
@@ -65,11 +84,13 @@ export function FitnessTabBar() {
           </linearGradient>
         </defs>
       </svg>
+      <span className={styles.highlight} data-tab={selected} aria-hidden="true" />
       <Link
         className={styles.tab}
         href={homeHref}
         aria-label={fitnessStrings.tabBar.home}
         aria-current={current === 'home' ? 'page' : undefined}
+        onClick={() => select('home')}
       >
         <House className={styles.icon} aria-hidden="true" />
       </Link>
@@ -78,6 +99,7 @@ export function FitnessTabBar() {
         href={blockHref}
         aria-label={fitnessStrings.tabBar.block}
         aria-current={current === 'block' ? 'page' : undefined}
+        onClick={() => select('block')}
       >
         <Layers className={styles.icon} aria-hidden="true" />
       </Link>

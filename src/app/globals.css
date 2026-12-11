@@ -91,6 +91,8 @@
   --sticky-bar-height: 4.5rem;
   --tab-bar-height: 3.75rem;
   --tab-bar-offset: 1.25rem;
+  --duration-tab-slide: 380ms;
+  --ease-tab-slide: cubic-bezier(0.32, 0.72, 0, 1);
 
   --font-size-xs: 0.75rem;
   --font-size-sm: 0.8125rem;

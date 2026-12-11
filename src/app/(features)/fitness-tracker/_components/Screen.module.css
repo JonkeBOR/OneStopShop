@@ -4,9 +4,7 @@
   gap: var(--space-4);
   min-height: 100dvh;
   padding-block-start: calc(var(--space-4) + var(--safe-area-top));
-  padding-block-end: calc(
-    var(--space-5) + var(--tab-bar-height) + var(--tab-bar-offset) + var(--safe-area-bottom)
-  );
+  padding-block-end: calc(var(--space-5) + var(--tab-bar-height) + var(--tab-bar-offset));
   padding-inline-start: calc(var(--space-screen-inline) + var(--safe-area-left));
   padding-inline-end: calc(var(--space-screen-inline) + var(--safe-area-right));
 }

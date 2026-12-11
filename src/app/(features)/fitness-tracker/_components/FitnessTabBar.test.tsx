@@ -81,6 +81,58 @@ describe('FitnessTabBar', () => {
     expect(fetchMock.mock.calls[0]?.[1]?.method).toBe('POST');
   });
 
+  function highlight() {
+    return screen.getByRole('navigation').querySelector('[data-tab]');
+  }
+
+  it("puts the highlight on the current page's tab", () => {
+    navigation.pathname = '/fitness-tracker/active/block';
+    render(<FitnessTabBar />);
+
+    expect(highlight()?.getAttribute('data-tab')).toBe('block');
+    expect(highlight()?.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it('moves the highlight to a tapped tab before the page changes', () => {
+    render(<FitnessTabBar />);
+
+    fireEvent.click(blockTab());
+
+    expect(highlight()?.getAttribute('data-tab')).toBe('block');
+    expect(homeTab().getAttribute('aria-current')).toBe('page');
+  });
+
+  it('moves the highlight to the workout tab while the session opens', () => {
+    fetchMock.mockReturnValue(new Promise<Response>(() => undefined));
+    render(<FitnessTabBar />);
+
+    fireEvent.click(workoutTab());
+
+    expect(highlight()?.getAttribute('data-tab')).toBe('workout');
+    expect(workoutTab().getAttribute('aria-current')).toBeNull();
+  });
+
+  it('follows the page when the pathname changes', () => {
+    const { rerender } = render(<FitnessTabBar />);
+    fireEvent.click(blockTab());
+
+    navigation.pathname = '/fitness-tracker/exercises';
+    rerender(<FitnessTabBar />);
+
+    expect(highlight()?.getAttribute('data-tab')).toBe('home');
+  });
+
+  it('returns the highlight to the block tab when the workout falls back to the open block', async () => {
+    navigation.pathname = '/fitness-tracker/active/block';
+    fetchMock.mockResolvedValue(Response.json({ error: 'no-active-program' }, { status: 409 }));
+    render(<FitnessTabBar />);
+
+    fireEvent.click(workoutTab());
+
+    await waitFor(() => expect(highlight()?.getAttribute('data-tab')).toBe('block'));
+    expect(navigation.router.push).toHaveBeenCalledWith('/fitness-tracker/active/block');
+  });
+
   it('falls back to the current block when there is no session to open', async () => {
     fetchMock.mockResolvedValue(Response.json({ error: 'no-active-program' }, { status: 409 }));
     render(<FitnessTabBar />);
