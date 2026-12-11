@@ -1,0 +1,115 @@
+.editIcon {
+  composes: pressable from './Appearance.module.css';
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap-target-min);
+  height: var(--tap-target-min);
+  padding: 0;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface-muted);
+  color: var(--color-text);
+  font-size: var(--font-size-headline);
+}
+
+.icon {
+  flex-shrink: 0;
+  width: 1.125em;
+  height: 1.125em;
+}
+
+.dialog {
+  inline-size: min(calc(100vw - var(--space-screen-inline) * 2), 22rem);
+  block-size: min(
+    28rem,
+    calc(100dvh - var(--safe-area-top) - var(--safe-area-bottom) - var(--space-5) * 2)
+  );
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--gradient-surface);
+  box-shadow: var(--shadow-lifted);
+  color: var(--color-text);
+}
+
+.dialog[open] {
+  display: flex;
+}
+
+.dialog::backdrop {
+  background-color: var(--color-scrim);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+.form {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-block-size: 0;
+}
+
+.form:focus {
+  outline: none;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-block-size: 0;
+  padding: var(--space-4) var(--space-panel) var(--space-2);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-size-headline);
+  font-weight: 600;
+}
+
+.label {
+  composes: sectionLabel from './Appearance.module.css';
+}
+
+.input {
+  composes: field from './Appearance.module.css';
+}
+
+.textarea {
+  composes: field from './Appearance.module.css';
+  flex-shrink: 0;
+  min-block-size: 8lh;
+  padding-block: var(--space-2);
+  field-sizing: content;
+  resize: none;
+}
+
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-panel) var(--space-panel);
+  border-block-start: 1px solid var(--color-border);
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+
+.cancel {
+  composes: cancelButton from './Appearance.module.css';
+}
+
+.submit {
+  composes: metalFill from './Appearance.module.css';
+  min-height: var(--field-height);
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-sm);
+}

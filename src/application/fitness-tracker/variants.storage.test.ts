@@ -19,7 +19,7 @@ import {
   addVariant,
   listActiveVariants,
   removeVariant,
-  renameVariant,
+  updateVariant,
   swapVariantStatements,
   switchSlotVariant,
 } from './variants';
@@ -146,7 +146,7 @@ describe('exercise variants', () => {
   async function renameDefault(exerciseId: string, name: string) {
     const { db } = testDatabase;
     const variant = await defaultVariantOf(db, exerciseId);
-    return expectOk(await renameVariant(db, profileId, exerciseId, variant.id, { name }));
+    return expectOk(await updateVariant(db, profileId, exerciseId, variant.id, { name }));
   }
 
   async function activeNames(exerciseId: string): Promise<string[]> {
@@ -303,12 +303,12 @@ describe('exercise variants', () => {
     const gymB = expectOk(await addVariant(db, profileId, squatId, { name: 'Gym B' }, later));
 
     const renamed = expectOk(
-      await renameVariant(db, profileId, squatId, gymB.id, { name: ' Gym C ' }),
+      await updateVariant(db, profileId, squatId, gymB.id, { name: ' Gym C ' }),
     );
 
-    expect(renamed).toEqual({ id: gymB.id, name: 'Gym C' });
+    expect(renamed).toEqual({ id: gymB.id, name: 'Gym C', description: null });
     expect(await activeNames(squatId)).toEqual(['Gym A', 'Gym C']);
-    expect(await renameVariant(db, profileId, squatId, gymB.id, { name: 'gym a' })).toEqual(
+    expect(await updateVariant(db, profileId, squatId, gymB.id, { name: 'gym a' })).toEqual(
       fail('name-taken'),
     );
     expect(await activeNames(squatId)).toEqual(['Gym A', 'Gym C']);
@@ -323,9 +323,9 @@ describe('exercise variants', () => {
     await logSetWith(program, old.id);
     expectOk(await removeVariant(db, profileId, squatId, old.id, later));
 
-    expectOk(await renameVariant(db, profileId, squatId, gymA.id, { name: 'GYM A' }));
+    expectOk(await updateVariant(db, profileId, squatId, gymA.id, { name: 'GYM A' }));
     expect(await activeNames(squatId)).toEqual(['GYM A']);
-    expectOk(await renameVariant(db, profileId, squatId, gymA.id, { name: 'Old' }));
+    expectOk(await updateVariant(db, profileId, squatId, gymA.id, { name: 'Old' }));
     expect(await activeNames(squatId)).toEqual(['Old']);
   });
 
@@ -339,21 +339,137 @@ describe('exercise variants', () => {
     expectOk(await removeVariant(db, profileId, squatId, old.id, later));
     const otherProfileId = (await ensureProfile(db, crypto.randomUUID(), now)).id;
 
-    expect(await renameVariant(db, profileId, squatId, gymA.id, { name: '' })).toEqual(
+    expect(await updateVariant(db, profileId, squatId, gymA.id, { name: '' })).toEqual(
       fail('name-required'),
     );
     expect(
-      await renameVariant(db, profileId, squatId, gymA.id, {
+      await updateVariant(db, profileId, squatId, gymA.id, {
         name: 'x'.repeat(maxNameLength + 1),
       }),
     ).toEqual(fail('name-too-long'));
-    expect(await renameVariant(db, profileId, squatId, old.id, { name: 'New' })).toEqual(
+    expect(await updateVariant(db, profileId, squatId, old.id, { name: 'New' })).toEqual(
       fail('not-found'),
     );
-    expect(await renameVariant(db, otherProfileId, squatId, gymA.id, { name: 'New' })).toEqual(
+    expect(await updateVariant(db, otherProfileId, squatId, gymA.id, { name: 'New' })).toEqual(
       fail('not-found'),
     );
     expect(await activeNames(squatId)).toEqual(['Gym A']);
+  });
+
+  it('adds a variant with its description trimmed and lists it', async () => {
+    const { db } = testDatabase;
+    const squatId = exerciseIdOf(await squatProgram(), 'Squat');
+
+    const added = expectOk(
+      await addVariant(
+        db,
+        profileId,
+        squatId,
+        { name: 'Gym C', description: '  Seat 4\nFeet high  ' },
+        later,
+      ),
+    );
+
+    expect(added.description).toBe('Seat 4\nFeet high');
+    const listed = (await listActiveVariants(db, [squatId])).get(squatId) ?? [];
+    expect(listed.find((variant) => variant.id === added.id)?.description).toBe(
+      'Seat 4\nFeet high',
+    );
+  });
+
+  it('adds a variant without a description as none', async () => {
+    const { db } = testDatabase;
+    const squatId = exerciseIdOf(await squatProgram(), 'Squat');
+
+    const added = expectOk(await addVariant(db, profileId, squatId, { name: 'Gym C' }, later));
+
+    expect(added.description).toBeNull();
+  });
+
+  it('refuses to add a variant whose description is too long, and adds nothing', async () => {
+    const { db } = testDatabase;
+    const squatId = exerciseIdOf(await squatProgram(), 'Squat');
+
+    expect(
+      await addVariant(
+        db,
+        profileId,
+        squatId,
+        { name: 'Gym C', description: 'x'.repeat(2001) },
+        later,
+      ),
+    ).toEqual(fail('description-too-long'));
+    expect(await activeNames(squatId)).toEqual(['Default']);
+  });
+
+  it('updates a variant’s name and description together', async () => {
+    const { db } = testDatabase;
+    const squatId = exerciseIdOf(await squatProgram(), 'Squat');
+    const variant = await defaultVariantOf(db, squatId);
+
+    const updated = expectOk(
+      await updateVariant(db, profileId, squatId, variant.id, {
+        name: 'Gym A',
+        description: 'Pads flat',
+      }),
+    );
+
+    expect(updated).toEqual({ id: variant.id, name: 'Gym A', description: 'Pads flat' });
+    expect((await variantRow(variant.id))?.description).toBe('Pads flat');
+  });
+
+  it('an update without a description keeps the stored one', async () => {
+    const { db } = testDatabase;
+    const squatId = exerciseIdOf(await squatProgram(), 'Squat');
+    const variant = await defaultVariantOf(db, squatId);
+    expectOk(
+      await updateVariant(db, profileId, squatId, variant.id, {
+        name: 'Gym A',
+        description: 'Pads flat',
+      }),
+    );
+
+    const updated = expectOk(
+      await updateVariant(db, profileId, squatId, variant.id, { name: 'Gym B' }),
+    );
+
+    expect(updated.description).toBe('Pads flat');
+    expect((await variantRow(variant.id))?.description).toBe('Pads flat');
+  });
+
+  it('an update with a blank description clears it', async () => {
+    const { db } = testDatabase;
+    const squatId = exerciseIdOf(await squatProgram(), 'Squat');
+    const variant = await defaultVariantOf(db, squatId);
+    expectOk(
+      await updateVariant(db, profileId, squatId, variant.id, {
+        name: 'Gym A',
+        description: 'Pads flat',
+      }),
+    );
+
+    expectOk(
+      await updateVariant(db, profileId, squatId, variant.id, {
+        name: 'Gym A',
+        description: ' \n ',
+      }),
+    );
+
+    expect((await variantRow(variant.id))?.description).toBeNull();
+  });
+
+  it('refuses an update whose description is too long, and changes nothing', async () => {
+    const { db } = testDatabase;
+    const squatId = exerciseIdOf(await squatProgram(), 'Squat');
+    const variant = await defaultVariantOf(db, squatId);
+
+    expect(
+      await updateVariant(db, profileId, squatId, variant.id, {
+        name: 'Gym A',
+        description: 'x'.repeat(2001),
+      }),
+    ).toEqual(fail('description-too-long'));
+    expect(await activeNames(squatId)).toEqual(['Default']);
   });
 
   it('another profile’s exercise or variant is not-found and nothing changes', async () => {

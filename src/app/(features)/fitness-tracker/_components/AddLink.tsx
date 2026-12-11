@@ -13,3 +13,15 @@ export function AddLink({ href, label }: AddLinkProps) {
     </Link>
   );
 }
+
+type AddButtonProps = { label: string; onClick: () => void };
+
+export function AddButton({ label, onClick }: AddButtonProps) {
+  return (
+    <button type="button" className={styles.button} aria-label={label} onClick={onClick}>
+      <span className={styles.circle}>
+        <Plus className={styles.icon} aria-hidden="true" />
+      </span>
+    </button>
+  );
+}

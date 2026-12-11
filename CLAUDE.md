@@ -67,7 +67,10 @@ per profile and workout names per program. An exercise can have variants (one pe
 machine): the slot's selected variant and its weight sit on the planned sets, the other variants'
 weights are parked in `planned_set_variant_weights`, and the variant is switched mid-session until a
 set is logged. An exercise is created with a `Default` variant and always keeps at least one active
-variant; variants can be renamed. Deleting a program is a soft delete: its row stays as a
+variant; variants can be renamed and carry an optional description, both edited in a centred
+dialog on the exercise page. Every session card has an options link to the slot's page, which
+shows the selected variant's description under the variant picker and stays open after a switch.
+Deleting a program is a soft delete: its row stays as a
 tombstone with its name and `deleted_at`, its plan is removed, and every program operation treats
 it as not found. A logged set's reps and weight can be corrected from its row while the session is
 in progress: the log keeps its time, and the planned set's last weight follows the correction. A
@@ -90,8 +93,9 @@ and `jobs/` holds only the Worker's deploy configuration. See
 [013-ai-affirmations.md](docs/architecture/013-ai-affirmations.md) (superseded),
 [014-scheduled-jobs.md](docs/architecture/014-scheduled-jobs.md),
 [015-weekly-affirmation-categories.md](docs/architecture/015-weekly-affirmation-categories.md),
-[016-clean-architecture-layers.md](docs/architecture/016-clean-architecture-layers.md) and
-[017-editable-set-logs-in-progress.md](docs/architecture/017-editable-set-logs-in-progress.md).
+[016-clean-architecture-layers.md](docs/architecture/016-clean-architecture-layers.md),
+[017-editable-set-logs-in-progress.md](docs/architecture/017-editable-set-logs-in-progress.md) and
+[018-variant-descriptions.md](docs/architecture/018-variant-descriptions.md).
 
 Deployment is continuous: `.github/workflows/deploy.yml` runs the gate, the remote D1 migrations
 and the OpenNext build and deploy, then deploys the jobs Worker, on every push to `main`. Merging

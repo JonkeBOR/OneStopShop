@@ -1,6 +1,5 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { Screen } from '@/app/(features)/fitness-tracker/_components/Screen';
 import { useSetDrafts } from '@/app/(features)/fitness-tracker/_components/useSetDrafts';
 import { VariantPicker } from '@/app/(features)/fitness-tracker/_components/VariantPicker';
@@ -13,7 +12,6 @@ type SlotSectionEditProps = { slotId: string; settings: SessionSlotSettings };
 const variantHeadingId = 'slot-section-edit-variant-heading';
 
 export function SlotSectionEdit({ slotId, settings }: SlotSectionEditProps) {
-  const router = useRouter();
   const { clearWeightDrafts } = useSetDrafts(settings.sessionId);
   const sessionUrl = `/fitness-tracker/active/sessions/${settings.sessionId}`;
 
@@ -35,7 +33,6 @@ export function SlotSectionEdit({ slotId, settings }: SlotSectionEditProps) {
           selectedVariantId={settings.selectedVariantId}
           locked={settings.isLocked}
           onSwitchStart={() => clearWeightDrafts(settings.plannedSetIds)}
-          onSwitched={() => router.push(sessionUrl)}
         />
       </section>
     </Screen>

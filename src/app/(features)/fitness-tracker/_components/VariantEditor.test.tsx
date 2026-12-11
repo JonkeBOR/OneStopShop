@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fitnessStrings } from '@/lib/strings/fitness';
 import { VariantEditor } from './VariantEditor';
@@ -30,21 +30,22 @@ describe('VariantEditor', () => {
   });
 
   const variants = [
-    { id: 'v1', name: 'Gym A' },
-    { id: 'v2', name: 'Gym B' },
+    { id: 'v1', name: 'Gym A', description: null },
+    { id: 'v2', name: 'Gym B', description: null },
   ];
 
-  it('lists each variant with a remove button', () => {
+  it('lists each variant by name with an edit button and a remove button', () => {
     render(<VariantEditor exerciseId="e1" variants={variants} />);
 
-    expect(screen.getByRole('textbox', { name: copy.renameLabel('Gym A') })).toBeTruthy();
+    expect(screen.getByText('Gym A')).toBeTruthy();
+    expect(screen.getByRole('button', { name: copy.edit('Gym A') })).toBeTruthy();
     expect(screen.getByRole('button', { name: copy.remove('Gym B') })).toBeTruthy();
+    expect(screen.queryByRole('textbox')).toBeNull();
   });
 
-  it('shows no visible label above a variant name and a trash icon to remove it', () => {
+  it('shows a trash icon to remove a variant', () => {
     render(<VariantEditor exerciseId="e1" variants={variants} />);
 
-    expect(screen.queryByText(copy.renameLabel('Gym A'))?.className).toMatch(/visuallyHidden/);
     expect(screen.getByRole('button', { name: copy.remove('Gym B') }).textContent).toBe('');
   });
 
@@ -66,39 +67,32 @@ describe('VariantEditor', () => {
     expect(screen.getAllByText(copy.removeConfirm)).toHaveLength(2);
   });
 
-  it('lists a lone variant with a rename form and no remove button', () => {
-    render(<VariantEditor exerciseId="e1" variants={[{ id: 'v1', name: 'Default' }]} />);
+  it('lists a lone variant with an edit button and no remove button', () => {
+    render(
+      <VariantEditor
+        exerciseId="e1"
+        variants={[{ id: 'v1', name: 'Default', description: null }]}
+      />,
+    );
 
-    const input = screen.getByRole<HTMLInputElement>('textbox', {
-      name: copy.renameLabel('Default'),
-    });
-    expect(input.value).toBe('Default');
+    expect(screen.getByRole('button', { name: copy.edit('Default') })).toBeTruthy();
     expect(screen.queryByRole('button', { name: copy.remove('Default') })).toBeNull();
   });
 
-  it('renames a variant on leaving its field, without a Rename button', async () => {
-    render(<VariantEditor exerciseId="e1" variants={[{ id: 'v1', name: 'Default' }]} />);
-
-    expect(screen.queryByRole('button', { name: fitnessStrings.common.rename })).toBeNull();
-    const input = screen.getByRole('textbox', { name: copy.renameLabel('Default') });
-    fireEvent.change(input, { target: { value: 'Gym A' } });
-    fireEvent.blur(input);
-
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
-    expect(fetchMock.mock.calls[0]?.[0]).toBe('/api/fitness/exercises/e1/variants/v1');
-    expect(fetchMock.mock.calls[0]?.[1]?.method).toBe('PATCH');
-    expect(fetchMock.mock.calls[0]?.[1]?.body).toBe(JSON.stringify({ name: 'Gym A' }));
-  });
-
-  it('adds a variant without asking first', async () => {
+  it('opens the variant’s dialog from its edit button', () => {
     render(<VariantEditor exerciseId="e1" variants={variants} />);
 
-    fireEvent.change(screen.getByLabelText(copy.nameLabel), { target: { value: 'Gym C' } });
-    fireEvent.click(screen.getByRole('button', { name: copy.add }));
+    fireEvent.click(screen.getByRole('button', { name: copy.edit('Gym B') }));
 
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
-    expect(fetchMock.mock.calls[0]?.[0]).toBe('/api/fitness/exercises/e1/variants');
-    expect(fetchMock.mock.calls[0]?.[1]?.method).toBe('POST');
-    expect(document.querySelector('dialog[open]')).toBeNull();
+    const dialog = screen.getByRole('dialog', { name: copy.dialog.editTitle });
+    expect(within(dialog).getByLabelText<HTMLInputElement>(copy.dialog.nameLabel).value).toBe(
+      'Gym B',
+    );
+  });
+
+  it('has no add form of its own', () => {
+    render(<VariantEditor exerciseId="e1" variants={variants} />);
+
+    expect(screen.queryByRole('button', { name: copy.add })).toBeNull();
   });
 });

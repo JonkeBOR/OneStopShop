@@ -15,7 +15,6 @@ type VariantPickerProps = {
   selectedVariantId: string | null;
   locked: boolean;
   onSwitchStart: () => void;
-  onSwitched: () => void;
 };
 
 export function VariantPicker({
@@ -26,12 +25,16 @@ export function VariantPicker({
   selectedVariantId,
   locked,
   onSwitchStart,
-  onSwitched,
 }: VariantPickerProps) {
   const selectId = useId();
   const hintId = useId();
+  const descriptionId = useId();
   const action = useFitnessAction();
   const [choice, setChoice] = useState(selectedVariantId ?? '');
+  const description = variants.find((variant) => variant.id === choice)?.description ?? null;
+  const describedBy = [description === null ? null : descriptionId, locked ? hintId : null]
+    .filter((id) => id !== null)
+    .join(' ');
 
   async function choose(variantId: string) {
     setChoice(variantId);
@@ -40,7 +43,6 @@ export function VariantPicker({
       'PUT',
       `/api/fitness/sessions/${sessionId}/slots/${slotId}/variant`,
       { variantId },
-      onSwitched,
     );
     if (!ok) {
       setChoice(selectedVariantId ?? '');
@@ -49,29 +51,41 @@ export function VariantPicker({
 
   return (
     <div className={styles.picker}>
-      <label htmlFor={selectId} className={styles.visuallyHidden}>
-        {fitnessStrings.session.variantLabel(exerciseName)}
-      </label>
-      <select
-        id={selectId}
-        className={styles.select}
-        value={choice}
-        disabled={locked || action.pending}
-        aria-describedby={locked ? hintId : undefined}
-        onChange={(event) => void choose(event.target.value)}
-      >
-        {variants.map((variant) => (
-          <option key={variant.id} value={variant.id}>
-            {variant.name}
-          </option>
-        ))}
-      </select>
-      {locked ? (
-        <p id={hintId} className={styles.hint}>
-          {fitnessStrings.session.variantLockedHint}
-        </p>
-      ) : null}
-      <InlineError message={action.errorMessage} />
+      <div className={styles.group}>
+        <label htmlFor={selectId} className={styles.visuallyHidden}>
+          {fitnessStrings.session.variantLabel(exerciseName)}
+        </label>
+        <select
+          id={selectId}
+          className={styles.select}
+          value={choice}
+          disabled={locked || variants.length < 2 || action.pending}
+          aria-describedby={describedBy === '' ? undefined : describedBy}
+          onChange={(event) => void choose(event.target.value)}
+        >
+          {variants.map((variant) => (
+            <option key={variant.id} value={variant.id}>
+              {variant.name}
+            </option>
+          ))}
+        </select>
+        {locked ? (
+          <p id={hintId} className={styles.hint}>
+            {fitnessStrings.session.variantLockedHint}
+          </p>
+        ) : null}
+        <InlineError message={action.errorMessage} />
+      </div>
+      <div className={styles.group}>
+        <h2 className={styles.heading}>{fitnessStrings.slotSectionEdit.descriptionHeading}</h2>
+        {description === null ? (
+          <p className={styles.empty}>{fitnessStrings.slotSectionEdit.noDescription}</p>
+        ) : (
+          <p id={descriptionId} className={styles.description}>
+            {description}
+          </p>
+        )}
+      </div>
     </div>
   );
 }

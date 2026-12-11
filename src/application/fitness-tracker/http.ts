@@ -7,6 +7,7 @@ const badRequestCodes: readonly FitnessErrorCode[] = [
   'invalid-body',
   'name-required',
   'name-too-long',
+  'description-too-long',
   'invalid-weight',
   'invalid-reps',
   'invalid-target',

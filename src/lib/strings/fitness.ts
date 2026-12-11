@@ -248,6 +248,8 @@ export const fitnessStrings = {
   },
   slotSectionEdit: {
     variantHeading: 'Exercise variant',
+    descriptionHeading: 'Description',
+    noDescription: 'No description yet. Add one on the exercise page.',
   },
   finished: {
     affirmations: [
@@ -285,9 +287,16 @@ export const fitnessStrings = {
     musclesHeading: 'Muscles worked',
     variants: {
       heading: 'Variants',
-      nameLabel: 'New variant name',
       add: 'Add variant',
-      renameLabel: (name: string) => `Variant name, ${name}`,
+      edit: (name: string) => `Edit ${name}`,
+      dialog: {
+        createTitle: 'New variant',
+        editTitle: 'Edit variant',
+        nameLabel: 'Name',
+        descriptionLabel: 'Description',
+        create: 'Add',
+        save: 'Save',
+      },
       remove: (name: string) => `Remove ${name}`,
       removeConfirm: 'Last weights for this variant will be deleted.',
       removeConfirmLabel: 'Remove',
@@ -344,4 +353,5 @@ export const fitnessErrorStrings = {
     'A set is already logged for this exercise, so its variant cannot be changed in this workout.',
   'variant-changed': 'This exercise was switched to another variant. The page has been refreshed.',
   'last-variant': 'An exercise needs at least one variant.',
+  'description-too-long': 'That description is too long.',
 } as const;

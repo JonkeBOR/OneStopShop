@@ -69,7 +69,7 @@ function usage(overrides: Partial<ExerciseUsage> = {}): ExerciseUsage {
     ],
     hasSetLogs: true,
     bodyParts: [{ bodyPart: 'chest', role: 'primary' }],
-    variants: [{ id: 'v1', name: 'Default' }],
+    variants: [{ id: 'v1', name: 'Default', description: null }],
     ...overrides,
   };
 }
@@ -111,16 +111,34 @@ describe('ExerciseEditScreen', () => {
   });
 
   it('has a Variants region listing the exercise variants', () => {
-    renderScreen({ variants: [{ id: 'v1', name: 'Gym A' }] });
+    renderScreen({ variants: [{ id: 'v1', name: 'Gym A', description: null }] });
 
     const region = screen.getByRole('region', {
       name: fitnessStrings.exerciseEdit.variants.heading,
     });
+    expect(within(region).getByText('Gym A')).toBeDefined();
     expect(
-      within(region).getByRole('textbox', {
-        name: fitnessStrings.exerciseEdit.variants.renameLabel('Gym A'),
+      within(region).getByRole('button', {
+        name: fitnessStrings.exerciseEdit.variants.edit('Gym A'),
       }),
     ).toBeDefined();
+  });
+
+  it('adds a variant from a + button beside the Variants heading, with no inline name field', () => {
+    renderScreen({ variants: [{ id: 'v1', name: 'Gym A', description: null }] });
+
+    const region = screen.getByRole('region', {
+      name: fitnessStrings.exerciseEdit.variants.heading,
+    });
+    const heading = within(region).getByRole('heading', {
+      level: 2,
+      name: fitnessStrings.exerciseEdit.variants.heading,
+    });
+    const add = within(region).getByRole('button', {
+      name: fitnessStrings.exerciseEdit.variants.add,
+    });
+    expect(add.parentElement).toBe(heading.parentElement);
+    expect(region.querySelectorAll('input:not(dialog input)')).toHaveLength(0);
   });
 
   it('FR-036: renames the exercise and shows a taken name inline', async () => {

@@ -12,7 +12,7 @@ import {
   type ProgramSpec,
 } from './storage-test-support';
 import { finishWorkout, logSet, startWorkout } from './training';
-import { addVariant, removeVariant, renameVariant } from './variants';
+import { addVariant, removeVariant, updateVariant } from './variants';
 
 describe('reading program sessions and variants for progress charts', () => {
   let testDatabase: TestDatabase;
@@ -147,7 +147,7 @@ describe('reading program sessions and variants for progress charts', () => {
     const program = await activate(profileId, 'Variant program');
     const exerciseId = program.workouts[0]?.slots[0]?.exercise.id ?? '';
     const gymA = expectOk(
-      await renameVariant(db, profileId, exerciseId, (await defaultVariantOf(db, exerciseId)).id, {
+      await updateVariant(db, profileId, exerciseId, (await defaultVariantOf(db, exerciseId)).id, {
         name: 'Gym A',
       }),
     );
@@ -158,8 +158,8 @@ describe('reading program sessions and variants for progress charts', () => {
     const otherProfileId = (await ensureProfile(db, crypto.randomUUID(), tick())).id;
 
     expect(await listAllVariants(db, profileId, exerciseId)).toEqual([
-      { id: gymA.id, name: 'Gym A', isRetired: true },
-      { id: gymB.id, name: 'Gym B', isRetired: false },
+      { id: gymA.id, name: 'Gym A', description: null, isRetired: true },
+      { id: gymB.id, name: 'Gym B', description: null, isRetired: false },
     ]);
     expect(await listAllVariants(db, otherProfileId, exerciseId)).toEqual([]);
   });

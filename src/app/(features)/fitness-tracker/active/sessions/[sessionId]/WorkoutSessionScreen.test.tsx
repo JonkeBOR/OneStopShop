@@ -337,7 +337,11 @@ describe('WorkoutSessionScreen', () => {
         ...session,
         slots: session.slots.map((slot) =>
           slot.id === 's1'
-            ? { ...slot, variant: { id: 'v1', name: 'Barbell' }, hasVariantChoice: true }
+            ? {
+                ...slot,
+                variant: { id: 'v1', name: 'Barbell', description: null },
+                hasVariantChoice: true,
+              }
             : slot,
         ),
       };
@@ -366,27 +370,34 @@ describe('WorkoutSessionScreen', () => {
       );
     });
 
-    it('shows no variant and no settings link on a slot without a variant', () => {
-      render(<WorkoutSessionScreen session={withVariant(freshSession())} />);
+    it('shows no variant but still the settings link on a slot without a variant', () => {
+      const session = withVariant(freshSession());
+      render(<WorkoutSessionScreen session={session} />);
 
       expect(within(section('Curl')).queryByText('Barbell')).toBeNull();
-      expect(optionsLink('Curl')).toBeNull();
+      expect(optionsLink('Curl')?.getAttribute('href')).toBe(
+        `/fitness-tracker/active/sessions/${session.id}/slots/s2`,
+      );
     });
 
-    it('shows the variant and the options link only when there is a choice', () => {
+    it('shows the options link on every slot and the variant name only when there is a choice', () => {
       const lone = withVariant(freshSession());
       const single: SessionView = {
         ...lone,
         slots: lone.slots.map((slot) =>
           slot.id === 's1'
-            ? { ...slot, variant: { id: 'v1', name: 'Default' }, hasVariantChoice: false }
+            ? {
+                ...slot,
+                variant: { id: 'v1', name: 'Default', description: null },
+                hasVariantChoice: false,
+              }
             : slot,
         ),
       };
       const { unmount } = render(<WorkoutSessionScreen session={single} />);
 
       expect(screen.queryByText('Default')).toBeNull();
-      expect(optionsLink(bench)).toBeNull();
+      expect(optionsLink(bench)).not.toBeNull();
       unmount();
 
       render(

@@ -32,6 +32,7 @@ export const fitnessErrorCodes = [
   'variant-locked',
   'variant-changed',
   'last-variant',
+  'description-too-long',
 ] as const;
 
 export type FitnessErrorCode = (typeof fitnessErrorCodes)[number];

@@ -43,17 +43,18 @@ describe('toExercise', () => {
 });
 
 describe('toExerciseVariant', () => {
-  it('maps the variant row to its id and name', () => {
+  it('maps the variant row to its id, name and description', () => {
     expect(
       toExerciseVariant({
         id: 'v1',
         exerciseId: 'e1',
         name: 'Barbell',
         nameKey: 'barbell',
+        description: 'Seat 4',
         createdAt: at,
         removedAt: null,
       }),
-    ).toEqual({ id: 'v1', name: 'Barbell' });
+    ).toEqual({ id: 'v1', name: 'Barbell', description: 'Seat 4' });
   });
 });
 

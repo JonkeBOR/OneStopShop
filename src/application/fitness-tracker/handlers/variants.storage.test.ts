@@ -9,7 +9,7 @@ import { handlerContext, jsonOf } from './handler-test-support';
 import {
   handleAddVariant,
   handleRemoveVariant,
-  handleRenameVariant,
+  handleUpdateVariant,
   handleSwitchVariant,
 } from './variants';
 
@@ -60,6 +60,15 @@ describe('variant handlers', () => {
       expect(await jsonOf(response)).toMatchObject({ name: 'Gym A' });
     });
 
+    it('answers the new variant with its description', async () => {
+      const { exerciseId } = await squatProgram();
+
+      const response = await add(exerciseId, { name: 'Gym C', description: 'Seat 4' });
+
+      expect(response.status).toBe(200);
+      expect(await jsonOf(response)).toMatchObject({ name: 'Gym C', description: 'Seat 4' });
+    });
+
     it('answers 400 invalid-body for a name that is not a string', async () => {
       const { exerciseId } = await squatProgram();
 
@@ -80,7 +89,7 @@ describe('variant handlers', () => {
     });
   });
 
-  describe('renaming', () => {
+  describe('updating', () => {
     async function twoVariants() {
       const { exerciseId } = await squatProgram();
       await add(exerciseId, { name: 'Gym A' });
@@ -96,8 +105,8 @@ describe('variant handlers', () => {
       return { exerciseId, gymB };
     }
 
-    function rename(exerciseId: string, variantId: string, body: unknown) {
-      return handleRenameVariant(
+    function update(exerciseId: string, variantId: string, body: unknown) {
+      return handleUpdateVariant(
         handlerContext({
           db: testDatabase.db,
           profileId,
@@ -111,7 +120,7 @@ describe('variant handlers', () => {
     it('answers the renamed variant', async () => {
       const { exerciseId, gymB } = await twoVariants();
 
-      const response = await rename(exerciseId, gymB.id, { name: 'Gym C' });
+      const response = await update(exerciseId, gymB.id, { name: 'Gym C' });
 
       expect(response.status).toBe(200);
       expect(await jsonOf(response)).toMatchObject({ name: 'Gym C' });
@@ -120,10 +129,53 @@ describe('variant handlers', () => {
     it('answers 400 invalid-body for a name that is not a string', async () => {
       const { exerciseId, gymB } = await twoVariants();
 
-      const response = await rename(exerciseId, gymB.id, { name: 3 });
+      const response = await update(exerciseId, gymB.id, { name: 3 });
 
       expect(response.status).toBe(400);
       expect(await jsonOf(response)).toEqual({ error: 'invalid-body' });
+    });
+
+    it('answers the variant with its new description', async () => {
+      const { exerciseId, gymB } = await twoVariants();
+
+      const response = await update(exerciseId, gymB.id, {
+        name: 'Gym C',
+        description: 'Pads flat',
+      });
+
+      expect(response.status).toBe(200);
+      expect(await jsonOf(response)).toMatchObject({ name: 'Gym C', description: 'Pads flat' });
+    });
+
+    it('answers 400 invalid-body for a description that is neither text nor null', async () => {
+      const { exerciseId, gymB } = await twoVariants();
+
+      const response = await update(exerciseId, gymB.id, { name: 'Gym C', description: 5 });
+
+      expect(response.status).toBe(400);
+      expect(await jsonOf(response)).toEqual({ error: 'invalid-body' });
+    });
+
+    it('answers 400 description-too-long for a description over the limit', async () => {
+      const { exerciseId, gymB } = await twoVariants();
+
+      const response = await update(exerciseId, gymB.id, {
+        name: 'Gym C',
+        description: 'x'.repeat(2001),
+      });
+
+      expect(response.status).toBe(400);
+      expect(await jsonOf(response)).toEqual({ error: 'description-too-long' });
+    });
+
+    it('keeps the description when the body leaves it out', async () => {
+      const { exerciseId, gymB } = await twoVariants();
+      await update(exerciseId, gymB.id, { name: 'Gym C', description: 'Pads flat' });
+
+      const response = await update(exerciseId, gymB.id, { name: 'Gym D' });
+
+      expect(response.status).toBe(200);
+      expect(await jsonOf(response)).toMatchObject({ name: 'Gym D', description: 'Pads flat' });
     });
   });
 

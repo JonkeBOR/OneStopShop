@@ -46,15 +46,13 @@ function SlotSection({
             <span className={styles.tag}>{fitnessStrings.common.optional}</span>
           ) : null}
         </div>
-        {slot.hasVariantChoice && slot.variant ? (
-          <Link
-            className={styles.options}
-            href={`/fitness-tracker/active/sessions/${session.id}/slots/${slot.id}`}
-            aria-label={fitnessStrings.session.slotOptionsLabel(slot.exercise.name)}
-          >
-            <Ellipsis className={styles.optionsIcon} aria-hidden="true" />
-          </Link>
-        ) : null}
+        <Link
+          className={styles.options}
+          href={`/fitness-tracker/active/sessions/${session.id}/slots/${slot.id}`}
+          aria-label={fitnessStrings.session.slotOptionsLabel(slot.exercise.name)}
+        >
+          <Ellipsis className={styles.optionsIcon} aria-hidden="true" />
+        </Link>
       </div>
       <table className={styles.sets} aria-labelledby={headingId}>
         <thead>

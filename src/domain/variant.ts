@@ -3,6 +3,21 @@ import type { SessionStatus } from './types';
 
 export const defaultVariantName = 'Default';
 
+export const maxDescriptionLength = 2000;
+
+export function parseVariantDescription(
+  text: string | null,
+): Result<string | null, 'description-too-long'> {
+  const description = text?.trim() ?? '';
+  if (description.length === 0) {
+    return succeed(null);
+  }
+  if (description.length > maxDescriptionLength) {
+    return fail('description-too-long');
+  }
+  return succeed(description);
+}
+
 export type ParkedWeight = { variantId: string; lastWeightGrams: number };
 
 export type VariantSwitchDecision = { kind: 'switch' } | { kind: 'unchanged' };

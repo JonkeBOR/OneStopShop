@@ -1,6 +1,7 @@
 # 009 — Exercise variants
 
-**Status**: accepted; amended by [012](012-every-exercise-has-a-variant.md)
+**Status**: accepted; amended by [012](012-every-exercise-has-a-variant.md) and
+[018](018-variant-descriptions.md)
 **Date**: 2026-10-20
 
 ## Context
