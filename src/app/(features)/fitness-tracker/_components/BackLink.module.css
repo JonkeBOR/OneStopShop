@@ -1,25 +1,32 @@
 .back {
   display: inline-flex;
   align-items: center;
+  justify-self: start;
   min-width: var(--tap-target-min);
   min-height: var(--tap-target-min);
-  margin-inline-start: calc(var(--space-2) * -1);
-  color: var(--color-accent);
+  border-radius: var(--radius-pill);
+  color: var(--color-text);
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
 }
 
+.back:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
 .circle {
+  composes: pressable from './Appearance.module.css';
   display: inline-flex;
   align-items: center;
   justify-content: center;
   width: var(--tap-target-min);
   height: var(--tap-target-min);
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-pill);
-}
-
-.back:active .circle {
-  opacity: 0.6;
+  background-color: var(--color-back-button);
+  -webkit-backdrop-filter: var(--blur-tab-bar);
+  backdrop-filter: var(--blur-tab-bar);
 }
 
 .icon {

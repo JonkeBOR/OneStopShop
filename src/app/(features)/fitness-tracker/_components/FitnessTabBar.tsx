@@ -3,7 +3,7 @@
 import { Dumbbell, House, Layers } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { startTransition, useOptimistic, useRef, useState } from 'react';
 import { fitnessStrings } from '@/lib/strings/fitness';
 import styles from './FitnessTabBar.module.css';
 import { readStringField } from './read-id';
@@ -28,18 +28,37 @@ export function FitnessTabBar() {
   const router = useRouter();
   const [isOpening, setIsOpening] = useState(false);
   const current = currentTab(pathname);
+  const [selected, setSelected] = useOptimistic(current);
+  const highlighted = isOpening ? 'workout' : selected;
+  const latestTap = useRef(0);
 
-  async function openUpcomingSession() {
-    setIsOpening(true);
+  function goTo(tab: Tab, href: string) {
+    latestTap.current += 1;
+    setIsOpening(false);
+    startTransition(() => {
+      setSelected(tab);
+      router.push(href);
+    });
+  }
+
+  async function upcomingSessionHref(): Promise<string> {
     try {
       const response = await fetch('/api/fitness/active-program/session', { method: 'POST' });
       const body: unknown = await response.json().catch(() => null);
       const sessionId = response.ok ? readStringField(body, 'sessionId') : null;
-      router.push(sessionId === null ? blockHref : `/fitness-tracker/active/sessions/${sessionId}`);
+      return sessionId === null ? blockHref : `/fitness-tracker/active/sessions/${sessionId}`;
     } catch {
-      router.push(blockHref);
-    } finally {
-      setIsOpening(false);
+      return blockHref;
+    }
+  }
+
+  async function openUpcomingSession() {
+    latestTap.current += 1;
+    const tap = latestTap.current;
+    setIsOpening(true);
+    const href = await upcomingSessionHref();
+    if (tap === latestTap.current) {
+      goTo(href === blockHref ? 'block' : 'workout', href);
     }
   }
 
@@ -65,11 +84,16 @@ export function FitnessTabBar() {
           </linearGradient>
         </defs>
       </svg>
+      <span className={styles.highlight} data-tab={highlighted} aria-hidden="true" />
       <Link
         className={styles.tab}
         href={homeHref}
         aria-label={fitnessStrings.tabBar.home}
         aria-current={current === 'home' ? 'page' : undefined}
+        onClick={(event) => {
+          event.preventDefault();
+          goTo('home', homeHref);
+        }}
       >
         <House className={styles.icon} aria-hidden="true" />
       </Link>
@@ -78,6 +102,10 @@ export function FitnessTabBar() {
         href={blockHref}
         aria-label={fitnessStrings.tabBar.block}
         aria-current={current === 'block' ? 'page' : undefined}
+        onClick={(event) => {
+          event.preventDefault();
+          goTo('block', blockHref);
+        }}
       >
         <Layers className={styles.icon} aria-hidden="true" />
       </Link>
