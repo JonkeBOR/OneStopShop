@@ -15,7 +15,6 @@ type VariantPickerProps = {
   selectedVariantId: string | null;
   locked: boolean;
   onSwitchStart: () => void;
-  onSwitched: () => void;
 };
 
 export function VariantPicker({
@@ -26,12 +25,16 @@ export function VariantPicker({
   selectedVariantId,
   locked,
   onSwitchStart,
-  onSwitched,
 }: VariantPickerProps) {
   const selectId = useId();
   const hintId = useId();
+  const descriptionId = useId();
   const action = useFitnessAction();
   const [choice, setChoice] = useState(selectedVariantId ?? '');
+  const description = variants.find((variant) => variant.id === choice)?.description ?? null;
+  const describedBy = [description === null ? null : descriptionId, locked ? hintId : null]
+    .filter((id) => id !== null)
+    .join(' ');
 
   async function choose(variantId: string) {
     setChoice(variantId);
@@ -40,7 +43,6 @@ export function VariantPicker({
       'PUT',
       `/api/fitness/sessions/${sessionId}/slots/${slotId}/variant`,
       { variantId },
-      onSwitched,
     );
     if (!ok) {
       setChoice(selectedVariantId ?? '');
@@ -56,8 +58,8 @@ export function VariantPicker({
         id={selectId}
         className={styles.select}
         value={choice}
-        disabled={locked || action.pending}
-        aria-describedby={locked ? hintId : undefined}
+        disabled={locked || variants.length < 2 || action.pending}
+        aria-describedby={describedBy === '' ? undefined : describedBy}
         onChange={(event) => void choose(event.target.value)}
       >
         {variants.map((variant) => (
@@ -66,6 +68,11 @@ export function VariantPicker({
           </option>
         ))}
       </select>
+      {description === null ? null : (
+        <p id={descriptionId} className={styles.description}>
+          {description}
+        </p>
+      )}
       {locked ? (
         <p id={hintId} className={styles.hint}>
           {fitnessStrings.session.variantLockedHint}

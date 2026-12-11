@@ -25,6 +25,14 @@
   cursor: not-allowed;
 }
 
+.description {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
 .hint {
   margin: 0;
   color: var(--color-text-muted);

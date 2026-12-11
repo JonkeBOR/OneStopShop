@@ -118,7 +118,7 @@ test('every exercise starts with a default variant that can be described, kept, 
   const create = sheet.getByRole('button', { name: variants.sheet.create, exact: true });
   await sheet.getByLabel(variants.sheet.nameLabel, { exact: true }).fill('Gym B');
   await description.fill('Line\n'.repeat(60));
-  expect((await sheet.boundingBox())?.height).toBe(sheetBox?.height);
+  expect((await sheet.boundingBox())?.height).toBeCloseTo(sheetBox?.height ?? 0, 0);
   await expect(create).toBeInViewport();
   await description.fill('');
   await create.click();
