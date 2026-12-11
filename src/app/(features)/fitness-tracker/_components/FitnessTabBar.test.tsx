@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { use, useEffect, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fitnessStrings } from '@/lib/strings/fitness';
 import { FitnessTabBar } from './FitnessTabBar';
@@ -6,7 +7,29 @@ import { FitnessTabBar } from './FitnessTabBar';
 const navigation = vi.hoisted(() => ({
   pathname: '/fitness-tracker',
   router: { refresh: vi.fn(), push: vi.fn() },
+  startLoading: (): void => undefined,
 }));
+
+function LoadingDestination() {
+  const [loading, setLoading] = useState<Promise<never> | null>(null);
+  useEffect(() => {
+    navigation.startLoading = () => setLoading(new Promise<never>(() => undefined));
+  }, []);
+  if (loading) {
+    use(loading);
+  }
+  return null;
+}
+
+function renderWhileNavigationLoads() {
+  navigation.router.push.mockImplementation(() => navigation.startLoading());
+  return render(
+    <>
+      <FitnessTabBar />
+      <LoadingDestination />
+    </>,
+  );
+}
 
 vi.mock('next/navigation', () => ({
   useRouter: () => navigation.router,
@@ -93,8 +116,8 @@ describe('FitnessTabBar', () => {
     expect(highlight()?.getAttribute('aria-hidden')).toBe('true');
   });
 
-  it('moves the highlight to a tapped tab before the page changes', () => {
-    render(<FitnessTabBar />);
+  it('moves the highlight to a tapped tab while the page loads', () => {
+    renderWhileNavigationLoads();
 
     fireEvent.click(blockTab());
 
@@ -110,6 +133,15 @@ describe('FitnessTabBar', () => {
 
     expect(highlight()?.getAttribute('data-tab')).toBe('workout');
     expect(workoutTab().getAttribute('aria-current')).toBeNull();
+  });
+
+  it('returns the highlight to the current tab when the tapped page redirects back', () => {
+    render(<FitnessTabBar />);
+
+    fireEvent.click(blockTab());
+
+    expect(navigation.router.push).toHaveBeenCalledWith('/fitness-tracker/active/block');
+    expect(highlight()?.getAttribute('data-tab')).toBe('home');
   });
 
   it('follows the page when the pathname changes', () => {

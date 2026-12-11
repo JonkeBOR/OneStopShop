@@ -3,7 +3,7 @@
 import { Dumbbell, House, Layers } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { startTransition, useOptimistic, useState } from 'react';
 import { fitnessStrings } from '@/lib/strings/fitness';
 import styles from './FitnessTabBar.module.css';
 import { readStringField } from './read-id';
@@ -28,38 +28,39 @@ export function FitnessTabBar() {
   const router = useRouter();
   const [isOpening, setIsOpening] = useState(false);
   const current = currentTab(pathname);
-  const [selection, setSelection] = useState<{ pathname: string; tab: Tab }>({
-    pathname,
-    tab: current,
-  });
-  const selected = selection.pathname === pathname ? selection.tab : current;
+  const [selected, setSelected] = useOptimistic(current);
+  const highlighted = isOpening ? 'workout' : selected;
 
-  function select(tab: Tab) {
-    setSelection({ pathname, tab });
+  function goTo(tab: Tab, href: string) {
+    startTransition(() => {
+      setSelected(tab);
+      router.push(href);
+    });
   }
 
-  function fallBackToBlock() {
-    select('block');
-    router.push(blockHref);
-  }
-
-  async function openUpcomingSession() {
-    select('workout');
-    setIsOpening(true);
+  async function upcomingSessionHref(): Promise<string> {
     try {
       const response = await fetch('/api/fitness/active-program/session', { method: 'POST' });
       const body: unknown = await response.json().catch(() => null);
       const sessionId = response.ok ? readStringField(body, 'sessionId') : null;
-      if (sessionId === null) {
-        fallBackToBlock();
-      } else {
-        router.push(`/fitness-tracker/active/sessions/${sessionId}`);
-      }
+      return sessionId === null ? blockHref : `/fitness-tracker/active/sessions/${sessionId}`;
     } catch {
-      fallBackToBlock();
-    } finally {
-      setIsOpening(false);
+      return blockHref;
     }
+  }
+
+  async function openUpcomingSession() {
+    setIsOpening(true);
+    const href = await upcomingSessionHref();
+    setIsOpening(false);
+    goTo(href === blockHref ? 'block' : 'workout', href);
+  }
+
+  function navigateWithin(tab: Tab, href: string) {
+    return (event: { preventDefault: () => void }) => {
+      event.preventDefault();
+      goTo(tab, href);
+    };
   }
 
   return (
@@ -84,13 +85,13 @@ export function FitnessTabBar() {
           </linearGradient>
         </defs>
       </svg>
-      <span className={styles.highlight} data-tab={selected} aria-hidden="true" />
+      <span className={styles.highlight} data-tab={highlighted} aria-hidden="true" />
       <Link
         className={styles.tab}
         href={homeHref}
         aria-label={fitnessStrings.tabBar.home}
         aria-current={current === 'home' ? 'page' : undefined}
-        onClick={() => select('home')}
+        onClick={navigateWithin('home', homeHref)}
       >
         <House className={styles.icon} aria-hidden="true" />
       </Link>
@@ -99,7 +100,7 @@ export function FitnessTabBar() {
         href={blockHref}
         aria-label={fitnessStrings.tabBar.block}
         aria-current={current === 'block' ? 'page' : undefined}
-        onClick={() => select('block')}
+        onClick={navigateWithin('block', blockHref)}
       >
         <Layers className={styles.icon} aria-hidden="true" />
       </Link>

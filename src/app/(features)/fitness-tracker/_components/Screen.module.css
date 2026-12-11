@@ -27,7 +27,8 @@
   inset-inline: calc((var(--space-screen-inline) + var(--safe-area-left)) * -1)
     calc((var(--space-screen-inline) + var(--safe-area-right)) * -1);
   z-index: -1;
-  background: linear-gradient(to bottom, var(--color-background) 55%, transparent);
+  background-color: var(--color-background);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--header-fade-height)), transparent);
   pointer-events: none;
 }
 
