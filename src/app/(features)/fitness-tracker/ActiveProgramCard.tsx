@@ -3,6 +3,7 @@ import Link from 'next/link';
 import type { TrainingOverview } from '@/domain/types';
 import { fitnessStrings } from '@/lib/strings/fitness';
 import styles from './ActiveProgramCard.module.css';
+import { UpNextButton } from './UpNextButton';
 
 type ActiveProgramCardProps = { overview: TrainingOverview | null };
 
@@ -16,41 +17,38 @@ function ActiveCard({ overview }: { overview: TrainingOverview }) {
     currentBlock.label,
   );
   return (
-    <Link
-      className={styles.card}
-      href="/fitness-tracker/active"
-      aria-label={fitnessStrings.home.programCardLabel(program.name, block)}
-    >
-      <span className={styles.header}>
-        <span className={styles.heading}>
-          <span className={styles.eyebrow}>{fitnessStrings.home.activeProgram}</span>
-          <span className={styles.programName}>{program.name}</span>
-          <span className={styles.block}>{block}</span>
-        </span>
-        <ChevronRight className={styles.chevron} aria-hidden="true" />
-      </span>
-      <span className={styles.progress}>
-        <span className={styles.progressRow}>
-          <span>{fitnessStrings.home.blockProgress}</span>
-          <span className={styles.count}>
-            {fitnessStrings.activeProgram.progress(finished, workoutCount)}
+    <div className={styles.card}>
+      <Link
+        className={styles.cardLink}
+        href="/fitness-tracker/active"
+        aria-label={fitnessStrings.home.programCardLabel(program.name, block)}
+      >
+        <span className={styles.header}>
+          <span className={styles.heading}>
+            <span className={styles.eyebrow}>{fitnessStrings.home.activeProgram}</span>
+            <span className={styles.programName}>{program.name}</span>
+            <span className={styles.block}>{block}</span>
           </span>
+          <ChevronRight className={styles.chevron} aria-hidden="true" />
         </span>
-        <progress
-          className={styles.bar}
-          max={workoutCount}
-          value={finished}
-          aria-label={fitnessStrings.home.blockProgress}
-          aria-valuetext={fitnessStrings.home.blockProgressValue(finished, workoutCount)}
-        />
-      </span>
-      {upNext === null ? null : (
-        <span className={styles.upNext}>
-          <span className={styles.upNextLabel}>{fitnessStrings.block.suggested}</span>
-          <span className={styles.upNextName}>{upNext}</span>
+        <span className={styles.progress}>
+          <span className={styles.progressRow}>
+            <span>{fitnessStrings.home.blockProgress}</span>
+            <span className={styles.count}>
+              {fitnessStrings.activeProgram.progress(finished, workoutCount)}
+            </span>
+          </span>
+          <progress
+            className={styles.bar}
+            max={workoutCount}
+            value={finished}
+            aria-label={fitnessStrings.home.blockProgress}
+            aria-valuetext={fitnessStrings.home.blockProgressValue(finished, workoutCount)}
+          />
         </span>
-      )}
-    </Link>
+      </Link>
+      {upNext === null ? null : <UpNextButton workoutName={upNext} />}
+    </div>
   );
 }
 

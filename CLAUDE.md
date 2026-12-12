@@ -48,7 +48,7 @@ The fitness tracker is built end to end. The domain is Drizzle ORM with a sixtee
 `src/infrastructure/db/schema.ts`, migrations generated into `src/infrastructure/db/migrations/`,
 pure rules in `src/domain/`, and server-only operations in `src/application/fitness-tracker/` that
 take a `Database` (the type from `src/infrastructure/db/client.ts`) as their first argument. Its screens are under `src/app/(features)/fitness-tracker/`: home with the daily weigh-in
-and the active program card (block n of N, workouts finished in the current block, up next), a profile
+and the active program card (block n of N, workouts finished in the current block, and an up next button that starts the suggested workout's session and opens it, like the Workout tab), a profile
 with the bodyweight chart and the programs and exercises links, the active program and its current
 block, the workout session, programs, program, workout and slot
 editing, and the exercise catalog, where an exercise's muscles are marked on an anatomy chart

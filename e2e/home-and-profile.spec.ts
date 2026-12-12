@@ -90,6 +90,8 @@ test('Home shows the active program with its block progress', async ({ page, con
   await expect(card).toHaveAttribute('href', '/fitness-tracker/active');
   await expect(card).toContainText('Block 1 of 1');
   await expect(card).toContainText(fitnessStrings.activeProgram.progress(0, 1));
-  await expect(card).toContainText(fitnessStrings.block.suggested);
-  await expect(card).toContainText(workoutName);
+  const upNext = page.getByRole('button', { name: new RegExp(workoutName) });
+  await expect(upNext).toContainText(fitnessStrings.block.suggested);
+  await upNext.click();
+  await expect(page).toHaveURL(/\/fitness-tracker\/active\/sessions\//);
 });
