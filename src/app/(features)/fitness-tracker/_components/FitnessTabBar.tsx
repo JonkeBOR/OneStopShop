@@ -6,13 +6,12 @@ import { usePathname, useRouter } from 'next/navigation';
 import { startTransition, useOptimistic, useRef, useState } from 'react';
 import { fitnessStrings } from '@/lib/strings/fitness';
 import styles from './FitnessTabBar.module.css';
-import { readStringField } from './read-id';
+import { blockHref, fetchUpcomingSessionHref } from './upcoming-session';
 
 type Tab = 'home' | 'profile' | 'workout';
 
 const homeHref = '/fitness-tracker';
 const profileHref = '/fitness-tracker/profile';
-const blockHref = '/fitness-tracker/active/block';
 const profileSections = [profileHref, '/fitness-tracker/programs', '/fitness-tracker/exercises'];
 
 function currentTab(pathname: string): Tab {
@@ -45,22 +44,11 @@ export function FitnessTabBar() {
     });
   }
 
-  async function upcomingSessionHref(): Promise<string> {
-    try {
-      const response = await fetch('/api/fitness/active-program/session', { method: 'POST' });
-      const body: unknown = await response.json().catch(() => null);
-      const sessionId = response.ok ? readStringField(body, 'sessionId') : null;
-      return sessionId === null ? blockHref : `/fitness-tracker/active/sessions/${sessionId}`;
-    } catch {
-      return blockHref;
-    }
-  }
-
   async function openUpcomingSession() {
     latestTap.current += 1;
     const tap = latestTap.current;
     setIsOpening(true);
-    const href = await upcomingSessionHref();
+    const href = await fetchUpcomingSessionHref();
     if (tap === latestTap.current) {
       goTo(href === blockHref ? 'home' : 'workout', href);
     }
