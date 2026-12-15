@@ -1,286 +1,141 @@
 import { describe, expect, it } from 'vitest';
-import {
-  blockStatuses,
-  decideAfterFinish,
-  decideSkip,
-  isBlockComplete,
-  reevaluateAfterEdit,
-} from './progression';
+import { isSetImproved, nextLastPerformance, repsThreshold } from './progression';
 
-const blockIds = ['b1', 'b2', 'b3'];
-const workoutIds = ['w1', 'w2'];
-
-describe('isBlockComplete', () => {
-  it('rule 6: is complete when every workout has a finished session', () => {
-    expect(isBlockComplete(['w1', 'w2'], ['w2', 'w1'])).toBe(true);
-    expect(isBlockComplete(['w1', 'w2'], ['w1'])).toBe(false);
-  });
-
-  it('never completes a program with no workouts', () => {
-    expect(isBlockComplete([], [])).toBe(false);
-  });
-
-  it('ignores finished workouts that are no longer part of the program', () => {
-    expect(isBlockComplete(['w1'], ['w1', 'removed'])).toBe(true);
-    expect(isBlockComplete(['w1', 'w2'], ['w1', 'removed'])).toBe(false);
+describe('repsThreshold', () => {
+  it('is 70% of the target rounded up, in whole numbers', () => {
+    expect([3, 5, 8, 10, 12, 15, 20].map(repsThreshold)).toEqual([3, 4, 6, 7, 9, 11, 14]);
   });
 });
 
-describe('decideAfterFinish', () => {
-  it('rule 7: does nothing while the block is incomplete', () => {
+describe('nextLastPerformance', () => {
+  const previous = { weightGrams: 55000, reps: 10 };
+
+  it('takes a heavier set at the threshold', () => {
     expect(
-      decideAfterFinish({
-        blockIds,
-        currentBlockId: 'b2',
-        workoutIds,
-        finishedWorkoutIdsInBlock: ['w1'],
+      nextLastPerformance({
+        previous,
+        logged: { weightGrams: 60000, reps: 7 },
+        targetReps: 10,
       }),
-    ).toEqual({ kind: 'none' });
+    ).toEqual({ weightGrams: 60000, reps: 7 });
   });
 
-  it('rule 7, FR-045: advances to the next block by order when the current block completes', () => {
+  it('keeps the previous values for a heavier set below the threshold', () => {
     expect(
-      decideAfterFinish({
-        blockIds,
-        currentBlockId: 'b2',
-        workoutIds,
-        finishedWorkoutIdsInBlock: ['w1', 'w2'],
+      nextLastPerformance({
+        previous,
+        logged: { weightGrams: 60000, reps: 6 },
+        targetReps: 10,
       }),
-    ).toEqual({ kind: 'advance', toBlockId: 'b3' });
+    ).toEqual(previous);
   });
 
-  it('rule 7, FR-045: starts a new pass when the last block completes', () => {
+  it('keeps the previous values for the same weight below the threshold', () => {
     expect(
-      decideAfterFinish({
-        blockIds,
-        currentBlockId: 'b3',
-        workoutIds,
-        finishedWorkoutIdsInBlock: ['w1', 'w2'],
+      nextLastPerformance({
+        previous: { weightGrams: 60000, reps: 8 },
+        logged: { weightGrams: 60000, reps: 5 },
+        targetReps: 10,
       }),
-    ).toEqual({ kind: 'new-pass' });
+    ).toEqual({ weightGrams: 60000, reps: 8 });
   });
 
-  it('does nothing for a program with no workouts', () => {
+  it('takes reps over the target', () => {
     expect(
-      decideAfterFinish({
-        blockIds,
-        currentBlockId: 'b1',
-        workoutIds: [],
-        finishedWorkoutIdsInBlock: [],
+      nextLastPerformance({
+        previous: { weightGrams: 30000, reps: 10 },
+        logged: { weightGrams: 30000, reps: 13 },
+        targetReps: 10,
       }),
-    ).toEqual({ kind: 'none' });
+    ).toEqual({ weightGrams: 30000, reps: 13 });
   });
 
-  it('does nothing when the current block is not one of the blocks', () => {
+  it('measures the threshold against the target, not last reps', () => {
     expect(
-      decideAfterFinish({
-        blockIds,
-        currentBlockId: 'gone',
-        workoutIds,
-        finishedWorkoutIdsInBlock: ['w1', 'w2'],
+      nextLastPerformance({
+        previous: { weightGrams: 30000, reps: 13 },
+        logged: { weightGrams: 30000, reps: 9 },
+        targetReps: 10,
       }),
-    ).toEqual({ kind: 'none' });
+    ).toEqual({ weightGrams: 30000, reps: 9 });
+  });
+
+  it('takes the first set whatever its reps when there is no last weight', () => {
+    expect(
+      nextLastPerformance({
+        previous: { weightGrams: null, reps: null },
+        logged: { weightGrams: 60000, reps: 2 },
+        targetReps: 10,
+      }),
+    ).toEqual({ weightGrams: 60000, reps: 2 });
+  });
+
+  it('applies the rule to a known weight without last reps', () => {
+    expect(
+      nextLastPerformance({
+        previous: { weightGrams: 55000, reps: null },
+        logged: { weightGrams: 60000, reps: 5 },
+        targetReps: 10,
+      }),
+    ).toEqual({ weightGrams: 55000, reps: null });
   });
 });
 
-describe('decideSkip', () => {
-  it('FR-040: moves to a later block', () => {
-    expect(decideSkip({ blockIds, currentBlockId: 'b1', targetBlockId: 'b3' })).toEqual({
-      ok: true,
-      value: { kind: 'move', toBlockId: 'b3' },
-    });
-    expect(decideSkip({ blockIds, currentBlockId: 'b1', targetBlockId: 'b2' })).toEqual({
-      ok: true,
-      value: { kind: 'move', toBlockId: 'b2' },
-    });
-  });
-
-  it('rule 8, FR-040: skipping to the first block starts a new pass', () => {
-    expect(decideSkip({ blockIds, currentBlockId: 'b3', targetBlockId: 'b1' })).toEqual({
-      ok: true,
-      value: { kind: 'new-pass' },
-    });
-  });
-
-  it('FR-040: skipping to the first block while on it also starts a new pass', () => {
-    expect(decideSkip({ blockIds, currentBlockId: 'b1', targetBlockId: 'b1' })).toEqual({
-      ok: true,
-      value: { kind: 'new-pass' },
-    });
-  });
-
-  it('FR-040: refuses the current block unless it is the first', () => {
-    expect(decideSkip({ blockIds, currentBlockId: 'b2', targetBlockId: 'b2' })).toEqual({
-      ok: false,
-      error: 'invalid-block',
-    });
-  });
-
-  it('FR-040: refuses an earlier block other than the first', () => {
-    expect(decideSkip({ blockIds, currentBlockId: 'b3', targetBlockId: 'b2' })).toEqual({
-      ok: false,
-      error: 'invalid-block',
-    });
-  });
-
-  it('FR-040: refuses a block that is not in the program', () => {
-    expect(decideSkip({ blockIds, currentBlockId: 'b1', targetBlockId: 'other' })).toEqual({
-      ok: false,
-      error: 'invalid-block',
-    });
-  });
-});
-
-describe('reevaluateAfterEdit', () => {
-  const without = (id: string) => blockIds.filter((blockId) => blockId !== id);
-
-  it('FR-043: removing a block before the current one keeps the current block', () => {
+describe('isSetImproved', () => {
+  it('is true for more reps at the same weight', () => {
     expect(
-      reevaluateAfterEdit({
-        blockIdsBefore: blockIds,
-        blockIdsAfter: without('b1'),
-        currentBlockId: 'b2',
-        removedBlockId: 'b1',
-        workoutIds,
-        finishedWorkoutIdsInCurrentBlock: [],
+      isSetImproved({
+        previous: { weightKg: 30, reps: 10 },
+        logged: { weightKg: 30, reps: 13 },
+        targetReps: 10,
       }),
-    ).toEqual({ kind: 'none' });
+    ).toBe(true);
   });
 
-  it('FR-043: removing the current block moves to the block that followed it', () => {
-    expect(
-      reevaluateAfterEdit({
-        blockIdsBefore: blockIds,
-        blockIdsAfter: without('b2'),
-        currentBlockId: 'b2',
-        removedBlockId: 'b2',
-        workoutIds,
-        finishedWorkoutIdsInCurrentBlock: ['w1', 'w2'],
-      }),
-    ).toEqual({ kind: 'move', toBlockId: 'b3' });
+  it('is true for a heavier weight at the threshold and false below it', () => {
+    const previous = { weightKg: 55, reps: 10 };
+    expect(isSetImproved({ previous, logged: { weightKg: 60, reps: 7 }, targetReps: 10 })).toBe(
+      true,
+    );
+    expect(isSetImproved({ previous, logged: { weightKg: 60, reps: 6 }, targetReps: 10 })).toBe(
+      false,
+    );
   });
 
-  it('FR-043: removing the current block when it is the last starts a new pass', () => {
-    expect(
-      reevaluateAfterEdit({
-        blockIdsBefore: blockIds,
-        blockIdsAfter: without('b3'),
-        currentBlockId: 'b3',
-        removedBlockId: 'b3',
-        workoutIds,
-        finishedWorkoutIdsInCurrentBlock: [],
-      }),
-    ).toEqual({ kind: 'new-pass' });
+  it('is false for the same reps at the same weight, fewer reps, or a lighter weight', () => {
+    const previous = { weightKg: 60, reps: 8 };
+    expect(isSetImproved({ previous, logged: { weightKg: 60, reps: 8 }, targetReps: 10 })).toBe(
+      false,
+    );
+    expect(isSetImproved({ previous, logged: { weightKg: 60, reps: 6 }, targetReps: 10 })).toBe(
+      false,
+    );
+    expect(isSetImproved({ previous, logged: { weightKg: 55, reps: 12 }, targetReps: 10 })).toBe(
+      false,
+    );
   });
 
-  it('FR-043: removing a block after the current one changes nothing', () => {
+  it('is false without a last weight, without last reps, or without a logged weight', () => {
     expect(
-      reevaluateAfterEdit({
-        blockIdsBefore: blockIds,
-        blockIdsAfter: without('b3'),
-        currentBlockId: 'b1',
-        removedBlockId: 'b3',
-        workoutIds,
-        finishedWorkoutIdsInCurrentBlock: ['w1', 'w2'],
+      isSetImproved({
+        previous: { weightKg: null, reps: null },
+        logged: { weightKg: 60, reps: 10 },
+        targetReps: 10,
       }),
-    ).toEqual({ kind: 'none' });
-  });
-
-  it('FR-042: removing a workout that leaves only finished ones moves to the next block', () => {
+    ).toBe(false);
     expect(
-      reevaluateAfterEdit({
-        blockIdsBefore: blockIds,
-        blockIdsAfter: blockIds,
-        currentBlockId: 'b1',
-        removedBlockId: null,
-        workoutIds: ['w1'],
-        finishedWorkoutIdsInCurrentBlock: ['w1'],
+      isSetImproved({
+        previous: { weightKg: 55, reps: null },
+        logged: { weightKg: 60, reps: 10 },
+        targetReps: 10,
       }),
-    ).toEqual({ kind: 'move', toBlockId: 'b2' });
-  });
-
-  it('FR-042: removing a workout that completes the last block starts a new pass', () => {
+    ).toBe(false);
     expect(
-      reevaluateAfterEdit({
-        blockIdsBefore: blockIds,
-        blockIdsAfter: blockIds,
-        currentBlockId: 'b3',
-        removedBlockId: null,
-        workoutIds: ['w1'],
-        finishedWorkoutIdsInCurrentBlock: ['w1'],
+      isSetImproved({
+        previous: { weightKg: 55, reps: 10 },
+        logged: { weightKg: null, reps: 12 },
+        targetReps: 10,
       }),
-    ).toEqual({ kind: 'new-pass' });
-  });
-
-  it('FR-042: removing a workout that leaves unfinished ones changes nothing', () => {
-    expect(
-      reevaluateAfterEdit({
-        blockIdsBefore: blockIds,
-        blockIdsAfter: blockIds,
-        currentBlockId: 'b2',
-        removedBlockId: null,
-        workoutIds: ['w1', 'w2'],
-        finishedWorkoutIdsInCurrentBlock: ['w1'],
-      }),
-    ).toEqual({ kind: 'none' });
-  });
-
-  it('never completes a block when the program has no workouts left', () => {
-    expect(
-      reevaluateAfterEdit({
-        blockIdsBefore: blockIds,
-        blockIdsAfter: blockIds,
-        currentBlockId: 'b1',
-        removedBlockId: null,
-        workoutIds: [],
-        finishedWorkoutIdsInCurrentBlock: [],
-      }),
-    ).toEqual({ kind: 'none' });
-  });
-});
-
-describe('blockStatuses', () => {
-  it('FR-011: marks the current block, upcoming blocks and complete or skipped earlier blocks', () => {
-    expect(
-      blockStatuses({
-        blockIds: ['b1', 'b2', 'b3', 'b4'],
-        currentBlockId: 'b3',
-        workoutIds,
-        finishedWorkoutIdsByBlock: { b1: ['w1', 'w2'], b2: ['w1'], b3: ['w1'] },
-      }),
-    ).toEqual([
-      { blockId: 'b1', status: 'complete', finishedCount: 2 },
-      { blockId: 'b2', status: 'skipped', finishedCount: 1 },
-      { blockId: 'b3', status: 'current', finishedCount: 1 },
-      { blockId: 'b4', status: 'upcoming', finishedCount: 0 },
-    ]);
-  });
-
-  it('counts only workouts the program still has', () => {
-    expect(
-      blockStatuses({
-        blockIds: ['b1', 'b2'],
-        currentBlockId: 'b2',
-        workoutIds: ['w1'],
-        finishedWorkoutIdsByBlock: { b1: ['w1', 'removed'] },
-      }),
-    ).toEqual([
-      { blockId: 'b1', status: 'complete', finishedCount: 1 },
-      { blockId: 'b2', status: 'current', finishedCount: 0 },
-    ]);
-  });
-
-  it('marks an earlier block with no finished workouts as skipped', () => {
-    expect(
-      blockStatuses({
-        blockIds: ['b1', 'b2'],
-        currentBlockId: 'b2',
-        workoutIds,
-        finishedWorkoutIdsByBlock: {},
-      }),
-    ).toEqual([
-      { blockId: 'b1', status: 'skipped', finishedCount: 0 },
-      { blockId: 'b2', status: 'current', finishedCount: 0 },
-    ]);
+    ).toBe(false);
   });
 });
