@@ -120,6 +120,13 @@
       "when": 1797008372473,
       "tag": "0016_variant_descriptions",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "6",
+      "when": 1797352778331,
+      "tag": "0017_rename_top_affirmation_category",
+      "breakpoints": true
     }
   ]
 }

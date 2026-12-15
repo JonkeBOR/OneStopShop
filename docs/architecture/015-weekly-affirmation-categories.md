@@ -26,8 +26,8 @@ response schema, validation, storage and the page:
 | 2 | `skipped-whole-exercise` | skipped at least one whole required exercise |
 | 3 | `skipped-sets` | did every required exercise, but skipped some planned sets |
 | 4 | `fully-completed` | logged every planned set of every required exercise |
-| 5 | `fully-completed-with-improvements` | fully completed, and improved on at least one exercise |
-| 6 | `fully-completed-with-improvements-on-every-exercise` | fully completed, and improved on every exercise with history |
+| 5 | `fully-completed-with-improvements` | fully completed, and improved on exactly one exercise |
+| 6 | `fully-completed-with-improvements-on-several-exercises` | fully completed, and improved on more than one exercise |
 
 The rules are checked in that order, and the lower category wins.
 
@@ -40,8 +40,14 @@ The rules are checked in that order, and the lower category wins.
   after later workouts keeps the category.
 - **No history.** Sets without a weight have no estimate. Neither do sets over 12 reps, which is the
   estimate's own limit. An exercise without an estimate on either side counts as having no history,
-  and it is neither improved nor counted against "every exercise".
+  and it is never counted as improved.
 - **No bodyweight rule** until the app has a bodyweight-exercise concept.
+- **Several, not every.** Until 2026-12-15 category 6 needed every exercise with history to
+  improve, and was named `fully-completed-with-improvements-on-every-exercise`. That was too high
+  a bar: four of five exercises improving landed in category 5, while a workout with a single
+  exercise with history reached category 6 with one improvement. Category 6 now needs two or more
+  improved exercises, whatever the others did. Migration 0017 renamed the stored lines' category,
+  so the live week's set kept working.
 
 ### A weekly set, replaced on success
 

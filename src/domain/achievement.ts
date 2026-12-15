@@ -45,14 +45,13 @@ export function sessionAchievement(
   if (required.some((slot) => slot.loggedSets.length < slot.plannedSets.length)) {
     return 'skipped-sets';
   }
-  const withHistory = session.slots
+  const improvedCount = session.slots
     .filter((slot) => slot.loggedSets.length > 0)
-    .map((slot) => improvementOf(slot, previousBests))
-    .filter((improvement) => improvement !== 'no-history');
-  if (withHistory.length > 0 && withHistory.every((improvement) => improvement === 'improved')) {
-    return 'fully-completed-with-improvements-on-every-exercise';
+    .filter((slot) => improvementOf(slot, previousBests) === 'improved').length;
+  if (improvedCount > 1) {
+    return 'fully-completed-with-improvements-on-several-exercises';
   }
-  if (withHistory.includes('improved')) {
+  if (improvedCount === 1) {
     return 'fully-completed-with-improvements';
   }
   return 'fully-completed';

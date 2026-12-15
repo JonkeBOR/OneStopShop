@@ -74,8 +74,19 @@ describe('affirmation request', () => {
     expect(toneLine(prompt, 'fully-completed-with-improvements')).toContain(
       'Censored swearing in most lines',
     );
-    expect(toneLine(prompt, 'fully-completed-with-improvements-on-every-exercise')).toContain(
+    expect(toneLine(prompt, 'fully-completed-with-improvements-on-several-exercises')).toContain(
       'Heavy censored swearing in nearly every line',
+    );
+  });
+
+  it('defines the improvement categories by how many exercises improved', () => {
+    const prompt = buildAffirmationSystemPrompt([]);
+
+    expect(toneLine(prompt, 'fully-completed-with-improvements')).toContain(
+      'stronger than last time on exactly one exercise',
+    );
+    expect(toneLine(prompt, 'fully-completed-with-improvements-on-several-exercises')).toContain(
+      'stronger than last time on more than one exercise',
     );
   });
 

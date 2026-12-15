@@ -30,11 +30,11 @@ const categoryGuides: Readonly<Record<AffirmationCategory, CategoryGuide>> = {
     tone: 'Big energy. Mild censored swearing in some lines',
   },
   'fully-completed-with-improvements': {
-    definition: 'fully completed, and stronger than last time on at least one exercise',
+    definition: 'fully completed, and stronger than last time on exactly one exercise',
     tone: 'Bigger energy. Censored swearing in most lines',
   },
-  'fully-completed-with-improvements-on-every-exercise': {
-    definition: 'fully completed, and stronger than last time on every exercise',
+  'fully-completed-with-improvements-on-several-exercises': {
+    definition: 'fully completed, and stronger than last time on more than one exercise',
     tone: 'Maximum, completely unhinged. Heavy censored swearing in nearly every line',
   },
 };
