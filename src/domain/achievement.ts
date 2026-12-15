@@ -1,40 +1,22 @@
 import type { AffirmationCategory } from './affirmation';
-import { estimatedOneRepMaxKg } from './progress-chart';
-import type { SessionSlot, SessionView, SetLog } from './types';
+import { isSetImproved } from './last-performance';
+import type { SessionSlot, SessionView } from './types';
 
-export type PreviousBests = ReadonlyMap<string, number>;
-
-type Improvement = 'improved' | 'not-improved' | 'no-history';
-
-export function exerciseVariantKey(exerciseId: string, variantId: string | null): string {
-  return `${exerciseId}|${variantId ?? ''}`;
-}
-
-export function bestEstimatedOneRepMaxKg(sets: readonly SetLog[]): number | null {
-  const estimates = sets.flatMap((set) => {
-    const estimate = estimatedOneRepMaxKg(set.reps, set.weightKg);
-    return estimate === null ? [] : [estimate];
+function isSlotImproved(slot: SessionSlot): boolean {
+  return slot.loggedSets.some((log) => {
+    const planned = slot.plannedSets.find((set) => set.setNumber === log.setNumber);
+    return (
+      planned !== undefined &&
+      isSetImproved({
+        previous: log.previousLast,
+        logged: { weightKg: log.weightKg, reps: log.reps },
+        targetReps: planned.targetReps,
+      })
+    );
   });
-  return estimates.length === 0 ? null : Math.max(...estimates);
 }
 
-function improvementOf(slot: SessionSlot, previousBests: PreviousBests): Improvement {
-  const [firstSet] = slot.loggedSets;
-  const previous =
-    firstSet === undefined
-      ? undefined
-      : previousBests.get(exerciseVariantKey(slot.exercise.id, firstSet.variantId));
-  const current = bestEstimatedOneRepMaxKg(slot.loggedSets);
-  if (previous === undefined || current === null) {
-    return 'no-history';
-  }
-  return current > previous ? 'improved' : 'not-improved';
-}
-
-export function sessionAchievement(
-  session: SessionView,
-  previousBests: PreviousBests,
-): AffirmationCategory {
+export function sessionAchievement(session: SessionView): AffirmationCategory {
   if (session.slots.every((slot) => slot.loggedSets.length === 0)) {
     return 'skipped-whole-workout';
   }
@@ -45,9 +27,7 @@ export function sessionAchievement(
   if (required.some((slot) => slot.loggedSets.length < slot.plannedSets.length)) {
     return 'skipped-sets';
   }
-  const improvedCount = session.slots
-    .filter((slot) => slot.loggedSets.length > 0)
-    .filter((slot) => improvementOf(slot, previousBests) === 'improved').length;
+  const improvedCount = session.slots.filter(isSlotImproved).length;
   if (improvedCount > 1) {
     return 'fully-completed-with-improvements-on-several-exercises';
   }

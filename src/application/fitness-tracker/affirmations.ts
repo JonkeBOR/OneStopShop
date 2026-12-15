@@ -10,7 +10,6 @@ import {
 } from '@/domain/affirmation';
 import type { SessionView } from '@/domain/types';
 import { chunkRows, runBatch } from '@/infrastructure/db/batch';
-import { getPreviousBests } from './history';
 import { affirmations } from '@/infrastructure/db/schema';
 import { countEarlierSessionsThisWeek } from './training';
 
@@ -69,7 +68,7 @@ export async function finishedSessionAffirmation(
   session: SessionView,
 ): Promise<string | null> {
   try {
-    const category = sessionAchievement(session, await getPreviousBests(db, profileId, session));
+    const category = sessionAchievement(session);
     const texts = await readAffirmations(db, category);
     if (texts.length === 0) {
       return null;
