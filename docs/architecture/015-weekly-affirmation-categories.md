@@ -58,6 +58,8 @@ The `onestopshop-jobs` Worker ([014](014-scheduled-jobs.md)) runs `runWeeklyAffi
   under D1's 100 bound parameters. Every row of a set gets the same `generated_at`. A failed or
   invalid run changes nothing, so the page never sees an empty or half-written table because of
   it.
+- **Nothing is archived.** Before it asks Gemini, the job reads the current set's lines to send
+  them as the previous set. After a successful replace, the old lines are gone.
 - **Global table, no `profile_id`.** This is a deliberate exception to the profile scoping used
   everywhere else. The affirmations are generic app content: nothing about any profile goes into
   the request or comes out of it.
@@ -77,14 +79,28 @@ removed.
 
 The request is one `generateContent` call to `gemini-3.8-flash`. Its JSON response schema is
 generated from the category list: one required array of strings per category id. The user message
-is only *"Write this week's set."* The system prompt gives each category its definition, its tone
-and example lines, and these rules:
+is only *"Write this week's set."* The system prompt casts Gemini as an unhinged but encouraging
+gym-bro hyping up a training buddy, gives each category its definition and tone, and sets these
+rules:
 
-- The energy rises with each category.
+- The energy and the swearing rise with each category. The three skipping categories never swear;
+  `fully-completed` swears mildly in some lines, `fully-completed-with-improvements` in most, and
+  the top category heavily in nearly every line.
+- Swear words are always censored (for example `f*ck` or `fking`), never written in full, and
+  aimed at the moment, never at the reader.
+- Within a category, every line uses a different idea, image and sentence shape.
 - Every affirmation stands alone: no numbers, weights, exercise names or claims beyond the category.
 - No insults, never mock, and never guilt in the skipping categories.
 - No medical, health, diet or body-shape claims.
 - English, no hashtags, at most one emoji.
+- When the table holds a set, its lines follow as *"the previous set, already shown to the
+  reader"*, which the new set must not reuse, reword or echo, jokes and imagery included.
+
+The prompt carries no example lines. Until 2026-12-15 every category had one or two, and they
+anchored every set on the same joke, an object or force of nature reacting to the reader:
+forklifts and gravity in the examples became cranes, steel mills and continental drift in the
+sets. The previous-set list is a prompt instruction only: validation does not reject a repeated
+line.
 
 `parseAffirmationSet` checks the answer, category by category:
 

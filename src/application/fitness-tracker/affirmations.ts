@@ -26,6 +26,14 @@ export async function readAffirmations(
   return rows.map((row) => row.text);
 }
 
+export async function readAllAffirmationTexts(db: Database): Promise<string[]> {
+  const rows = await db
+    .select({ text: affirmations.text })
+    .from(affirmations)
+    .orderBy(asc(affirmations.category), asc(affirmations.position));
+  return rows.map((row) => row.text);
+}
+
 const affirmationColumnCount = 5;
 
 export async function readAffirmationSetGeneratedAt(db: Database): Promise<Date | null> {
