@@ -17,7 +17,8 @@ reps were met and could not see progress made by doing more reps at the same wei
 
 `planned_sets` and `planned_set_variant_weights` gain `last_reps`. It follows the last weight
 everywhere it travels: a new block, a periodization change, a variant switch, a replaced exercise.
-Migration `0019` backfills it from the latest log at the same weight, set number and variant.
+Migration `0019` backfills it from the latest log at the same weight, set number and variant,
+copying that log's reps without applying the threshold.
 
 ### Only a set that reaches 70% of its target updates them
 
@@ -48,8 +49,9 @@ the target and green above it. With no last reps it is prefilled with the target
 
 ## Alternatives rejected
 
-- **Estimate the next weight with an Epley 1RM.** It needs a rep cap to stay accurate and would
-  hide the exact weight and reps the user wants to see.
+- **An Epley break-even threshold.** Its threshold moves with the size of the weight jump, it asks
+  whether the lifter is stronger rather than whether the set was close enough to the programmed
+  work, it is unreliable for light isolation lifts and it is undefined above 12 reps.
 - **Compare the finished session with the previous session's raw logs.** It cannot tell a set that
   was held back by the rule from one that moved the plan.
 - **Make bodyweight exercises weightless.** There is no such exercise type, so a weight is

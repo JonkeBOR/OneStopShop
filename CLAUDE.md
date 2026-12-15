@@ -75,7 +75,7 @@ shows the selected variant's description under the variant picker and stays open
 Deleting a program is a soft delete: its row stays as a
 tombstone with its name and `deleted_at`, its plan is removed, and every program operation treats
 it as not found. Planned sets keep last reps beside last weight, shown as `n/target` in the session's reps field, and a logged set updates them only when its reps reach 70% of the target, rounded up; every set needs a weight and each log snapshots the last weight and reps it was compared with (`domain/last-performance.ts`). A logged set's reps and weight can be corrected from its row while the session is
-in progress: the log keeps its time, and the planned set's last weight and reps follow the correction. A
+in progress: the log keeps its time, and the correction re-runs the rule from the log's snapshot. A
 trigger keeps every other column, and every log of a finished session, immutable. The profile page has a bodyweight chart and the exercise page a chart with program
 bands of each session's heaviest weight, or of its best estimated 1RM, built with Recharts from
 `domain/progress-chart.ts`. The finished screen classifies the session into one of six achievement
