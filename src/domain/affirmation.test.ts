@@ -15,7 +15,7 @@ describe('affirmationCategories', () => {
       'skipped-sets',
       'fully-completed',
       'fully-completed-with-improvements',
-      'fully-completed-with-improvements-on-every-exercise',
+      'fully-completed-with-improvements-on-several-exercises',
     ]);
   });
 });
@@ -69,8 +69,8 @@ describe('parseAffirmationSet', () => {
       'skipped-sets': lines('skipped-sets', count),
       'fully-completed': lines('fully-completed', count),
       'fully-completed-with-improvements': lines('fully-completed-with-improvements', count),
-      'fully-completed-with-improvements-on-every-exercise': lines(
-        'fully-completed-with-improvements-on-every-exercise',
+      'fully-completed-with-improvements-on-several-exercises': lines(
+        'fully-completed-with-improvements-on-several-exercises',
         count,
       ),
     };

@@ -171,25 +171,37 @@ describe('sessionAchievement', () => {
     );
   });
 
-  it('is fully-completed-with-improvements-on-every-exercise when every exercise with history improved', () => {
+  it('is fully-completed-with-improvements-on-several-exercises when two exercises improved', () => {
     const finished = session(
       slot({ exerciseId: 'press', planned: 1, logged: [[1, 101]] }),
       slot({ exerciseId: 'squat', planned: 1, logged: [[1, 151]] }),
     );
 
     expect(sessionAchievement(finished, bests({ 'press|v': 100, 'squat|v': 150 }))).toBe(
-      'fully-completed-with-improvements-on-every-exercise',
+      'fully-completed-with-improvements-on-several-exercises',
     );
   });
 
-  it('does not count an exercise without history against every exercise', () => {
+  it('is fully-completed-with-improvements-on-several-exercises when two of three exercises improved', () => {
+    const finished = session(
+      slot({ exerciseId: 'press', planned: 1, logged: [[1, 101]] }),
+      slot({ exerciseId: 'squat', planned: 1, logged: [[1, 151]] }),
+      slot({ exerciseId: 'row', planned: 1, logged: [[1, 50]] }),
+    );
+
+    expect(
+      sessionAchievement(finished, bests({ 'press|v': 100, 'squat|v': 150, 'row|v': 60 })),
+    ).toBe('fully-completed-with-improvements-on-several-exercises');
+  });
+
+  it('is fully-completed-with-improvements when the only exercise with history improved', () => {
     const finished = session(
       slot({ exerciseId: 'press', planned: 1, logged: [[1, 101]] }),
       slot({ exerciseId: 'squat', planned: 1, logged: [[1, 80]] }),
     );
 
     expect(sessionAchievement(finished, bests({ 'press|v': 100 }))).toBe(
-      'fully-completed-with-improvements-on-every-exercise',
+      'fully-completed-with-improvements',
     );
   });
 

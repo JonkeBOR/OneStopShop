@@ -70,6 +70,28 @@ describe('runWeeklyAffirmations', () => {
     expect(generate).toHaveBeenCalledTimes(1);
   });
 
+  it('sends every line of the old set as the previous set', async () => {
+    const { db } = testDatabase;
+    await replaceAffirmationSet(db, affirmationSetOf('old'), lastSunday);
+    const generate = vi.fn<GenerateJson>().mockResolvedValue(answer(affirmationSetOf('new')));
+
+    await runWeeklyAffirmations(db, generate, wednesday, sleep);
+
+    const systemInstruction = generate.mock.calls[0]?.[0].systemInstruction ?? '';
+    for (const text of Object.values(affirmationSetOf('old')).flat()) {
+      expect(systemInstruction).toContain(`\n- ${text}`);
+    }
+  });
+
+  it('sends no previous set when the table is empty', async () => {
+    const { db } = testDatabase;
+    const generate = vi.fn<GenerateJson>().mockResolvedValue(answer(affirmationSetOf('new')));
+
+    await runWeeklyAffirmations(db, generate, wednesday, sleep);
+
+    expect(generate.mock.calls[0]?.[0].systemInstruction).not.toContain('The previous set');
+  });
+
   it('replaces the whole old set on success', async () => {
     const { db } = testDatabase;
     await replaceAffirmationSet(db, affirmationSetOf('old'), lastSunday);

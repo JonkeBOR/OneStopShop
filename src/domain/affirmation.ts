@@ -4,7 +4,7 @@ export const affirmationCategories = [
   'skipped-sets',
   'fully-completed',
   'fully-completed-with-improvements',
-  'fully-completed-with-improvements-on-every-exercise',
+  'fully-completed-with-improvements-on-several-exercises',
 ] as const;
 
 export type AffirmationCategory = (typeof affirmationCategories)[number];
