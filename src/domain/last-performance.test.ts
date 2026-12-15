@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isSetImproved, nextLastPerformance, repsThreshold } from './progression';
+import { isSetImproved, nextLastPerformance, repsThreshold } from './last-performance';
 
 describe('repsThreshold', () => {
   it('is 70% of the target rounded up, in whole numbers', () => {

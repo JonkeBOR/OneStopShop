@@ -138,6 +138,7 @@ export const plannedSets = sqliteTable(
     setNumber: integer('set_number').notNull(),
     targetReps: integer('target_reps').notNull(),
     lastWeightGrams: integer('last_weight_grams'),
+    lastReps: integer('last_reps'),
     variantId: text('variant_id').references((): AnySQLiteColumn => exerciseVariants.id, {
       onDelete: 'restrict',
     }),
@@ -161,6 +162,7 @@ export const plannedSetVariantWeights = sqliteTable(
       .notNull()
       .references(() => exerciseVariants.id, { onDelete: 'cascade' }),
     lastWeightGrams: integer('last_weight_grams').notNull(),
+    lastReps: integer('last_reps'),
   },
   (table) => [primaryKey({ columns: [table.plannedSetId, table.variantId] })],
 );
@@ -227,6 +229,8 @@ export const setLogs = sqliteTable(
     pass: integer('cycle_number').notNull(),
     blockNumber: integer('block_number').notNull(),
     variantId: text('variant_id'),
+    previousLastWeightGrams: integer('previous_last_weight_grams'),
+    previousLastReps: integer('previous_last_reps'),
   },
   (table) => [
     index('set_logs_profile_exercise_performed').on(

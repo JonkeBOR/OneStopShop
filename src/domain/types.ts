@@ -72,6 +72,7 @@ export type SetLog = {
   reps: number;
   weightKg: number | null;
   variantId: string | null;
+  previousLast: { weightKg: number | null; reps: number | null };
   context: SetLogContext;
 };
 

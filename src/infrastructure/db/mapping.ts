@@ -71,6 +71,10 @@ export function toSetLog(row: SetLogRow): SetLog {
     reps: row.reps,
     weightKg: nullableGramsToKg(row.weightGrams),
     variantId: row.variantId,
+    previousLast: {
+      weightKg: nullableGramsToKg(row.previousLastWeightGrams),
+      reps: row.previousLastReps,
+    },
     context: {
       programId: row.programId,
       cycleId: row.cycleId,

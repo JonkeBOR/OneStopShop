@@ -19,6 +19,7 @@ function setLog(overrides: {
     reps: overrides.reps,
     weightKg: overrides.weightKg,
     variantId: null,
+    previousLast: { weightKg: null, reps: null },
     context: {
       programId: 'p',
       cycleId: `c${overrides.pass}`,

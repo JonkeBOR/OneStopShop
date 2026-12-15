@@ -31,6 +31,7 @@ function setLog(
     reps,
     weightKg,
     variantId,
+    previousLast: { weightKg: null, reps: null },
     context: {
       programId: 'program',
       cycleId: 'cycle',

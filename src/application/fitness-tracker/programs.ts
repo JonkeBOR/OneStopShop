@@ -978,6 +978,7 @@ function parkWeightOnSetNumber(
         plannedSetId: plannedSets.id,
         variantId: sql<string>`${parked.variantId}`.as('variant_id'),
         lastWeightGrams: sql<number>`${parked.lastWeightGrams}`.as('last_weight_grams'),
+        lastReps: sql<number | null>`NULL`.as('last_reps'),
       })
       .from(plannedSets)
       .where(and(eq(plannedSets.exerciseSlotId, slotId), eq(plannedSets.setNumber, setNumber))),

@@ -28,6 +28,8 @@ const setLogRow = {
   pass: 1,
   blockNumber: 2,
   variantId: 'v1' as string | null,
+  previousLastWeightGrams: null as number | null,
+  previousLastReps: null as number | null,
 };
 
 describe('toExercise', () => {
@@ -86,6 +88,13 @@ describe('toSetLog', () => {
 
   it('keeps a missing weight as null', () => {
     expect(toSetLog({ ...setLogRow, weightGrams: null }).weightKg).toBeNull();
+  });
+
+  it('maps the snapshot of the last weight and reps', () => {
+    expect(
+      toSetLog({ ...setLogRow, previousLastWeightGrams: 62500, previousLastReps: 8 }).previousLast,
+    ).toEqual({ weightKg: 62.5, reps: 8 });
+    expect(toSetLog(setLogRow).previousLast).toEqual({ weightKg: null, reps: null });
   });
 
   it('carries the variant the set was logged with', () => {
@@ -159,6 +168,7 @@ describe('toProgram', () => {
                 setNumber: 2,
                 targetReps: 12,
                 lastWeightGrams: 60000,
+                lastReps: null,
                 variantId: null,
               },
               {
@@ -168,6 +178,7 @@ describe('toProgram', () => {
                 setNumber: 1,
                 targetReps: 12,
                 lastWeightGrams: 62500,
+                lastReps: null,
                 variantId: null,
               },
               {
@@ -177,6 +188,7 @@ describe('toProgram', () => {
                 setNumber: 1,
                 targetReps: 10,
                 lastWeightGrams: null,
+                lastReps: null,
                 variantId: null,
               },
             ],

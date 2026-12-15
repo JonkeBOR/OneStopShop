@@ -270,6 +270,7 @@ export function swapVariantStatements(
               plannedSetId: plannedSets.id,
               variantId: plannedSets.variantId,
               lastWeightGrams: plannedSets.lastWeightGrams,
+              lastReps: plannedSets.lastReps,
             })
             .from(plannedSets)
             .where(

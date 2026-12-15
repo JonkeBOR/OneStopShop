@@ -25,6 +25,7 @@ function loggedSet(overrides: Partial<SetLog> = {}): SetLog {
     reps: 12,
     weightKg: 65,
     variantId: null,
+    previousLast: { weightKg: null, reps: null },
     context: {
       programId: 'pr',
       cycleId: 'c1',

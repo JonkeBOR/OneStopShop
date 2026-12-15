@@ -477,6 +477,8 @@ export async function logSet(
     pass: session.pass,
     blockNumber: target.blockNumber,
     variantId: target.variantId,
+    previousLastWeightGrams: null,
+    previousLastReps: null,
   };
   await runBatch(db, [
     db.insert(setLogs).values(row),
