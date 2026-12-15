@@ -56,6 +56,9 @@ describe('affirmation request', () => {
     const prompt = buildAffirmationSystemPrompt([]);
 
     expect(prompt).toContain('You are an unhinged but encouraging gym-bro');
+    expect(prompt).toContain('in the spirit of Mr. Torgue from Borderlands');
+    expect(prompt).toContain('some words in ALL CAPS for emphasis');
+    expect(prompt).toContain('In the completed categories, some lines liken the reader');
     expect(prompt).not.toContain('Example:');
     expect(prompt).not.toContain('cosmic');
     expect(prompt).not.toContain('The examples set the voice');

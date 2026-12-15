@@ -80,8 +80,11 @@ removed.
 The request is one `generateContent` call to `gemini-3.8-flash`. Its JSON response schema is
 generated from the category list: one required array of strings per category id. The user message
 is only *"Write this week's set."* The system prompt casts Gemini as an unhinged but encouraging
-gym-bro hyping up a training buddy, gives each category its definition and tone, and sets these
-rules:
+gym-bro hyping up a training buddy, in the spirit of Mr. Torgue from Borderlands: some words in
+ALL CAPS, no stock filler such as "champ", "pal" or "let's go". In the completed categories, some
+lines liken the reader to a machine, an animal or a natural disaster, and some exaggerate the
+session's impact on the world; "some" keeps those from becoming the one joke every line repeats.
+It gives each category its definition and tone, and sets these rules:
 
 - The energy and the swearing rise with each category. The three skipping categories never swear;
   `fully-completed` swears mildly in some lines, `fully-completed-with-improvements` in most, and
