@@ -43,7 +43,7 @@ test('creates a program name first: Back cancels, a duplicate name is refused, S
   await expect(page).toHaveURL('/fitness-tracker/programs/new');
 });
 
-test('builds a program, trains it, corrects a logged set, and finds the corrected weight prefilled in the next pass', async ({
+test('builds a program, trains it, corrects a logged set, and finds the corrected weight and reps prefilled in the next pass', async ({
   page,
   context,
 }) => {
@@ -133,4 +133,9 @@ test('builds a program, trains it, corrects a logged set, and finds the correcte
   await expect(
     page.getByRole('textbox', { name: fitnessStrings.session.weightLabel(1) }),
   ).toHaveAttribute('placeholder', '45');
+  const nextReps = page.getByRole('textbox', { name: fitnessStrings.session.repsLabel(1) });
+  await expect(nextReps).toHaveValue('4');
+  await expect(
+    page.getByText(fitnessStrings.session.repsOfTarget(5), { exact: true }),
+  ).toBeVisible();
 });
