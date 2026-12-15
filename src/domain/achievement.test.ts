@@ -61,6 +61,7 @@ function slot({
       setNumber: index + 1,
       targetReps: 5,
       suggestedWeightKg: null,
+      lastReps: null,
     })),
     loggedSets: logged.map((set, index) => setLog(exerciseId, variantId, set, index)),
     variant: { id: variantId, name: variantId, description: null },

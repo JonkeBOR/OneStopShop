@@ -651,7 +651,14 @@ describe('exercise variants', () => {
       );
     const curl = await slotOf((id) => id !== slotId);
     expectOk(
-      await logSet(db, profileId, session.id, curl?.plannedSets[0]?.id ?? '', { reps: 10 }, now),
+      await logSet(
+        db,
+        profileId,
+        session.id,
+        curl?.plannedSets[0]?.id ?? '',
+        { reps: 10, weightKg: 20 },
+        now,
+      ),
     );
 
     expectOk(await switchSlotVariant(db, profileId, session.id, slotId, { variantId: smith.id }));

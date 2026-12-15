@@ -268,7 +268,14 @@ describe('variant handlers', () => {
       const { session, slotId, barbell, smith } = await openSession();
       const plannedSetId = session.slots[0]?.plannedSets[0]?.id ?? '';
       expectOk(
-        await logSet(testDatabase.db, profileId, session.id, plannedSetId, { reps: 5 }, now),
+        await logSet(
+          testDatabase.db,
+          profileId,
+          session.id,
+          plannedSetId,
+          { reps: 5, weightKg: 40 },
+          now,
+        ),
       );
 
       const response = await switchTo(session.id, slotId, {

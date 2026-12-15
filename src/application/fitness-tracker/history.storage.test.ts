@@ -79,14 +79,15 @@ describe('editing programs without losing history', () => {
   ) {
     const { db } = testDatabase;
     const session = expectOk(await startWorkout(db, profileId, workoutId, tick()));
-    for (const [index, plannedSet] of (session.slots[0]?.plannedSets ?? []).entries()) {
+    for (const [index, weightKg] of weights.entries()) {
+      const plannedSet = session.slots[0]?.plannedSets[index];
       expectOk(
         await logSet(
           db,
           profileId,
           session.id,
-          plannedSet.id,
-          { reps: 10, weightKg: weights[index] },
+          plannedSet?.id ?? '',
+          { reps: 10, weightKg },
           tick(),
         ),
       );
@@ -342,7 +343,7 @@ describe('editing programs without losing history', () => {
   it('FR-033: set logs of a finished session cannot be updated or deleted, even directly', async () => {
     const { db } = testDatabase;
     const program = await activate(twoWorkouts);
-    await logWorkout(program.workouts[0]?.id ?? '', [50]);
+    await logWorkout(program.workouts[0]?.id ?? '', [50, 47.5]);
 
     const update = await rejectionOf(async () => {
       await db.update(setLogs).set({ reps: 99 }).where(eq(setLogs.profileId, profileId));
@@ -359,7 +360,7 @@ describe('editing programs without losing history', () => {
   it('set logs of an in-progress session accept new reps and weight directly', async () => {
     const { db } = testDatabase;
     const program = await activate(twoWorkouts);
-    await logWorkout(program.workouts[0]?.id ?? '', [50], { finish: false });
+    await logWorkout(program.workouts[0]?.id ?? '', [50, 47.5], { finish: false });
 
     await db
       .update(setLogs)
@@ -377,7 +378,7 @@ describe('editing programs without losing history', () => {
   it('set logs of an in-progress session keep every other column, and cannot be deleted', async () => {
     const { db } = testDatabase;
     const program = await activate(twoWorkouts);
-    await logWorkout(program.workouts[0]?.id ?? '', [50], { finish: false });
+    await logWorkout(program.workouts[0]?.id ?? '', [50, 47.5], { finish: false });
     const changes = [{ performedAt: new Date(0) }, { variantId: 'other' }, { setNumber: 9 }];
 
     for (const change of changes) {
@@ -665,12 +666,5 @@ describe('previous bests of a finished session', () => {
 
     expect(bests.get(await defaultKey())).toBeUndefined();
     expect(bests.get(exerciseVariantKey(pressId(), gymB.id))).toBeCloseTo(105, 6);
-  });
-
-  it('leaves out an exercise whose previous session logged no weight', async () => {
-    await train(0, null);
-    const current = await train(1, 80);
-
-    expect((await getPreviousBests(testDatabase.db, profileId, await view(current))).size).toBe(0);
   });
 });
