@@ -204,7 +204,7 @@ describe('training handlers', () => {
       expect(await jsonOf(response)).toMatchObject({ setNumber: 1, reps: 10, weightKg: 67.5 });
     });
 
-    it('records a set with no weight', async () => {
+    it('answers 400 invalid-weight for a set with no weight, writing nothing', async () => {
       const { sessionId, plannedSets } = await openSession();
 
       const response = await log(sessionId, {
@@ -213,8 +213,11 @@ describe('training handlers', () => {
         weightKg: null,
       });
 
-      expect(response.status).toBe(200);
-      expect(await jsonOf(response)).toMatchObject({ reps: 8, weightKg: null });
+      expect(response.status).toBe(400);
+      expect(await jsonOf(response)).toEqual({ error: 'invalid-weight' });
+      expect(
+        await testDatabase.db.select().from(setLogs).where(eq(setLogs.workoutSessionId, sessionId)),
+      ).toEqual([]);
     });
 
     it('R9: refuses to log the same planned set twice and writes no second set log', async () => {

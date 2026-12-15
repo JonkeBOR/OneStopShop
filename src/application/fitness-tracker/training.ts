@@ -428,6 +428,9 @@ export async function logSet(
     .select({
       setNumber: plannedSets.setNumber,
       variantId: plannedSets.variantId,
+      targetReps: plannedSets.targetReps,
+      lastWeightGrams: plannedSets.lastWeightGrams,
+      lastReps: plannedSets.lastReps,
       slotId: exerciseSlots.id,
       slotWorkoutId: exerciseSlots.workoutId,
       exerciseId: exerciseSlots.exerciseId,
@@ -451,7 +454,12 @@ export async function logSet(
       workoutId: session.workoutId,
       trainingBlockId: session.trainingBlockId,
     },
-    plannedSet: { slotWorkoutId: target.slotWorkoutId, trainingBlockId: target.blockId },
+    plannedSet: {
+      slotWorkoutId: target.slotWorkoutId,
+      trainingBlockId: target.blockId,
+      targetReps: target.targetReps,
+      last: { weightGrams: target.lastWeightGrams, reps: target.lastReps },
+    },
     input,
   });
   if (!decision.ok) {
@@ -477,12 +485,17 @@ export async function logSet(
     pass: session.pass,
     blockNumber: target.blockNumber,
     variantId: target.variantId,
+    previousLastWeightGrams: target.lastWeightGrams,
+    previousLastReps: target.lastReps,
   };
   await runBatch(db, [
     db.insert(setLogs).values(row),
     db
       .update(plannedSets)
-      .set({ lastWeightGrams: decision.value.newLastWeightGrams })
+      .set({
+        lastWeightGrams: decision.value.nextLast.weightGrams,
+        lastReps: decision.value.nextLast.reps,
+      })
       .where(
         target.isPeriodized
           ? eq(plannedSets.id, plannedSetId)
@@ -520,16 +533,32 @@ export async function editSetLog(
   if (!found) {
     return fail('not-found');
   }
-  const decision = decideSetEdit({ sessionStatus: found.sessionStatus, input });
-  if (!decision.ok) {
-    return fail(decision.error);
-  }
   const { log } = found;
   const [slot] = await db
     .select({ isPeriodized: exerciseSlots.isPeriodized })
     .from(exerciseSlots)
     .where(eq(exerciseSlots.id, log.exerciseSlotId))
     .limit(1);
+  const [plannedSet] = await db
+    .select({ targetReps: plannedSets.targetReps })
+    .from(plannedSets)
+    .where(
+      and(
+        eq(plannedSets.exerciseSlotId, log.exerciseSlotId),
+        eq(plannedSets.trainingBlockId, log.trainingBlockId),
+        eq(plannedSets.setNumber, log.setNumber),
+      ),
+    )
+    .limit(1);
+  const decision = decideSetEdit({
+    sessionStatus: found.sessionStatus,
+    targetReps: plannedSet?.targetReps ?? log.reps,
+    previousLast: { weightGrams: log.previousLastWeightGrams, reps: log.previousLastReps },
+    input,
+  });
+  if (!decision.ok) {
+    return fail(decision.error);
+  }
   const statements: Statement[] = [
     db
       .update(setLogs)
@@ -544,7 +573,10 @@ export async function editSetLog(
     statements.push(
       db
         .update(plannedSets)
-        .set({ lastWeightGrams: decision.value.newLastWeightGrams })
+        .set({
+          lastWeightGrams: decision.value.nextLast.weightGrams,
+          lastReps: decision.value.nextLast.reps,
+        })
         .where(
           slot.isPeriodized
             ? and(sameSet, eq(plannedSets.trainingBlockId, log.trainingBlockId))

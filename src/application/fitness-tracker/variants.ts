@@ -270,6 +270,7 @@ export function swapVariantStatements(
               plannedSetId: plannedSets.id,
               variantId: plannedSets.variantId,
               lastWeightGrams: plannedSets.lastWeightGrams,
+              lastReps: plannedSets.lastReps,
             })
             .from(plannedSets)
             .where(
@@ -278,7 +279,10 @@ export function swapVariantStatements(
         )
         .onConflictDoUpdate({
           target: [plannedSetVariantWeights.plannedSetId, plannedSetVariantWeights.variantId],
-          set: { lastWeightGrams: sql`excluded.last_weight_grams` },
+          set: {
+            lastWeightGrams: sql`excluded.last_weight_grams`,
+            lastReps: sql`excluded.last_reps`,
+          },
         }),
     );
   }
@@ -291,6 +295,10 @@ export function swapVariantStatements(
           toVariantId === null
             ? null
             : sql`(select ${plannedSetVariantWeights.lastWeightGrams} from ${plannedSetVariantWeights} where ${plannedSetVariantWeights.plannedSetId} = ${plannedSets.id} and ${plannedSetVariantWeights.variantId} = ${toVariantId})`,
+        lastReps:
+          toVariantId === null
+            ? null
+            : sql`(select ${plannedSetVariantWeights.lastReps} from ${plannedSetVariantWeights} where ${plannedSetVariantWeights.plannedSetId} = ${plannedSets.id} and ${plannedSetVariantWeights.variantId} = ${toVariantId})`,
       })
       .where(scope),
   );

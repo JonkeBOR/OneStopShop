@@ -1,11 +1,12 @@
+import { type LastPerformance, nextLastPerformance } from './last-performance';
 import { fail, type Result, succeed } from './result';
 import type { SessionPlannedSet, SessionStatus } from './types';
 import { gramsToKg, parseLoggedReps, parseWeightKg } from './values';
 
 export type LogSetDecision = {
   reps: number;
-  weightGrams: number | null;
-  newLastWeightGrams: number | null;
+  weightGrams: number;
+  nextLast: LastPerformance;
 };
 
 type SetValuesInput = { reps: number; weightKg?: number | null };
@@ -19,6 +20,7 @@ export function prefill(
     setNumber: number;
     targetReps: number;
     lastWeightGrams: number | null;
+    lastReps: number | null;
   }[],
 ): SessionPlannedSet[] {
   return [...plannedSets]
@@ -29,12 +31,18 @@ export function prefill(
       targetReps: plannedSet.targetReps,
       suggestedWeightKg:
         plannedSet.lastWeightGrams === null ? null : gramsToKg(plannedSet.lastWeightGrams),
+      lastReps: plannedSet.lastReps,
     }));
 }
 
 export function decideLogSet(input: {
   session: { status: SessionStatus; workoutId: string; trainingBlockId: string };
-  plannedSet: { slotWorkoutId: string; trainingBlockId: string };
+  plannedSet: {
+    slotWorkoutId: string;
+    trainingBlockId: string;
+    targetReps: number;
+    last: LastPerformance;
+  };
   input: SetValuesInput;
 }): Result<LogSetDecision, LogSetError> {
   const { session, plannedSet } = input;
@@ -47,38 +55,45 @@ export function decideLogSet(input: {
   ) {
     return fail('planned-set-not-in-session');
   }
-  return decideValues(input.input);
+  return decideValues(input.input, plannedSet.targetReps, plannedSet.last);
 }
 
 export function decideSetEdit(input: {
   sessionStatus: SessionStatus;
+  targetReps: number;
+  previousLast: LastPerformance;
   input: SetValuesInput;
 }): Result<LogSetDecision, 'session-not-in-progress' | 'invalid-reps' | 'invalid-weight'> {
   if (input.sessionStatus !== 'in_progress') {
     return fail('session-not-in-progress');
   }
-  return decideValues(input.input);
+  return decideValues(input.input, input.targetReps, input.previousLast);
 }
 
 function decideValues(
   input: SetValuesInput,
+  targetReps: number,
+  previous: LastPerformance,
 ): Result<LogSetDecision, 'invalid-reps' | 'invalid-weight'> {
   const reps = parseLoggedReps(input.reps);
   if (!reps.ok) {
     return fail(reps.error);
   }
-  const weightKg = input.weightKg ?? null;
-  if (weightKg === null) {
-    return succeed({ reps: reps.value, weightGrams: null, newLastWeightGrams: null });
+  if (input.weightKg === null || input.weightKg === undefined) {
+    return fail('invalid-weight');
   }
-  const weightGrams = parseWeightKg(weightKg);
+  const weightGrams = parseWeightKg(input.weightKg);
   if (!weightGrams.ok) {
     return fail(weightGrams.error);
   }
   return succeed({
     reps: reps.value,
     weightGrams: weightGrams.value,
-    newLastWeightGrams: weightGrams.value,
+    nextLast: nextLastPerformance({
+      previous,
+      logged: { weightGrams: weightGrams.value, reps: reps.value },
+      targetReps,
+    }),
   });
 }
 

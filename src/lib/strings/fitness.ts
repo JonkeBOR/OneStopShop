@@ -247,6 +247,7 @@ export const fitnessStrings = {
         ? `Save, set ${setNumber}`
         : `Save, set ${setNumber}, ${exerciseName}`,
     loggedLabel: (setNumber: number) => `Set ${setNumber} logged`,
+    repsOfTarget: (targetReps: number) => `/${targetReps}`,
     columns: { set: 'Set', weight: 'Weight (kg)', reps: 'Reps', log: 'Log' },
     finishWorkout: 'Finish workout',
     finishEmptyConfirmLabel: 'Finish',

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  carriedWeightsBySet,
+  carriedLastBySet,
   draftsForNewBlock,
   draftsForNewSlot,
   isActivatable,
@@ -36,6 +36,7 @@ describe('draftsForNewBlock', () => {
         setNumber: 1,
         targetReps: 12,
         lastWeightGrams: null,
+        lastReps: null,
         variantId: null,
         parkedWeights: [],
       },
@@ -45,6 +46,7 @@ describe('draftsForNewBlock', () => {
         setNumber: 2,
         targetReps: 10,
         lastWeightGrams: null,
+        lastReps: null,
         variantId: null,
         parkedWeights: [],
       },
@@ -54,6 +56,7 @@ describe('draftsForNewBlock', () => {
         setNumber: 1,
         targetReps: 8,
         lastWeightGrams: null,
+        lastReps: null,
         variantId: null,
         parkedWeights: [],
       },
@@ -73,6 +76,7 @@ describe('draftsForNewBlock', () => {
         setNumber: 1,
         targetReps: 10,
         lastWeightGrams: 60000,
+        lastReps: null,
         variantId: null,
         parkedWeights: [],
       },
@@ -82,9 +86,29 @@ describe('draftsForNewBlock', () => {
         setNumber: 2,
         targetReps: 10,
         lastWeightGrams: null,
+        lastReps: null,
         variantId: null,
         parkedWeights: [],
       },
+    ]);
+  });
+
+  it('copies each set last weight and last reps onto its draft', () => {
+    expect(
+      draftsForNewBlock(
+        [
+          {
+            slotId: 's1',
+            targetReps: [10, 8],
+            lastWeightsGrams: [60000, null],
+            lastRepsBySet: [8],
+          },
+        ],
+        'b2',
+      ).map((draft) => [draft.lastWeightGrams, draft.lastReps]),
+    ).toEqual([
+      [60000, 8],
+      [null, null],
     ]);
   });
 
@@ -96,7 +120,7 @@ describe('draftsForNewBlock', () => {
             slotId: 's1',
             targetReps: [10, 8],
             variantId: 'v1',
-            parkedWeightsBySet: [[{ variantId: 'v2', lastWeightGrams: 50000 }], []],
+            parkedWeightsBySet: [[{ variantId: 'v2', lastWeightGrams: 50000, lastReps: 12 }], []],
           },
         ],
         'b2',
@@ -108,8 +132,9 @@ describe('draftsForNewBlock', () => {
         setNumber: 1,
         targetReps: 10,
         lastWeightGrams: null,
+        lastReps: null,
         variantId: 'v1',
-        parkedWeights: [{ variantId: 'v2', lastWeightGrams: 50000 }],
+        parkedWeights: [{ variantId: 'v2', lastWeightGrams: 50000, lastReps: 12 }],
       },
       {
         exerciseSlotId: 's1',
@@ -117,6 +142,7 @@ describe('draftsForNewBlock', () => {
         setNumber: 2,
         targetReps: 8,
         lastWeightGrams: null,
+        lastReps: null,
         variantId: 'v1',
         parkedWeights: [],
       },
@@ -199,46 +225,47 @@ describe('planPrescriptionChange', () => {
   });
 });
 
-describe('carriedWeightsBySet', () => {
+describe('carriedLastBySet', () => {
   const blockIds = ['b1', 'b2', 'b3'];
-  const set = (trainingBlockId: string, setNumber: number, lastWeightGrams: number | null) => ({
-    trainingBlockId,
-    setNumber,
-    lastWeightGrams,
-  });
+  const set = (
+    trainingBlockId: string,
+    setNumber: number,
+    lastWeightGrams: number | null,
+    lastReps: number | null = null,
+  ) => ({ trainingBlockId, setNumber, lastWeightGrams, lastReps });
 
-  it('takes each set weight from the block before the current one', () => {
-    const weights = carriedWeightsBySet(blockIds, 'b3', [
-      set('b1', 1, 50000),
-      set('b2', 1, 60000),
-      set('b2', 2, 62500),
-      set('b3', 1, 40000),
+  it('takes each set weight and reps from the block before the current one', () => {
+    const carried = carriedLastBySet(blockIds, 'b3', [
+      set('b1', 1, 50000, 10),
+      set('b2', 1, 60000, 8),
+      set('b2', 2, 62500, 12),
+      set('b3', 1, 40000, 5),
     ]);
-    expect(weights.get(1)).toBe(60000);
-    expect(weights.get(2)).toBe(62500);
+    expect(carried.get(1)).toEqual({ lastWeightGrams: 60000, lastReps: 8 });
+    expect(carried.get(2)).toEqual({ lastWeightGrams: 62500, lastReps: 12 });
   });
 
   it('falls back to the block before that when the previous block has no weight', () => {
-    const weights = carriedWeightsBySet(blockIds, 'b3', [set('b1', 1, 50000), set('b2', 1, null)]);
-    expect(weights.get(1)).toBe(50000);
+    const carried = carriedLastBySet(blockIds, 'b3', [set('b1', 1, 50000, 9), set('b2', 1, null)]);
+    expect(carried.get(1)).toEqual({ lastWeightGrams: 50000, lastReps: 9 });
   });
 
   it('wraps round to the last block of the previous pass', () => {
-    const weights = carriedWeightsBySet(blockIds, 'b1', [
+    const carried = carriedLastBySet(blockIds, 'b1', [
       set('b1', 1, 40000),
       set('b2', 1, 60000),
-      set('b3', 1, 70000),
+      set('b3', 1, 70000, 7),
     ]);
-    expect(weights.get(1)).toBe(70000);
+    expect(carried.get(1)).toEqual({ lastWeightGrams: 70000, lastReps: 7 });
   });
 
   it('uses the current block last, when no other block has a weight', () => {
-    const weights = carriedWeightsBySet(blockIds, 'b2', [set('b2', 1, 40000)]);
-    expect(weights.get(1)).toBe(40000);
+    const carried = carriedLastBySet(blockIds, 'b2', [set('b2', 1, 40000)]);
+    expect(carried.get(1)).toEqual({ lastWeightGrams: 40000, lastReps: null });
   });
 
-  it('has no weight for a set never weighed', () => {
-    expect(carriedWeightsBySet(blockIds, 'b2', [set('b1', 1, null)]).has(1)).toBe(false);
+  it('has nothing for a set never weighed', () => {
+    expect(carriedLastBySet(blockIds, 'b2', [set('b1', 1, null)]).has(1)).toBe(false);
   });
 });
 

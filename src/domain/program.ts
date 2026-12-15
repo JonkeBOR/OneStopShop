@@ -8,6 +8,7 @@ export type PlannedSetDraft = {
   setNumber: number;
   targetReps: number;
   lastWeightGrams?: number | null;
+  lastReps?: number | null;
   variantId?: string | null;
   parkedWeights?: readonly ParkedWeight[];
 };
@@ -57,6 +58,7 @@ export function draftsForNewBlock(
     slotId: string;
     targetReps: readonly number[];
     lastWeightsGrams?: readonly (number | null)[];
+    lastRepsBySet?: readonly (number | null)[];
     variantId?: string | null;
     parkedWeightsBySet?: readonly (readonly ParkedWeight[])[];
   }[],
@@ -66,6 +68,7 @@ export function draftsForNewBlock(
     draftsFor(slot.slotId, newBlockId, slot.targetReps).map((draft, index) => ({
       ...draft,
       lastWeightGrams: slot.lastWeightsGrams?.[index] ?? null,
+      lastReps: slot.lastRepsBySet?.[index] ?? null,
       variantId: slot.variantId ?? null,
       parkedWeights: slot.parkedWeightsBySet?.[index] ?? [],
     })),
@@ -79,28 +82,32 @@ function blocksMostRecentFirst(blockIds: readonly string[], currentBlockId: stri
   return [...before.reverse(), ...fromCurrent.reverse()];
 }
 
-export function carriedWeightsBySet(
+export function carriedLastBySet(
   blockIds: readonly string[],
   currentBlockId: string,
   plannedSets: readonly {
     trainingBlockId: string;
     setNumber: number;
     lastWeightGrams: number | null;
+    lastReps: number | null;
   }[],
-): ReadonlyMap<number, number> {
-  const weights = new Map<number, number>();
+): ReadonlyMap<number, { lastWeightGrams: number; lastReps: number | null }> {
+  const carried = new Map<number, { lastWeightGrams: number; lastReps: number | null }>();
   for (const blockId of blocksMostRecentFirst(blockIds, currentBlockId)) {
     for (const plannedSet of plannedSets) {
       if (
         plannedSet.trainingBlockId === blockId &&
         plannedSet.lastWeightGrams !== null &&
-        !weights.has(plannedSet.setNumber)
+        !carried.has(plannedSet.setNumber)
       ) {
-        weights.set(plannedSet.setNumber, plannedSet.lastWeightGrams);
+        carried.set(plannedSet.setNumber, {
+          lastWeightGrams: plannedSet.lastWeightGrams,
+          lastReps: plannedSet.lastReps,
+        });
       }
     }
   }
-  return weights;
+  return carried;
 }
 
 export function draftsForNewSlot(

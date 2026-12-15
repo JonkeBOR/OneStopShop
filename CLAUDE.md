@@ -74,12 +74,12 @@ dialog on the exercise page. Every session card has an options link to the slot'
 shows the selected variant's description under the variant picker and stays open after a switch.
 Deleting a program is a soft delete: its row stays as a
 tombstone with its name and `deleted_at`, its plan is removed, and every program operation treats
-it as not found. A logged set's reps and weight can be corrected from its row while the session is
-in progress: the log keeps its time, and the planned set's last weight follows the correction. A
+it as not found. Planned sets keep last reps beside last weight, shown as `n/target` in the session's reps field, and a logged set updates them only when its reps reach 70% of the target, rounded up; every set needs a weight and each log snapshots the last weight and reps it was compared with (`domain/last-performance.ts`). A logged set's reps and weight can be corrected from its row while the session is
+in progress: the log keeps its time, and the correction re-runs the rule from the log's snapshot. A
 trigger keeps every other column, and every log of a finished session, immutable. The profile page has a bodyweight chart and the exercise page a chart with program
 bands of each session's heaviest weight, or of its best estimated 1RM, built with Recharts from
 `domain/progress-chart.ts`. The finished screen classifies the session into one of six achievement
-categories (`domain/achievement.ts`) and shows one of that category's stored affirmations, picked by
+categories (`domain/achievement.ts`, an exercise improved when any set beat its snapshot) and shows one of that category's stored affirmations, picked by
 the session's position in its week, and falls back to the fixed lines. It never calls Gemini. The
 affirmations come from a weekly job in a separate cron-only Worker, `onestopshop-jobs`, which asks
 Gemini through the feature-agnostic client in `src/infrastructure/gemini/client.ts` and replaces the
@@ -97,8 +97,9 @@ and `jobs/` holds only the Worker's deploy configuration. See
 [015-weekly-affirmation-categories.md](docs/architecture/015-weekly-affirmation-categories.md),
 [016-clean-architecture-layers.md](docs/architecture/016-clean-architecture-layers.md),
 [017-editable-set-logs-in-progress.md](docs/architecture/017-editable-set-logs-in-progress.md),
-[018-variant-descriptions.md](docs/architecture/018-variant-descriptions.md) and
-[019-home-and-profile.md](docs/architecture/019-home-and-profile.md).
+[018-variant-descriptions.md](docs/architecture/018-variant-descriptions.md),
+[019-home-and-profile.md](docs/architecture/019-home-and-profile.md) and
+[020-last-reps-and-the-70-percent-rule.md](docs/architecture/020-last-reps-and-the-70-percent-rule.md).
 
 Deployment is continuous: `.github/workflows/deploy.yml` runs the gate, the remote D1 migrations
 and the OpenNext build and deploy, then deploys the jobs Worker, on every push to `main`. Merging

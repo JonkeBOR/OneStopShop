@@ -180,6 +180,7 @@ function setLog(overrides: {
     reps: overrides.reps,
     weightKg: overrides.weightKg,
     variantId: overrides.variantId === undefined ? 'a' : overrides.variantId,
+    previousLast: { weightKg: null, reps: null },
     context: {
       programId: 'p',
       cycleId: 'c',

@@ -72,6 +72,7 @@ export type SetLog = {
   reps: number;
   weightKg: number | null;
   variantId: string | null;
+  previousLast: { weightKg: number | null; reps: number | null };
   context: SetLogContext;
 };
 
@@ -82,6 +83,7 @@ export type SessionPlannedSet = {
   setNumber: number;
   targetReps: number;
   suggestedWeightKg: number | null;
+  lastReps: number | null;
 };
 
 export type SessionSlot = {

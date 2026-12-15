@@ -38,6 +38,54 @@
   background-color: transparent;
 }
 
+.repsField {
+  composes: field from './Appearance.module.css';
+  display: flex;
+  align-items: center;
+  padding-inline: 0;
+  font-size: var(--font-size-headline);
+  font-weight: 600;
+}
+
+.repsField:focus-within {
+  border-color: var(--color-metal-shadow);
+  background-color: var(--color-background);
+}
+
+.logged .repsField:not(:focus-within) {
+  background-color: transparent;
+}
+
+.repsInput {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  text-align: end;
+}
+
+.repsInput:focus {
+  outline: none;
+}
+
+.repsTarget {
+  flex: 1;
+  color: var(--color-text-muted);
+  font-weight: 500;
+  text-align: start;
+}
+
+.short {
+  color: var(--color-warning);
+}
+
+.over {
+  color: var(--color-success);
+}
+
 .input::placeholder {
   color: var(--color-text-muted);
   opacity: 1;

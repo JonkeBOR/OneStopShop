@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import {
-  bestEstimatedOneRepMaxKg,
-  exerciseVariantKey,
-  sessionAchievement,
-  type PreviousBests,
-} from './achievement';
+import { sessionAchievement } from './achievement';
 import type { SessionSlot, SessionView, SetLog } from './types';
 
-type LoggedSet = readonly [reps: number, weightKg: number | null];
+type LoggedSet = readonly [
+  reps: number,
+  weightKg: number | null,
+  previous?: readonly [weightKg: number | null, reps: number | null],
+];
 
 type SlotSpec = {
   exerciseId: string;
@@ -20,7 +19,7 @@ type SlotSpec = {
 function setLog(
   exerciseId: string,
   variantId: string,
-  [reps, weightKg]: LoggedSet,
+  [reps, weightKg, previous = [null, null]]: LoggedSet,
   index: number,
 ): SetLog {
   return {
@@ -31,6 +30,7 @@ function setLog(
     reps,
     weightKg,
     variantId,
+    previousLast: { weightKg: previous[0], reps: previous[1] },
     context: {
       programId: 'program',
       cycleId: 'cycle',
@@ -60,6 +60,7 @@ function slot({
       setNumber: index + 1,
       targetReps: 5,
       suggestedWeightKg: null,
+      lastReps: null,
     })),
     loggedSets: logged.map((set, index) => setLog(exerciseId, variantId, set, index)),
     variant: { id: variantId, name: variantId, description: null },
@@ -79,168 +80,104 @@ function session(...slots: SessionSlot[]): SessionView {
   };
 }
 
-function bests(entries: Record<string, number>): PreviousBests {
-  return new Map(Object.entries(entries));
-}
-
-const noHistory: PreviousBests = new Map();
-
 describe('sessionAchievement', () => {
-  it('is skipped-whole-workout when no set is logged', () => {
-    expect(sessionAchievement(session(slot({ exerciseId: 'press', planned: 2 })), noHistory)).toBe(
+  it('is skipped-whole-workout when nothing was logged', () => {
+    expect(sessionAchievement(session(slot({ exerciseId: 'press', planned: 2 })))).toBe(
       'skipped-whole-workout',
     );
   });
 
-  it('is skipped-whole-exercise when a required exercise has no sets', () => {
+  it('is skipped-whole-exercise when a required exercise has no logs', () => {
     const finished = session(
-      slot({ exerciseId: 'press', planned: 1, logged: [[5, 100]] }),
+      slot({ exerciseId: 'press', planned: 1, logged: [[5, 50]] }),
       slot({ exerciseId: 'squat', planned: 1 }),
     );
-
-    expect(sessionAchievement(finished, noHistory)).toBe('skipped-whole-exercise');
+    expect(sessionAchievement(finished)).toBe('skipped-whole-exercise');
   });
 
-  it('is skipped-sets when every required exercise has some sets but one is short', () => {
+  it('is skipped-sets when a required exercise has fewer logs than planned', () => {
+    const finished = session(slot({ exerciseId: 'press', planned: 3, logged: [[5, 50]] }));
+    expect(sessionAchievement(finished)).toBe('skipped-sets');
+  });
+
+  it('leaves out an optional exercise with no logs', () => {
     const finished = session(
-      slot({ exerciseId: 'press', planned: 1, logged: [[5, 100]] }),
-      slot({ exerciseId: 'squat', planned: 3, logged: [[5, 120]] }),
+      slot({ exerciseId: 'press', planned: 1, logged: [[5, 50]] }),
+      slot({ exerciseId: 'curl', planned: 1, optional: true }),
     );
-
-    expect(sessionAchievement(finished, noHistory)).toBe('skipped-sets');
+    expect(sessionAchievement(finished)).toBe('fully-completed');
   });
 
-  it('prefers skipped-whole-exercise when one exercise is skipped whole and another partly', () => {
+  it('is fully-completed when no set improved', () => {
+    const finished = session(slot({ exerciseId: 'press', planned: 1, logged: [[5, 50, [50, 5]]] }));
+    expect(sessionAchievement(finished)).toBe('fully-completed');
+  });
+
+  it('counts a set with more reps at the same weight as improved', () => {
     const finished = session(
-      slot({ exerciseId: 'press', planned: 3, logged: [[5, 100]] }),
-      slot({ exerciseId: 'squat', planned: 1 }),
+      slot({
+        exerciseId: 'press',
+        planned: 2,
+        logged: [
+          [5, 50, [50, 5]],
+          [6, 50, [50, 5]],
+        ],
+      }),
     );
-
-    expect(sessionAchievement(finished, noHistory)).toBe('skipped-whole-exercise');
+    expect(sessionAchievement(finished)).toBe('fully-completed-with-improvements');
   });
 
-  it('ignores a skipped optional exercise', () => {
+  it('counts a heavier set that reaches the threshold as improved', () => {
+    const finished = session(slot({ exerciseId: 'press', planned: 1, logged: [[4, 55, [50, 5]]] }));
+    expect(sessionAchievement(finished)).toBe('fully-completed-with-improvements');
+  });
+
+  it('does not count a heavier set below the threshold', () => {
+    const finished = session(slot({ exerciseId: 'press', planned: 1, logged: [[3, 55, [50, 5]]] }));
+    expect(sessionAchievement(finished)).toBe('fully-completed');
+  });
+
+  it('counts reps above twelve', () => {
+    const finished = session(slot({ exerciseId: 'fly', planned: 1, logged: [[13, 30, [30, 10]]] }));
+    expect(sessionAchievement(finished)).toBe('fully-completed-with-improvements');
+  });
+
+  it('ignores a set whose snapshot has no last weight or reps', () => {
     const finished = session(
-      slot({ exerciseId: 'press', planned: 1, logged: [[5, 100]] }),
-      slot({ exerciseId: 'curl', planned: 2, optional: true }),
+      slot({
+        exerciseId: 'press',
+        planned: 2,
+        logged: [
+          [9, 60],
+          [9, 60, [60, null]],
+        ],
+      }),
     );
-
-    expect(sessionAchievement(finished, noHistory)).toBe('fully-completed');
+    expect(sessionAchievement(finished)).toBe('fully-completed');
   });
 
-  it('ignores a required slot with no planned sets', () => {
+  it('counts an exercise once however many sets improved', () => {
     const finished = session(
-      slot({ exerciseId: 'press', planned: 1, logged: [[5, 100]] }),
-      slot({ exerciseId: 'squat', planned: 0 }),
+      slot({
+        exerciseId: 'press',
+        planned: 2,
+        logged: [
+          [6, 50, [50, 5]],
+          [7, 50, [50, 5]],
+        ],
+      }),
     );
-
-    expect(sessionAchievement(finished, noHistory)).toBe('fully-completed');
+    expect(sessionAchievement(finished)).toBe('fully-completed-with-improvements');
   });
 
-  it('is fully-completed when nothing has history', () => {
-    const finished = session(slot({ exerciseId: 'press', planned: 1, logged: [[5, 100]] }));
-
-    expect(sessionAchievement(finished, noHistory)).toBe('fully-completed');
-  });
-
-  it('is fully-completed when an exercise with history did not improve', () => {
-    const finished = session(slot({ exerciseId: 'press', planned: 1, logged: [[1, 100]] }));
-
-    expect(sessionAchievement(finished, bests({ 'press|v': 100 }))).toBe('fully-completed');
-  });
-
-  it('is fully-completed-with-improvements when one of two exercises with history improved', () => {
+  it('is improvements-on-several-exercises when two exercises improved', () => {
     const finished = session(
-      slot({ exerciseId: 'press', planned: 1, logged: [[1, 101]] }),
-      slot({ exerciseId: 'squat', planned: 1, logged: [[1, 150]] }),
+      slot({ exerciseId: 'press', planned: 1, logged: [[6, 50, [50, 5]]] }),
+      slot({ exerciseId: 'squat', planned: 1, logged: [[6, 100, [100, 5]]] }),
+      slot({ exerciseId: 'row', planned: 1, logged: [[5, 60, [60, 5]]] }),
     );
-
-    expect(sessionAchievement(finished, bests({ 'press|v': 100, 'squat|v': 150 }))).toBe(
-      'fully-completed-with-improvements',
-    );
-  });
-
-  it('counts an improved optional exercise', () => {
-    const finished = session(
-      slot({ exerciseId: 'press', planned: 1, logged: [[1, 100]] }),
-      slot({ exerciseId: 'curl', planned: 1, optional: true, logged: [[1, 21]] }),
-    );
-
-    expect(sessionAchievement(finished, bests({ 'press|v': 100, 'curl|v': 20 }))).toBe(
-      'fully-completed-with-improvements',
-    );
-  });
-
-  it('is fully-completed-with-improvements-on-several-exercises when two exercises improved', () => {
-    const finished = session(
-      slot({ exerciseId: 'press', planned: 1, logged: [[1, 101]] }),
-      slot({ exerciseId: 'squat', planned: 1, logged: [[1, 151]] }),
-    );
-
-    expect(sessionAchievement(finished, bests({ 'press|v': 100, 'squat|v': 150 }))).toBe(
+    expect(sessionAchievement(finished)).toBe(
       'fully-completed-with-improvements-on-several-exercises',
     );
-  });
-
-  it('is fully-completed-with-improvements-on-several-exercises when two of three exercises improved', () => {
-    const finished = session(
-      slot({ exerciseId: 'press', planned: 1, logged: [[1, 101]] }),
-      slot({ exerciseId: 'squat', planned: 1, logged: [[1, 151]] }),
-      slot({ exerciseId: 'row', planned: 1, logged: [[1, 50]] }),
-    );
-
-    expect(
-      sessionAchievement(finished, bests({ 'press|v': 100, 'squat|v': 150, 'row|v': 60 })),
-    ).toBe('fully-completed-with-improvements-on-several-exercises');
-  });
-
-  it('is fully-completed-with-improvements when the only exercise with history improved', () => {
-    const finished = session(
-      slot({ exerciseId: 'press', planned: 1, logged: [[1, 101]] }),
-      slot({ exerciseId: 'squat', planned: 1, logged: [[1, 80]] }),
-    );
-
-    expect(sessionAchievement(finished, bests({ 'press|v': 100 }))).toBe(
-      'fully-completed-with-improvements',
-    );
-  });
-
-  it('ignores sets without a weight', () => {
-    const finished = session(slot({ exerciseId: 'press', planned: 1, logged: [[20, null]] }));
-
-    expect(sessionAchievement(finished, bests({ 'press|v': 100 }))).toBe('fully-completed');
-  });
-
-  it('treats a different variant as no history', () => {
-    const finished = session(
-      slot({ exerciseId: 'press', planned: 1, logged: [[1, 101]], variantId: 'b' }),
-    );
-
-    expect(sessionAchievement(finished, bests({ 'press|a': 100 }))).toBe('fully-completed');
-  });
-});
-
-describe('bestEstimatedOneRepMaxKg', () => {
-  it('gives the best estimated 1RM of the weighted sets', () => {
-    const sets = (
-      [
-        [5, 100],
-        [1, 110],
-        [8, null],
-      ] as const
-    ).map((set, index) => setLog('press', 'v', set, index));
-
-    expect(bestEstimatedOneRepMaxKg(sets)).toBeCloseTo(116.667, 3);
-  });
-
-  it('gives nothing when no set has a weight', () => {
-    expect(bestEstimatedOneRepMaxKg([setLog('press', 'v', [5, null], 0)])).toBeNull();
-  });
-});
-
-describe('exerciseVariantKey', () => {
-  it('keeps exercises and variants apart', () => {
-    expect(exerciseVariantKey('press', 'v')).toBe('press|v');
-    expect(exerciseVariantKey('press', null)).not.toBe(exerciseVariantKey('press', 'v'));
   });
 });
