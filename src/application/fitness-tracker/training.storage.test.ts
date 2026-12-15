@@ -593,23 +593,21 @@ describe('training', () => {
         .set({ lastWeightGrams: 55000, lastReps: 10 })
         .where(eq(plannedSets.exerciseSlotId, slotId));
       const session = await open(program.workouts[0]?.id ?? '');
+      const lastOf = async (id: string) => {
+        const [row] = await db.select().from(plannedSets).where(eq(plannedSets.id, id));
+        return [row?.lastWeightGrams, row?.lastReps];
+      };
+      const plannedSetId = session.slots[0]?.plannedSets[0]?.id ?? '';
       const logged = expectOk(
-        await logSet(
-          db,
-          profileId,
-          session.id,
-          session.slots[0]?.plannedSets[0]?.id ?? '',
-          { reps: 8, weightKg: 60 },
-          now,
-        ),
+        await logSet(db, profileId, session.id, plannedSetId, { reps: 8, weightKg: 60 }, now),
       );
-      expect((await lastPerformances(slotId))[0]).toEqual([60000, 8]);
+      expect(await lastOf(plannedSetId)).toEqual([60000, 8]);
 
       expectOk(await editSetLog(db, profileId, session.id, logged.id, { reps: 6, weightKg: 60 }));
-      expect((await lastPerformances(slotId))[0]).toEqual([55000, 10]);
+      expect(await lastOf(plannedSetId)).toEqual([55000, 10]);
 
       expectOk(await editSetLog(db, profileId, session.id, logged.id, { reps: 9, weightKg: 60 }));
-      expect((await lastPerformances(slotId))[0]).toEqual([60000, 9]);
+      expect(await lastOf(plannedSetId)).toEqual([60000, 9]);
     });
 
     it('refuses once the session is finished, changing nothing', async () => {

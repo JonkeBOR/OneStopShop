@@ -18,7 +18,11 @@ export function parseVariantDescription(
   return succeed(description);
 }
 
-export type ParkedWeight = { variantId: string; lastWeightGrams: number };
+export type ParkedWeight = {
+  variantId: string;
+  lastWeightGrams: number;
+  lastReps: number | null;
+};
 
 export type VariantSwitchDecision = { kind: 'switch' } | { kind: 'unchanged' };
 

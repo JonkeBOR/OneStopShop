@@ -4,7 +4,7 @@ import { alias } from 'drizzle-orm/sqlite-core';
 import type { Database } from '@/infrastructure/db/client';
 import { canUseInSlot } from '@/domain/exercise';
 import {
-  carriedWeightsBySet,
+  carriedLastBySet,
   draftsForNewBlock,
   draftsForNewSlot,
   type PlannedSetDraft,
@@ -42,10 +42,11 @@ type ExistingPlannedSet = {
   trainingBlockId: string;
   setNumber: number;
   lastWeightGrams: number | null;
+  lastReps: number | null;
 };
 
-const plannedSetColumns = 7;
-const parkedWeightColumns = 3;
+const plannedSetColumns = 8;
+const parkedWeightColumns = 4;
 const trainingBlockColumns = 4;
 
 export async function loadProgramRows(
@@ -172,6 +173,7 @@ function insertPlannedSets(db: Database, drafts: readonly PlannedSetDraft[]): St
     setNumber: draft.setNumber,
     targetReps: draft.targetReps,
     lastWeightGrams: draft.lastWeightGrams ?? null,
+    lastReps: draft.lastReps ?? null,
     variantId: draft.variantId ?? null,
   }));
   const parkedRows = rows.flatMap((row, index) =>
@@ -179,6 +181,7 @@ function insertPlannedSets(db: Database, drafts: readonly PlannedSetDraft[]): St
       plannedSetId: row.id,
       variantId: parked.variantId,
       lastWeightGrams: parked.lastWeightGrams,
+      lastReps: parked.lastReps,
     })),
   );
   return [
@@ -402,6 +405,9 @@ export async function addTrainingBlock(
         lastWeightsGrams: slot.isPeriodized
           ? []
           : lastBlockSets.map((plannedSet) => plannedSet.lastWeightGrams),
+        lastRepsBySet: slot.isPeriodized
+          ? []
+          : lastBlockSets.map((plannedSet) => plannedSet.lastReps),
         variantId: slot.plannedSets[0]?.variantId ?? null,
         parkedWeightsBySet: slot.isPeriodized
           ? []
@@ -430,6 +436,7 @@ async function parkedWeightsOfBlock(
       plannedSetId: plannedSetVariantWeights.plannedSetId,
       variantId: plannedSetVariantWeights.variantId,
       lastWeightGrams: plannedSetVariantWeights.lastWeightGrams,
+      lastReps: plannedSetVariantWeights.lastReps,
     })
     .from(plannedSetVariantWeights)
     .innerJoin(plannedSets, eq(plannedSets.id, plannedSetVariantWeights.plannedSetId))
@@ -724,6 +731,7 @@ async function existingPlannedSets(db: Database, slotId: string): Promise<Existi
       trainingBlockId: plannedSets.trainingBlockId,
       setNumber: plannedSets.setNumber,
       lastWeightGrams: plannedSets.lastWeightGrams,
+      lastReps: plannedSets.lastReps,
     })
     .from(plannedSets)
     .where(eq(plannedSets.exerciseSlotId, slotId));
@@ -887,7 +895,7 @@ export async function setSlotPeriodization(
         db.update(exerciseSlots).set({ isPeriodized: true }).where(eq(exerciseSlots.id, slotId)),
         db
           .update(plannedSets)
-          .set({ lastWeightGrams: null })
+          .set({ lastWeightGrams: null, lastReps: null })
           .where(eq(plannedSets.exerciseSlotId, slotId)),
         deleteParkedWeightsOfSlot(db, slotId),
       ]);
@@ -917,14 +925,15 @@ export async function setSlotPeriodization(
     return fail(statements.error);
   }
   const currentBlockId = cycle?.currentBlockId ?? '';
-  const carried = carriedWeightsBySet(blockIds, currentBlockId, existing);
+  const carried = carriedLastBySet(blockIds, currentBlockId, existing);
   const carriedParked = [...groupByVariant(parked)].flatMap(([parkedVariantId, rows]) =>
-    [...carriedWeightsBySet(blockIds, currentBlockId, rows)]
+    [...carriedLastBySet(blockIds, currentBlockId, rows)]
       .filter(([setNumber]) => setNumber <= input.targetReps.length)
-      .map(([setNumber, lastWeightGrams]) =>
+      .map(([setNumber, { lastWeightGrams, lastReps }]) =>
         parkWeightOnSetNumber(db, slotId, setNumber, {
           variantId: parkedVariantId,
           lastWeightGrams,
+          lastReps,
         }),
       ),
   );
@@ -934,7 +943,10 @@ export async function setSlotPeriodization(
     ...input.targetReps.map((_, index) =>
       db
         .update(plannedSets)
-        .set({ lastWeightGrams: carried.get(index + 1) ?? null })
+        .set({
+          lastWeightGrams: carried.get(index + 1)?.lastWeightGrams ?? null,
+          lastReps: carried.get(index + 1)?.lastReps ?? null,
+        })
         .where(and(eq(plannedSets.exerciseSlotId, slotId), eq(plannedSets.setNumber, index + 1))),
     ),
     deleteParkedWeightsOfSlot(db, slotId),
@@ -950,6 +962,7 @@ async function parkedWeightsOfSlot(db: Database, slotId: string): Promise<SlotPa
     .select({
       variantId: plannedSetVariantWeights.variantId,
       lastWeightGrams: plannedSetVariantWeights.lastWeightGrams,
+      lastReps: plannedSetVariantWeights.lastReps,
       trainingBlockId: plannedSets.trainingBlockId,
       setNumber: plannedSets.setNumber,
     })
@@ -978,7 +991,7 @@ function parkWeightOnSetNumber(
         plannedSetId: plannedSets.id,
         variantId: sql<string>`${parked.variantId}`.as('variant_id'),
         lastWeightGrams: sql<number>`${parked.lastWeightGrams}`.as('last_weight_grams'),
-        lastReps: sql<number | null>`NULL`.as('last_reps'),
+        lastReps: sql<number | null>`${parked.lastReps}`.as('last_reps'),
       })
       .from(plannedSets)
       .where(and(eq(plannedSets.exerciseSlotId, slotId), eq(plannedSets.setNumber, setNumber))),
@@ -1032,7 +1045,7 @@ export async function replaceSlotExercise(
     deleteParkedWeightsOfSlot(db, slotId),
     db
       .update(plannedSets)
-      .set({ lastWeightGrams: null, variantId })
+      .set({ lastWeightGrams: null, lastReps: null, variantId })
       .where(eq(plannedSets.exerciseSlotId, slotId)),
   ]);
   return getProgram(db, profileId, programId);
