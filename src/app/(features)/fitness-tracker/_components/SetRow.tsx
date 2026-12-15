@@ -27,6 +27,13 @@ type SetRowProps = {
 
 const columnCount = 4;
 
+function repsClassNameFor(reps: number | null, targetReps: number): string {
+  if (reps === null || reps === targetReps) {
+    return '';
+  }
+  return (reps < targetReps ? styles.short : styles.over) ?? '';
+}
+
 export function SetRow({
   sessionId,
   exerciseName,
@@ -46,13 +53,16 @@ export function SetRow({
     plannedSet.suggestedWeightKg === null ? '' : formatKg(plannedSet.suggestedWeightKg);
   const typed = action.pending ? undefined : draft;
   const weightText = typed?.weight ?? (shown ? weightTextOf(shown.weightKg) : '');
-  const repsText = typed?.reps ?? String(shown ? shown.reps : plannedSet.targetReps);
+  const repsText =
+    typed?.reps ?? String(shown ? shown.reps : (plannedSet.lastReps ?? plannedSet.targetReps));
+  const typedReps = parseReps(repsText);
+  const repsClassName = repsClassNameFor(typedReps, plannedSet.targetReps);
   const errorMessage = inputError ?? action.errorMessage;
 
   function readValues(): LoggedValues | null {
     const typedWeight = shown || weightText.trim() !== '' ? weightText : suggestedWeightText;
     const weightKg = parseKgInput(typedWeight);
-    if (!weightKg.ok) {
+    if (!weightKg.ok || weightKg.value === null) {
       setInputError(fitnessErrorStrings['invalid-weight']);
       return null;
     }
@@ -119,16 +129,21 @@ export function SetRow({
           />
         </td>
         <td>
-          <input
-            className={styles.input}
-            type="text"
-            inputMode="numeric"
-            autoComplete="off"
-            aria-label={fitnessStrings.session.repsLabel(plannedSet.setNumber, exerciseName)}
-            readOnly={isLogged && logged === null}
-            value={repsText}
-            onChange={(event) => onDraftChange({ reps: event.target.value })}
-          />
+          <div className={styles.repsField}>
+            <input
+              className={`${styles.repsInput} ${repsClassName}`}
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
+              aria-label={fitnessStrings.session.repsLabel(plannedSet.setNumber, exerciseName)}
+              readOnly={isLogged && logged === null}
+              value={repsText}
+              onChange={(event) => onDraftChange({ reps: event.target.value })}
+            />
+            <span className={styles.repsTarget}>
+              {fitnessStrings.session.repsOfTarget(plannedSet.targetReps)}
+            </span>
+          </div>
         </td>
         <td className={styles.action}>
           {isLogged ? (
