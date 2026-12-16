@@ -482,7 +482,7 @@ export async function logSet(
     db.insert(setLogs).values(row),
     db
       .update(plannedSets)
-      .set({ lastWeightGrams: decision.value.newLastWeightGrams })
+      .set({ lastWeightGrams: decision.value.weightGrams, lastReps: decision.value.reps })
       .where(
         target.isPeriodized
           ? eq(plannedSets.id, plannedSetId)
@@ -544,7 +544,7 @@ export async function editSetLog(
     statements.push(
       db
         .update(plannedSets)
-        .set({ lastWeightGrams: decision.value.newLastWeightGrams })
+        .set({ lastWeightGrams: decision.value.weightGrams, lastReps: decision.value.reps })
         .where(
           slot.isPeriodized
             ? and(sameSet, eq(plannedSets.trainingBlockId, log.trainingBlockId))

@@ -251,6 +251,177 @@ describe('periodization', () => {
     ]);
   });
 
+  async function lastRepsByBlock(program: Program): Promise<(number | null)[][]> {
+    const rows = await testDatabase.db
+      .select({
+        blockId: plannedSets.trainingBlockId,
+        setNumber: plannedSets.setNumber,
+        lastReps: plannedSets.lastReps,
+      })
+      .from(plannedSets)
+      .where(eq(plannedSets.exerciseSlotId, slotIdOf(program)));
+    return program.blocks.map((block) =>
+      rows
+        .filter((row) => row.blockId === block.id)
+        .sort((left, right) => left.setNumber - right.setNumber)
+        .map((row) => row.lastReps),
+    );
+  }
+
+  async function setLast(
+    program: Program,
+    blockIndex: number,
+    setNumber: number,
+    grams: number,
+    reps: number,
+  ): Promise<void> {
+    await testDatabase.db
+      .update(plannedSets)
+      .set({ lastWeightGrams: grams, lastReps: reps })
+      .where(
+        and(
+          eq(plannedSets.exerciseSlotId, slotIdOf(program)),
+          eq(plannedSets.trainingBlockId, program.blocks[blockIndex]?.id ?? ''),
+          eq(plannedSets.setNumber, setNumber),
+        ),
+      );
+  }
+
+  async function parkedRepsOfBlock(
+    program: Program,
+    blockIndex: number,
+  ): Promise<(number | null)[]> {
+    const rows = await testDatabase.db
+      .select({ setNumber: plannedSets.setNumber, lastReps: plannedSetVariantWeights.lastReps })
+      .from(plannedSetVariantWeights)
+      .innerJoin(plannedSets, eq(plannedSets.id, plannedSetVariantWeights.plannedSetId))
+      .where(
+        and(
+          eq(plannedSets.exerciseSlotId, slotIdOf(program)),
+          eq(plannedSets.trainingBlockId, program.blocks[blockIndex]?.id ?? ''),
+        ),
+      );
+    return rows.sort((left, right) => left.setNumber - right.setNumber).map((row) => row.lastReps);
+  }
+
+  it('turning periodization off carries last reps with the last weight, parked ones included', async () => {
+    const { db } = testDatabase;
+    const program = await programWithSlot(3, true);
+    const [, bId] = await addVariants(program.workouts[0]?.slots[0]?.exercise.id ?? '', ['A', 'B']);
+    expectOk(await activateProgram(db, profileId, program.id, tick()));
+    expectOk(await skipToBlock(db, profileId, { blockId: program.blocks[2]?.id ?? '' }, tick()));
+    await setLast(program, 0, 1, 50000, 10);
+    await setLast(program, 1, 1, 60000, 8);
+    await setLast(program, 1, 2, 62500, 12);
+    const parkedSet = program.workouts[0]?.slots[0]?.prescriptions[1]?.plannedSets[0];
+    await db.insert(plannedSetVariantWeights).values({
+      plannedSetId: parkedSet?.id ?? '',
+      variantId: bId ?? '',
+      lastWeightGrams: 40000,
+      lastReps: 14,
+    });
+
+    expectOk(
+      await setSlotPeriodization(db, profileId, slotIdOf(program), {
+        isPeriodized: false,
+        targetReps: [10, 10],
+      }),
+    );
+
+    expect(await lastRepsByBlock(program)).toEqual([
+      [8, 12],
+      [8, 12],
+      [8, 12],
+    ]);
+    expect(await parkedRepsOfBlock(program, 0)).toEqual([14]);
+    expect(await parkedRepsOfBlock(program, 2)).toEqual([14]);
+  });
+
+  it('turning periodization on clears last reps with the weights', async () => {
+    const { db } = testDatabase;
+    const program = await programWithSlot(2, false);
+    await setLast(program, 0, 1, 50000, 9);
+    await setLast(program, 1, 1, 50000, 9);
+
+    expectOk(await setSlotPeriodization(db, profileId, slotIdOf(program), { isPeriodized: true }));
+
+    expect(await lastRepsByBlock(program)).toEqual([
+      [null, null],
+      [null, null],
+    ]);
+  });
+
+  it('a new block copies last reps and parked reps for a non-periodized slot only', async () => {
+    const { db } = testDatabase;
+    const program = await createProgramFromSpec(
+      db,
+      profileId,
+      {
+        blockCount: 1,
+        workouts: [
+          {
+            name: 'Upper',
+            slots: [
+              { exercise: 'Curl', targetReps: [12], isPeriodized: false },
+              { exercise: 'Press', targetReps: [5], isPeriodized: true },
+            ],
+          },
+        ],
+      },
+      tick(),
+    );
+    const [, curlCableId] = await addVariants(program.workouts[0]?.slots[0]?.exercise.id ?? '', [
+      'Barbell',
+      'Cable',
+    ]);
+    await db
+      .update(plannedSets)
+      .set({ lastWeightGrams: 20000, lastReps: 11 })
+      .where(
+        inArray(
+          plannedSets.exerciseSlotId,
+          program.workouts[0]?.slots.map((slot) => slot.id) ?? [],
+        ),
+      );
+    await db.insert(plannedSetVariantWeights).values({
+      plannedSetId: program.workouts[0]?.slots[0]?.prescriptions[0]?.plannedSets[0]?.id ?? '',
+      variantId: curlCableId ?? '',
+      lastWeightGrams: 15000,
+      lastReps: 13,
+    });
+
+    expectOk(await addTrainingBlock(db, profileId, program.id, {}));
+
+    const rows = await db
+      .select({
+        slotId: plannedSets.exerciseSlotId,
+        lastReps: plannedSets.lastReps,
+        parkedReps: plannedSetVariantWeights.lastReps,
+      })
+      .from(plannedSets)
+      .leftJoin(plannedSetVariantWeights, eq(plannedSetVariantWeights.plannedSetId, plannedSets.id))
+      .where(
+        inArray(
+          plannedSets.exerciseSlotId,
+          program.workouts[0]?.slots.map((slot) => slot.id) ?? [],
+        ),
+      );
+    const curlId = program.workouts[0]?.slots[0]?.id;
+    const pressId = program.workouts[0]?.slots[1]?.id;
+    expect(
+      rows.filter((row) => row.slotId === curlId).map((row) => [row.lastReps, row.parkedReps]),
+    ).toEqual([
+      [11, 13],
+      [11, 13],
+    ]);
+    expect(
+      rows
+        .filter((row) => row.slotId === pressId)
+        .map((row) => row.lastReps)
+        .toSorted((left, right) => (left ?? -1) - (right ?? -1)),
+    ).toEqual([null, 11]);
+  });
+
   it('turning periodization on keeps the scheme in every block and clears the weights', async () => {
     const { db } = testDatabase;
     const program = await programWithSlot(2, false);

@@ -5,35 +5,34 @@ describe('prefill', () => {
   it('rule 14: suggests the last weight in kilograms and nothing when there is none', () => {
     expect(
       prefill([
-        { id: 'p2', setNumber: 2, targetReps: 12, lastWeightGrams: 62000 },
-        { id: 'p1', setNumber: 1, targetReps: 12, lastWeightGrams: 65000 },
-        { id: 'p3', setNumber: 3, targetReps: 12, lastWeightGrams: null },
+        { id: 'p2', setNumber: 2, targetReps: 12, lastWeightGrams: 62000, lastReps: null },
+        { id: 'p1', setNumber: 1, targetReps: 12, lastWeightGrams: 65000, lastReps: 8 },
+        { id: 'p3', setNumber: 3, targetReps: 12, lastWeightGrams: null, lastReps: null },
       ]),
     ).toEqual([
-      { id: 'p1', setNumber: 1, targetReps: 12, suggestedWeightKg: 65 },
-      { id: 'p2', setNumber: 2, targetReps: 12, suggestedWeightKg: 62 },
-      { id: 'p3', setNumber: 3, targetReps: 12, suggestedWeightKg: null },
+      { id: 'p1', setNumber: 1, targetReps: 12, suggestedWeightKg: 65, lastReps: 8 },
+      { id: 'p2', setNumber: 2, targetReps: 12, suggestedWeightKg: 62, lastReps: null },
+      { id: 'p3', setNumber: 3, targetReps: 12, suggestedWeightKg: null, lastReps: null },
     ]);
   });
 });
 
 describe('decideSetEdit', () => {
-  it('returns the corrected reps and weight and the new last weight', () => {
+  it('returns the corrected reps and weight', () => {
     expect(
       decideSetEdit({ sessionStatus: 'in_progress', input: { reps: 8, weightKg: 47.5 } }),
     ).toEqual({
       ok: true,
-      value: { reps: 8, weightGrams: 47500, newLastWeightGrams: 47500 },
+      value: { reps: 8, weightGrams: 47500 },
     });
   });
 
-  it('accepts a correction without weight, which clears the last weight', () => {
+  it('refuses a correction without a weight', () => {
+    const expected = { ok: false, error: 'invalid-weight' };
     expect(
       decideSetEdit({ sessionStatus: 'in_progress', input: { reps: 8, weightKg: null } }),
-    ).toEqual({
-      ok: true,
-      value: { reps: 8, weightGrams: null, newLastWeightGrams: null },
-    });
+    ).toEqual(expected);
+    expect(decideSetEdit({ sessionStatus: 'in_progress', input: { reps: 8 } })).toEqual(expected);
   });
 
   it('refuses a session that is finished', () => {
@@ -61,15 +60,15 @@ describe('decideLogSet', () => {
   const session = { status: 'in_progress' as const, workoutId: 'w1', trainingBlockId: 'b2' };
   const plannedSet = { slotWorkoutId: 'w1', trainingBlockId: 'b2' };
 
-  it('rules 15 and 16: returns the reps and weight and the new last weight', () => {
+  it('rules 15 and 16: returns the reps and weight', () => {
     expect(decideLogSet({ session, plannedSet, input: { reps: 10, weightKg: 22.5 } })).toEqual({
       ok: true,
-      value: { reps: 10, weightGrams: 22500, newLastWeightGrams: 22500 },
+      value: { reps: 10, weightGrams: 22500 },
     });
   });
 
-  it('accepts a set without weight, which clears the last weight', () => {
-    const expected = { ok: true, value: { reps: 8, weightGrams: null, newLastWeightGrams: null } };
+  it('refuses a set without a weight', () => {
+    const expected = { ok: false, error: 'invalid-weight' };
     expect(decideLogSet({ session, plannedSet, input: { reps: 8 } })).toEqual(expected);
     expect(decideLogSet({ session, plannedSet, input: { reps: 8, weightKg: null } })).toEqual(
       expected,
@@ -78,7 +77,11 @@ describe('decideLogSet', () => {
 
   it('refuses a session that is finished', () => {
     expect(
-      decideLogSet({ session: { ...session, status: 'finished' }, plannedSet, input: { reps: 5 } }),
+      decideLogSet({
+        session: { ...session, status: 'finished' },
+        plannedSet,
+        input: { reps: 5, weightKg: 40 },
+      }),
     ).toEqual({ ok: false, error: 'session-not-in-progress' });
   });
 
@@ -87,14 +90,14 @@ describe('decideLogSet', () => {
       decideLogSet({
         session,
         plannedSet: { ...plannedSet, slotWorkoutId: 'w2' },
-        input: { reps: 5 },
+        input: { reps: 5, weightKg: 40 },
       }),
     ).toEqual({ ok: false, error: 'planned-set-not-in-session' });
     expect(
       decideLogSet({
         session,
         plannedSet: { ...plannedSet, trainingBlockId: 'b1' },
-        input: { reps: 5 },
+        input: { reps: 5, weightKg: 40 },
       }),
     ).toEqual({ ok: false, error: 'planned-set-not-in-session' });
   });

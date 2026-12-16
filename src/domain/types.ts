@@ -82,6 +82,7 @@ export type SessionPlannedSet = {
   setNumber: number;
   targetReps: number;
   suggestedWeightKg: number | null;
+  lastReps: number | null;
 };
 
 export type SessionSlot = {

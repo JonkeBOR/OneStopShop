@@ -391,6 +391,7 @@ describe('program structure', () => {
         setNumber: plannedSets.setNumber,
         variantId: plannedSets.variantId,
         lastWeightGrams: plannedSets.lastWeightGrams,
+        lastReps: plannedSets.lastReps,
       })
       .from(plannedSets)
       .where(eq(plannedSets.exerciseSlotId, slotId));
@@ -443,7 +444,7 @@ describe('program structure', () => {
     const slotId = program.workouts[0]?.slots[0]?.id ?? '';
     await db
       .update(plannedSets)
-      .set({ lastWeightGrams: 40000 })
+      .set({ lastWeightGrams: 40000, lastReps: 9 })
       .where(eq(plannedSets.exerciseSlotId, slotId));
     const plannedSetIds = (program.workouts[0]?.slots[0]?.prescriptions ?? []).flatMap(
       (prescription) => prescription.plannedSets.map((plannedSet) => plannedSet.id),
@@ -462,6 +463,7 @@ describe('program structure', () => {
 
     const replaced = await plannedSetsOfSlot(slotId);
     expect(replaced).toHaveLength(4);
+    expect(replaced.every((row) => row.lastReps === null)).toBe(true);
     expect(
       replaced.every((row) => row.variantId === plateLoadedId && row.lastWeightGrams === null),
     ).toBe(true);

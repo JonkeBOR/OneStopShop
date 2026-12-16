@@ -585,6 +585,7 @@ describe('exercise variants', () => {
         setNumber: plannedSets.setNumber,
         variantId: plannedSets.variantId,
         lastWeightGrams: plannedSets.lastWeightGrams,
+        lastReps: plannedSets.lastReps,
       })
       .from(plannedSets)
       .where(eq(plannedSets.exerciseSlotId, slotId))
@@ -642,6 +643,48 @@ describe('exercise variants', () => {
     expect(await parkedRows(rows.map((row) => row.id))).toEqual([]);
   });
 
+  it('parks and restores last reps with the weight on a variant switch', async () => {
+    const { db } = testDatabase;
+    const { slotId, barbell, smith, session } = await switchingSetup();
+    const first = (await slotSetRows(slotId)).filter((row) => row.setNumber === 1);
+    await db
+      .update(plannedSets)
+      .set({ lastWeightGrams: 60000, lastReps: 8 })
+      .where(
+        inArray(
+          plannedSets.id,
+          first.map((row) => row.id),
+        ),
+      );
+    const lastRepsOf = async () =>
+      (await slotSetRows(slotId)).filter((row) => row.setNumber === 1).map((row) => row.lastReps);
+
+    expectOk(await switchSlotVariant(db, profileId, session.id, slotId, { variantId: smith.id }));
+
+    expect(await lastRepsOf()).toEqual([null, null]);
+    const parked = await db
+      .select({
+        variantId: plannedSetVariantWeights.variantId,
+        lastWeightGrams: plannedSetVariantWeights.lastWeightGrams,
+        lastReps: plannedSetVariantWeights.lastReps,
+      })
+      .from(plannedSetVariantWeights)
+      .where(
+        inArray(
+          plannedSetVariantWeights.plannedSetId,
+          first.map((row) => row.id),
+        ),
+      );
+    expect(parked).toEqual([
+      { variantId: barbell.id, lastWeightGrams: 60000, lastReps: 8 },
+      { variantId: barbell.id, lastWeightGrams: 60000, lastReps: 8 },
+    ]);
+
+    expectOk(await switchSlotVariant(db, profileId, session.id, slotId, { variantId: barbell.id }));
+
+    expect(await lastRepsOf()).toEqual([8, 8]);
+  });
+
   it('refuses to switch once a set of the slot is logged in this session, and another slot does not lock it', async () => {
     const { db } = testDatabase;
     const { slotId, barbell, smith, session } = await switchingSetup();
@@ -651,7 +694,14 @@ describe('exercise variants', () => {
       );
     const curl = await slotOf((id) => id !== slotId);
     expectOk(
-      await logSet(db, profileId, session.id, curl?.plannedSets[0]?.id ?? '', { reps: 10 }, now),
+      await logSet(
+        db,
+        profileId,
+        session.id,
+        curl?.plannedSets[0]?.id ?? '',
+        { reps: 10, weightKg: 20 },
+        now,
+      ),
     );
 
     expectOk(await switchSlotVariant(db, profileId, session.id, slotId, { variantId: smith.id }));

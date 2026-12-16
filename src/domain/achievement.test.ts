@@ -59,6 +59,7 @@ function slot({
       id: `${exerciseId}-planned-${index}`,
       setNumber: index + 1,
       targetReps: 5,
+      lastReps: null,
       suggestedWeightKg: null,
     })),
     loggedSets: logged.map((set, index) => setLog(exerciseId, variantId, set, index)),

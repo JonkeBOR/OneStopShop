@@ -30,6 +30,7 @@
   --color-highlight-text: #2a1d15;
   --color-success: #4e6b45;
   --color-success-surface: #e4ecdf;
+  --color-warning: #a0612e;
   --color-metal-shadow: #9a5e4c;
   --color-metal-base: #c48a70;
   --color-metal-shine: #e3b396;
@@ -139,6 +140,7 @@
     --color-highlight-text: #f7e9dc;
     --color-success: #8fa885;
     --color-success-surface: #1c261b;
+    --color-warning: #e3a76f;
     --color-knob-off: #8a7264;
     --color-cancel: rgb(247 233 220 / 0.07);
     --color-chip-badge: #3b2b25;

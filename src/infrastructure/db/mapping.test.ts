@@ -159,6 +159,7 @@ describe('toProgram', () => {
                 setNumber: 2,
                 targetReps: 12,
                 lastWeightGrams: 60000,
+                lastReps: null,
                 variantId: null,
               },
               {
@@ -168,6 +169,7 @@ describe('toProgram', () => {
                 setNumber: 1,
                 targetReps: 12,
                 lastWeightGrams: 62500,
+                lastReps: null,
                 variantId: null,
               },
               {
@@ -177,6 +179,7 @@ describe('toProgram', () => {
                 setNumber: 1,
                 targetReps: 10,
                 lastWeightGrams: null,
+                lastReps: null,
                 variantId: null,
               },
             ],

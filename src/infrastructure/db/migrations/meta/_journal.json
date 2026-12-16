@@ -127,6 +127,20 @@
       "when": 1797352778331,
       "tag": "0017_rename_top_affirmation_category",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "6",
+      "when": 1797421011230,
+      "tag": "0018_last_reps",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "6",
+      "when": 1797421012428,
+      "tag": "0019_last_reps_backfill",
+      "breakpoints": true
     }
   ]
 }

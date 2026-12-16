@@ -1,6 +1,6 @@
 # 017. Logged sets are editable while their session is in progress
 
-- Status: Accepted
+- Status: Accepted, amended by [020](020-last-reps-and-required-weight.md): a correction also writes last reps and needs a weight
 - Date: 2026-12-11
 
 ## Context
