@@ -5,14 +5,14 @@ describe('prefill', () => {
   it('rule 14: suggests the last weight in kilograms and nothing when there is none', () => {
     expect(
       prefill([
-        { id: 'p2', setNumber: 2, targetReps: 12, lastWeightGrams: 62000 },
-        { id: 'p1', setNumber: 1, targetReps: 12, lastWeightGrams: 65000 },
-        { id: 'p3', setNumber: 3, targetReps: 12, lastWeightGrams: null },
+        { id: 'p2', setNumber: 2, targetReps: 12, lastWeightGrams: 62000, lastReps: null },
+        { id: 'p1', setNumber: 1, targetReps: 12, lastWeightGrams: 65000, lastReps: 8 },
+        { id: 'p3', setNumber: 3, targetReps: 12, lastWeightGrams: null, lastReps: null },
       ]),
     ).toEqual([
-      { id: 'p1', setNumber: 1, targetReps: 12, suggestedWeightKg: 65 },
-      { id: 'p2', setNumber: 2, targetReps: 12, suggestedWeightKg: 62 },
-      { id: 'p3', setNumber: 3, targetReps: 12, suggestedWeightKg: null },
+      { id: 'p1', setNumber: 1, targetReps: 12, suggestedWeightKg: 65, lastReps: 8 },
+      { id: 'p2', setNumber: 2, targetReps: 12, suggestedWeightKg: 62, lastReps: null },
+      { id: 'p3', setNumber: 3, targetReps: 12, suggestedWeightKg: null, lastReps: null },
     ]);
   });
 });

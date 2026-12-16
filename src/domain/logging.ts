@@ -18,6 +18,7 @@ export function prefill(
     setNumber: number;
     targetReps: number;
     lastWeightGrams: number | null;
+    lastReps: number | null;
   }[],
 ): SessionPlannedSet[] {
   return [...plannedSets]
@@ -28,6 +29,7 @@ export function prefill(
       targetReps: plannedSet.targetReps,
       suggestedWeightKg:
         plannedSet.lastWeightGrams === null ? null : gramsToKg(plannedSet.lastWeightGrams),
+      lastReps: plannedSet.lastReps,
     }));
 }
 

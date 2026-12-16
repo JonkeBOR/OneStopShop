@@ -258,7 +258,18 @@ describe('training', () => {
     ]);
   });
 
-  it.todo('getSession carries last reps on each planned set');
+  it('getSession carries last reps on each planned set', async () => {
+    const { db } = testDatabase;
+    const program = await activeProgram(fourWorkouts);
+    await db
+      .update(plannedSets)
+      .set({ lastWeightGrams: 55000, lastReps: 8 })
+      .where(eq(plannedSets.exerciseSlotId, program.workouts[0]?.slots[0]?.id ?? ''));
+
+    const session = await open(program.workouts[0]?.id ?? '');
+
+    expect(session.slots[0]?.plannedSets.map((set) => set.lastReps)).toEqual([8, 8]);
+  });
 
   it('US2 scenario 6, rule 10: suggests the first unfinished workout and lets any unfinished one start', async () => {
     const { db } = testDatabase;

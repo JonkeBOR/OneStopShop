@@ -95,9 +95,9 @@ export function sessionFixture(overrides: Partial<SessionView> = {}): SessionVie
         exercise: { id: 'e1', name: 'Incline bench press', isArchived: false },
         isOptional: false,
         plannedSets: [
-          { id: 'p1', setNumber: 1, targetReps: 12, suggestedWeightKg: 65 },
-          { id: 'p2', setNumber: 2, targetReps: 12, suggestedWeightKg: 62.5 },
-          { id: 'p3', setNumber: 3, targetReps: 10, suggestedWeightKg: null },
+          { id: 'p1', setNumber: 1, targetReps: 12, suggestedWeightKg: 65, lastReps: 10 },
+          { id: 'p2', setNumber: 2, targetReps: 12, suggestedWeightKg: 62.5, lastReps: null },
+          { id: 'p3', setNumber: 3, targetReps: 10, suggestedWeightKg: null, lastReps: null },
         ],
         loggedSets: [],
         variant: null,
@@ -107,7 +107,9 @@ export function sessionFixture(overrides: Partial<SessionView> = {}): SessionVie
         id: 's2',
         exercise: { id: 'e2', name: 'Curl', isArchived: false },
         isOptional: true,
-        plannedSets: [{ id: 'p4', setNumber: 1, targetReps: 12, suggestedWeightKg: null }],
+        plannedSets: [
+          { id: 'p4', setNumber: 1, targetReps: 12, suggestedWeightKg: null, lastReps: null },
+        ],
         loggedSets: [],
         variant: null,
         hasVariantChoice: false,

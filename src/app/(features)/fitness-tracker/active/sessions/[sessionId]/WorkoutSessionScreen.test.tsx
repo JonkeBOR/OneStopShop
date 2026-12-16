@@ -98,6 +98,14 @@ describe('WorkoutSessionScreen', () => {
     });
   }
 
+  function setRow(setNumber: number, exerciseName = bench): HTMLElement {
+    const row = repsBox(setNumber, exerciseName).closest('tr');
+    if (!row) {
+      throw new Error('The set is not in a table row');
+    }
+    return row;
+  }
+
   function section(exerciseName: string): HTMLElement {
     return screen.getByRole('region', { name: new RegExp(exerciseName) });
   }
@@ -171,14 +179,61 @@ describe('WorkoutSessionScreen', () => {
       expect(screen.queryByText(fitnessStrings.slotEdit.setNumber(1))).toBeNull();
     });
 
-    it('US1 scenario 2: suggests the last weight as a placeholder and prefills the reps from the target', () => {
+    it('US1 scenario 2: suggests the last weight as a placeholder and prefills the reps from last reps, else the target', () => {
       render(<WorkoutSessionScreen session={freshSession()} />);
 
       expect(weightBox(1).value).toBe('');
       expect(weightBox(1).placeholder).toBe('65');
       expect(weightBox(2).placeholder).toBe('62.5');
-      expect(repsBox(1).value).toBe('12');
+      expect(repsBox(1).value).toBe('10');
+      expect(repsBox(2).value).toBe('12');
       expect(repsBox(3).value).toBe('10');
+    });
+
+    it('shows the target after the reps', () => {
+      render(<WorkoutSessionScreen session={freshSession()} />);
+
+      expect(within(setRow(1)).getByText(fitnessStrings.session.repsOfTarget(12))).toBeDefined();
+      expect(within(setRow(3)).getByText(fitnessStrings.session.repsOfTarget(10))).toBeDefined();
+    });
+
+    it('colours the reps amber below the target and green above it', () => {
+      render(<WorkoutSessionScreen session={freshSession()} />);
+
+      expect(repsBox(1).className).toMatch(/short/);
+      expect(repsBox(2).className).not.toMatch(/short|over/);
+
+      fireEvent.change(repsBox(1), { target: { value: '13' } });
+      expect(repsBox(1).className).toMatch(/over/);
+      expect(repsBox(1).className).not.toMatch(/short/);
+
+      fireEvent.change(repsBox(1), { target: { value: '12' } });
+      expect(repsBox(1).className).not.toMatch(/short|over/);
+    });
+
+    it('shows last reps under a raised target in amber', () => {
+      const session = freshSession();
+      render(
+        <WorkoutSessionScreen
+          session={{
+            ...session,
+            slots: session.slots.map((slot) =>
+              slot.id === 's1'
+                ? {
+                    ...slot,
+                    plannedSets: slot.plannedSets.map((set) =>
+                      set.id === 'p1' ? { ...set, targetReps: 15, lastReps: 10 } : set,
+                    ),
+                  }
+                : slot,
+            ),
+          }}
+        />,
+      );
+
+      expect(repsBox(1).value).toBe('10');
+      expect(repsBox(1).className).toMatch(/short/);
+      expect(within(setRow(1)).getByText(fitnessStrings.session.repsOfTarget(15))).toBeDefined();
     });
 
     it('US1 scenario 5: leaves the weight empty for an exercise with no history', () => {
@@ -224,7 +279,7 @@ describe('WorkoutSessionScreen', () => {
       expect(fetchMock).toHaveBeenCalledTimes(1);
       expect(fetchMock.mock.calls[0]?.[0]).toBe(`/api/fitness/sessions/${session.id}/sets`);
       expect(fetchMock.mock.calls[0]?.[1]?.body).toBe(
-        JSON.stringify({ plannedSetId: 'p1', reps: 12, weightKg: 65, variantId: null }),
+        JSON.stringify({ plannedSetId: 'p1', reps: 10, weightKg: 65, variantId: null }),
       );
     });
 
@@ -236,19 +291,17 @@ describe('WorkoutSessionScreen', () => {
 
       await waitFor(() => expect(router.refresh).toHaveBeenCalledTimes(1));
       expect(fetchMock.mock.calls[0]?.[1]?.body).toBe(
-        JSON.stringify({ plannedSetId: 'p1', reps: 12, weightKg: 67.5, variantId: null }),
+        JSON.stringify({ plannedSetId: 'p1', reps: 10, weightKg: 67.5, variantId: null }),
       );
     });
 
-    it('FR-018: sends no weight when the weight is left empty', async () => {
+    it('refuses to log without a weight, showing the message and sending nothing', () => {
       render(<WorkoutSessionScreen session={freshSession()} />);
 
       fireEvent.click(logButton(3));
 
-      await waitFor(() => expect(router.refresh).toHaveBeenCalledTimes(1));
-      expect(fetchMock.mock.calls[0]?.[1]?.body).toBe(
-        JSON.stringify({ plannedSetId: 'p3', reps: 10, weightKg: null, variantId: null }),
-      );
+      expect(screen.getByRole('alert').textContent).toBe(fitnessErrorStrings['invalid-weight']);
+      expect(fetchMock).not.toHaveBeenCalled();
     });
 
     it('sends changed reps', async () => {
@@ -310,7 +363,7 @@ describe('WorkoutSessionScreen', () => {
       fireEvent.change(weightBox(1), { target: { value: '67,5' } });
       fireEvent.click(logButton(1));
 
-      expect(loggedCells(1)).toEqual(['1', '67.5', '12']);
+      expect(loggedCells(1)).toEqual(['1', '67.5', '10']);
       expect(
         screen.queryByRole('button', { name: fitnessStrings.session.logLabel(1, bench) }),
       ).toBeNull();
@@ -428,7 +481,7 @@ describe('WorkoutSessionScreen', () => {
 
       await waitFor(() => expect(router.refresh).toHaveBeenCalledTimes(1));
       expect(fetchMock.mock.calls[0]?.[1]?.body).toBe(
-        JSON.stringify({ plannedSetId: 'p1', reps: 12, weightKg: 65, variantId: 'v1' }),
+        JSON.stringify({ plannedSetId: 'p1', reps: 10, weightKg: 65, variantId: 'v1' }),
       );
     });
 
@@ -506,6 +559,20 @@ describe('WorkoutSessionScreen', () => {
       );
 
       expect(loggedCells(1)[1]).toBe('62.5');
+    });
+
+    it('refuses to save a correction without a weight', () => {
+      render(<WorkoutSessionScreen session={withFirstSetLogged(freshSession())} />);
+
+      fireEvent.change(weightBox(1), { target: { value: '' } });
+      const save = saveButton(1);
+      if (!save) {
+        throw new Error('The save button is missing');
+      }
+      fireEvent.click(save);
+
+      expect(screen.getByRole('alert').textContent).toBe(fitnessErrorStrings['invalid-weight']);
+      expect(fetchMock).not.toHaveBeenCalled();
     });
 
     it('shows a save button once a logged value is changed, and hides it when changed back', () => {
