@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { fitnessErrorStrings, fitnessStrings } from '@/lib/strings/fitness';
 import type { SessionPlannedSet, SetLog } from '@/domain/types';
 import { formatKg, parseKgInput } from '@/domain/values';
-import { differsFrom, parseReps, weightTextOf } from './set-values';
+import { differsFrom, parseReps, repsDigitsOf, weightTextOf } from './set-values';
 import { InlineError } from './InlineError';
 import styles from './SetRow.module.css';
 import { useFitnessAction } from './useFitnessAction';
@@ -138,7 +138,7 @@ export function SetRow({
               aria-label={fitnessStrings.session.repsLabel(plannedSet.setNumber, exerciseName)}
               readOnly={isLogged && logged === null}
               value={repsText}
-              onChange={(event) => onDraftChange({ reps: event.target.value })}
+              onChange={(event) => onDraftChange({ reps: repsDigitsOf(event.target.value) })}
             />
             <span className={styles.repsTarget}>
               {fitnessStrings.session.repsOfTarget(plannedSet.targetReps)}

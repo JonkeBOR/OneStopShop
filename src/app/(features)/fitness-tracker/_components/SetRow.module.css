@@ -79,7 +79,11 @@
 }
 
 .repsField:focus-within .repsTarget {
-  visibility: hidden;
+  display: none;
+}
+
+.repsField:focus-within .repsInput {
+  text-align: center;
 }
 
 .short {

@@ -139,6 +139,7 @@ test('builds a program, trains it, corrects a logged set, and finds the correcte
   await expect(nextTarget).toBeVisible();
   await nextReps.focus();
   await expect(nextTarget).toBeHidden();
+  await expect(nextReps).toHaveCSS('text-align', 'center');
   await nextReps.blur();
   await expect(nextTarget).toBeVisible();
 });

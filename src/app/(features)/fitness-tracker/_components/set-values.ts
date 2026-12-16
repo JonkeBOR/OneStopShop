@@ -15,6 +15,10 @@ export function parseReps(text: string): number | null {
   return reps >= 1 && reps <= maxReps ? reps : null;
 }
 
+export function repsDigitsOf(text: string): string {
+  return text.replace(/\D/g, '');
+}
+
 export function weightTextOf(weightKg: number | null): string {
   return weightKg === null ? '' : formatKg(weightKg);
 }

@@ -312,6 +312,16 @@ describe('WorkoutSessionScreen', () => {
       expect(fetchMock).not.toHaveBeenCalled();
     });
 
+    it('keeps only digits in the reps field', () => {
+      render(<WorkoutSessionScreen session={freshSession()} />);
+
+      fireEvent.change(repsBox(2), { target: { value: 'asd' } });
+      expect(repsBox(2).value).toBe('');
+
+      fireEvent.change(repsBox(2), { target: { value: '1a2' } });
+      expect(repsBox(2).value).toBe('12');
+    });
+
     it('sends changed reps', async () => {
       render(<WorkoutSessionScreen session={freshSession()} />);
 
