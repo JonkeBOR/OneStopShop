@@ -4,8 +4,7 @@ import { gramsToKg, parseLoggedReps, parseWeightKg } from './values';
 
 export type LogSetDecision = {
   reps: number;
-  weightGrams: number | null;
-  newLastWeightGrams: number | null;
+  weightGrams: number;
 };
 
 type SetValuesInput = { reps: number; weightKg?: number | null };
@@ -67,19 +66,14 @@ function decideValues(
   if (!reps.ok) {
     return fail(reps.error);
   }
-  const weightKg = input.weightKg ?? null;
-  if (weightKg === null) {
-    return succeed({ reps: reps.value, weightGrams: null, newLastWeightGrams: null });
+  if (input.weightKg === null || input.weightKg === undefined) {
+    return fail('invalid-weight');
   }
-  const weightGrams = parseWeightKg(weightKg);
+  const weightGrams = parseWeightKg(input.weightKg);
   if (!weightGrams.ok) {
     return fail(weightGrams.error);
   }
-  return succeed({
-    reps: reps.value,
-    weightGrams: weightGrams.value,
-    newLastWeightGrams: weightGrams.value,
-  });
+  return succeed({ reps: reps.value, weightGrams: weightGrams.value });
 }
 
 export function isPlannedSetLogged(

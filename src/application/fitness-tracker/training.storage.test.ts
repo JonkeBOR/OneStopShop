@@ -52,6 +52,21 @@ describe('training', () => {
     return expectOk(await startWorkout(testDatabase.db, profileId, workoutId, now));
   }
 
+  async function lastPerformances(slotId: string) {
+    const rows = await testDatabase.db
+      .select({
+        blockId: plannedSets.trainingBlockId,
+        setNumber: plannedSets.setNumber,
+        lastWeightGrams: plannedSets.lastWeightGrams,
+        lastReps: plannedSets.lastReps,
+      })
+      .from(plannedSets)
+      .where(eq(plannedSets.exerciseSlotId, slotId));
+    return rows
+      .toSorted((a, b) => a.blockId.localeCompare(b.blockId) || a.setNumber - b.setNumber)
+      .map((row) => [row.lastWeightGrams, row.lastReps]);
+  }
+
   async function lastWeights(programId: string): Promise<(number | null)[][]> {
     const program = expectOk(await getProgram(testDatabase.db, profileId, programId));
     return program.workouts.flatMap((workout) =>
@@ -162,7 +177,7 @@ describe('training', () => {
     ).toHaveLength(1);
   });
 
-  it('US2 scenario 5: a bodyweight set is logged without weight and clears the last weight', async () => {
+  it('refuses a set without a weight, writing nothing', async () => {
     const { db } = testDatabase;
     const program = await activeProgram({
       blockCount: 1,
@@ -171,26 +186,79 @@ describe('training', () => {
         { name: 'Push', slots: [] },
       ],
     });
+    const session = await open(program.workouts[0]?.id ?? '');
+    const plannedSetId = session.slots[0]?.plannedSets[0]?.id ?? '';
+
+    expect(await logSet(db, profileId, session.id, plannedSetId, { reps: 8 }, now)).toEqual({
+      ok: false,
+      error: 'invalid-weight',
+    });
+    expect(
+      await logSet(db, profileId, session.id, plannedSetId, { reps: 8, weightKg: null }, now),
+    ).toEqual({ ok: false, error: 'invalid-weight' });
+    expect(await db.select().from(setLogs).where(eq(setLogs.profileId, profileId))).toEqual([]);
+  });
+
+  it('writes the logged weight and reps as last weight and last reps, also below the target', async () => {
+    const { db } = testDatabase;
+    const program = await activeProgram(fourWorkouts);
+    const slotId = program.workouts[0]?.slots[0]?.id ?? '';
     await db
       .update(plannedSets)
-      .set({ lastWeightGrams: 10000 })
-      .where(eq(plannedSets.exerciseSlotId, program.workouts[0]?.slots[0]?.id ?? ''));
+      .set({ lastWeightGrams: 55000, lastReps: 10 })
+      .where(eq(plannedSets.exerciseSlotId, slotId));
     const session = await open(program.workouts[0]?.id ?? '');
 
-    const logged = expectOk(
+    expectOk(
       await logSet(
         db,
         profileId,
         session.id,
         session.slots[0]?.plannedSets[0]?.id ?? '',
-        { reps: 8 },
+        { reps: 6, weightKg: 60 },
         now,
       ),
     );
 
-    expect(logged.weightKg).toBeNull();
-    expect((await lastWeights(program.id))[0]).toEqual([null, 10]);
+    const performances = await lastPerformances(slotId);
+    expect(performances.filter((row) => row[0] === 60000 && row[1] === 6)).toHaveLength(1);
+    expect(performances.filter((row) => row[0] === 55000 && row[1] === 10)).toHaveLength(3);
   });
+
+  it('updates last reps in every block when the slot is not periodized', async () => {
+    const { db } = testDatabase;
+    const program = await activeProgram({
+      blockCount: 2,
+      workouts: [
+        {
+          name: 'Upper',
+          slots: [{ exercise: 'Row', targetReps: [10, 10], isPeriodized: false }],
+        },
+      ],
+    });
+    const slotId = program.workouts[0]?.slots[0]?.id ?? '';
+    const session = await open(program.workouts[0]?.id ?? '');
+
+    expectOk(
+      await logSet(
+        db,
+        profileId,
+        session.id,
+        session.slots[0]?.plannedSets[0]?.id ?? '',
+        { reps: 13, weightKg: 30 },
+        now,
+      ),
+    );
+
+    expect(await lastPerformances(slotId)).toEqual([
+      [30000, 13],
+      [null, null],
+      [30000, 13],
+      [null, null],
+    ]);
+  });
+
+  it.todo('getSession carries last reps on each planned set');
 
   it('US2 scenario 6, rule 10: suggests the first unfinished workout and lets any unfinished one start', async () => {
     const { db } = testDatabase;
@@ -261,7 +329,7 @@ describe('training', () => {
         profileId,
         session.id,
         session.slots[0]?.plannedSets[0]?.id ?? '',
-        { reps: 5 },
+        { reps: 5, weightKg: 40 },
         now,
       ),
     ).toEqual({ ok: false, error: 'session-not-in-progress' });
@@ -463,16 +531,30 @@ describe('training', () => {
       ]);
     });
 
-    it('clears the last weight when the weight is edited away', async () => {
+    it('refuses a correction without a weight, changing nothing', async () => {
       const { db } = testDatabase;
       const { program, session, logged } = await loggedFirstSet();
 
-      const edited = expectOk(
+      expect(
         await editSetLog(db, profileId, session.id, logged.id, { reps: 8, weightKg: null }),
+      ).toEqual({ ok: false, error: 'invalid-weight' });
+
+      expect((await lastWeights(program.id))[0]).toEqual([100, null]);
+      expect((await sessionLogs(session.id))[0]).toMatchObject({ reps: 10, weightGrams: 100000 });
+    });
+
+    it('writes the corrected weight and reps as last weight and last reps', async () => {
+      const { db } = testDatabase;
+      const { program, session, logged } = await loggedFirstSet();
+      const slotId = program.workouts[0]?.slots[0]?.id ?? '';
+
+      expectOk(
+        await editSetLog(db, profileId, session.id, logged.id, { reps: 7, weightKg: 102.5 }),
       );
 
-      expect(edited.weightKg).toBeNull();
-      expect((await lastWeights(program.id))[0]).toEqual([null, null]);
+      const performances = await lastPerformances(slotId);
+      expect(performances.filter((row) => row[0] === 102500 && row[1] === 7)).toHaveLength(1);
+      expect(performances.filter((row) => row[1] !== null)).toHaveLength(1);
     });
 
     it('refuses once the session is finished, changing nothing', async () => {
