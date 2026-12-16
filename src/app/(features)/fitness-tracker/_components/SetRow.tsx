@@ -129,7 +129,7 @@ export function SetRow({
           />
         </td>
         <td>
-          <div className={styles.repsField}>
+          <label className={styles.repsField}>
             <input
               className={`${styles.repsInput} ${repsClassName}`}
               type="text"
@@ -143,7 +143,7 @@ export function SetRow({
             <span className={styles.repsTarget}>
               {fitnessStrings.session.repsOfTarget(plannedSet.targetReps)}
             </span>
-          </div>
+          </label>
         </td>
         <td className={styles.action}>
           {isLogged ? (

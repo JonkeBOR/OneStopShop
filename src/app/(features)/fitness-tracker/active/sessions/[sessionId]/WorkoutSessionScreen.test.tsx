@@ -197,6 +197,14 @@ describe('WorkoutSessionScreen', () => {
       expect(within(setRow(3)).getByText(fitnessStrings.session.repsOfTarget(10))).toBeDefined();
     });
 
+    it('puts the target inside the label of the reps input, so tapping it focuses the input', () => {
+      render(<WorkoutSessionScreen session={freshSession()} />);
+
+      const target = within(setRow(1)).getByText(fitnessStrings.session.repsOfTarget(12));
+
+      expect(target.closest('label')?.contains(repsBox(1))).toBe(true);
+    });
+
     it('colours the reps amber below the target and green above it', () => {
       render(<WorkoutSessionScreen session={freshSession()} />);
 
