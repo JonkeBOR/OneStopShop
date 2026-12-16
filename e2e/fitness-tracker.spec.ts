@@ -135,7 +135,10 @@ test('builds a program, trains it, corrects a logged set, and finds the correcte
   ).toHaveAttribute('placeholder', '45');
   const nextReps = page.getByRole('textbox', { name: fitnessStrings.session.repsLabel(1) });
   await expect(nextReps).toHaveValue('4');
-  await expect(
-    page.getByText(fitnessStrings.session.repsOfTarget(5), { exact: true }),
-  ).toBeVisible();
+  const nextTarget = page.getByText(fitnessStrings.session.repsOfTarget(5), { exact: true });
+  await expect(nextTarget).toBeVisible();
+  await nextReps.focus();
+  await expect(nextTarget).toBeHidden();
+  await nextReps.blur();
+  await expect(nextTarget).toBeVisible();
 });

@@ -78,6 +78,10 @@
   text-align: start;
 }
 
+.repsField:focus-within .repsTarget {
+  visibility: hidden;
+}
+
 .short {
   color: var(--color-warning);
 }
