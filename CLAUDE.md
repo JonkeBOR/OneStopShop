@@ -75,7 +75,9 @@ shows the selected variant's description under the variant picker and stays open
 Deleting a program is a soft delete: its row stays as a
 tombstone with its name and `deleted_at`, its plan is removed, and every program operation treats
 it as not found. A logged set's reps and weight can be corrected from its row while the session is
-in progress: the log keeps its time, and the planned set's last weight follows the correction. A
+in progress: the log keeps its time, and the planned set's last weight and last reps follow the correction. Every logged
+set needs a weight, and its reps and weight become the planned set's last values; the session's reps
+field reads `last reps/target`, amber below the target and green above it. A
 trigger keeps every other column, and every log of a finished session, immutable. The profile page has a bodyweight chart and the exercise page a chart with program
 bands of each session's heaviest weight, or of its best estimated 1RM, built with Recharts from
 `domain/progress-chart.ts`. The finished screen classifies the session into one of six achievement
@@ -97,8 +99,9 @@ and `jobs/` holds only the Worker's deploy configuration. See
 [015-weekly-affirmation-categories.md](docs/architecture/015-weekly-affirmation-categories.md),
 [016-clean-architecture-layers.md](docs/architecture/016-clean-architecture-layers.md),
 [017-editable-set-logs-in-progress.md](docs/architecture/017-editable-set-logs-in-progress.md),
-[018-variant-descriptions.md](docs/architecture/018-variant-descriptions.md) and
-[019-home-and-profile.md](docs/architecture/019-home-and-profile.md).
+[018-variant-descriptions.md](docs/architecture/018-variant-descriptions.md),
+[019-home-and-profile.md](docs/architecture/019-home-and-profile.md) and
+[020-last-reps-and-required-weight.md](docs/architecture/020-last-reps-and-required-weight.md).
 
 Deployment is continuous: `.github/workflows/deploy.yml` runs the gate, the remote D1 migrations
 and the OpenNext build and deploy, then deploys the jobs Worker, on every push to `main`. Merging
