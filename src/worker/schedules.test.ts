@@ -19,8 +19,8 @@ describe('jobsBySchedule', () => {
     expect(Object.keys(jobsBySchedule).toSorted()).toEqual(config.triggers.crons.toSorted());
   });
 
-  it('runs the weekly affirmations job daily at 03:00 UTC', () => {
-    expect(jobsBySchedule['0 3 * * *']).toContain(weeklyAffirmationsJob);
+  it('runs the weekly affirmations job every four hours from 03:00 UTC', () => {
+    expect(jobsBySchedule['0 3,7,11,15,19,23 * * *']).toContain(weeklyAffirmationsJob);
   });
 });
 
@@ -33,7 +33,7 @@ describe('jobsFor', () => {
   });
 
   it('gives the jobs of a known cron', () => {
-    expect(jobsFor('0 3 * * *')).toBe(jobsBySchedule['0 3 * * *']);
+    expect(jobsFor('0 3,7,11,15,19,23 * * *')).toBe(jobsBySchedule['0 3,7,11,15,19,23 * * *']);
   });
 });
 

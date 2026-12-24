@@ -22,7 +22,7 @@ export const weeklyAffirmationsJob: ScheduledJob = async (env, now) => {
 };
 
 export const jobsBySchedule: Readonly<Record<string, readonly ScheduledJob[]>> = {
-  '0 3 * * *': [weeklyAffirmationsJob],
+  '0 3,7,11,15,19,23 * * *': [weeklyAffirmationsJob],
 };
 
 export function jobsFor(cron: string): readonly ScheduledJob[] {
