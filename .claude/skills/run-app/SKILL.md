@@ -34,7 +34,7 @@ The scheduled jobs run in `onestopshop-jobs`, configured by `jobs/wrangler.jsonc
 locally against the same database `next dev` uses:
 
     npx wrangler dev -c jobs/wrangler.jsonc --test-scheduled --persist-to .wrangler/state --var GEMINI_ENABLED:false
-    curl.exe "http://localhost:8787/__scheduled?cron=0+3+*+*+*"
+    curl.exe "http://localhost:8787/__scheduled?cron=0+3,7,11,15,19,23+*+*+*"
 
 `--persist-to .wrangler/state` is needed because Wrangler would otherwise keep the jobs Worker's
 state under `jobs/.wrangler/`. With `GEMINI_ENABLED:false`, or no key, the log shows

@@ -51,13 +51,13 @@ The rules are checked in that order, and the lower category wins.
 
 ### A weekly set, replaced on success
 
-The `onestopshop-jobs` Worker ([014](014-scheduled-jobs.md)) runs `runWeeklyAffirmations` daily at
-03:00 UTC.
+The `onestopshop-jobs` Worker ([014](014-scheduled-jobs.md)) runs `runWeeklyAffirmations` every
+four hours: at 03:00, 07:00, 11:00, 15:00, 19:00 and 23:00 UTC.
 
 - **One set a week.** If the stored set was generated on or after this week's Monday 00:00 UTC, the
   job does nothing. Otherwise it asks Gemini for a new set. In a normal week that's one request, on
-  Monday. A failed Monday is retried on Tuesday, and so on until it succeeds. The same check makes a
-  repeated cron harmless.
+  Monday at 03:00. A failed run is retried four hours later, and so on until one succeeds. The same
+  check makes a repeated cron harmless.
 - **Exactly 7 affirmations per category**, 42 in a set.
 - **Replace on success.** A complete, valid set replaces the `affirmations` table in one D1 batch,
   which runs as one transaction: delete every row, then insert the new rows in chunks that stay
@@ -120,7 +120,7 @@ line.
 - **Count:** the first 7 valid lines are kept. A missing category, or one with fewer than 7 valid
   lines, makes the whole set invalid.
 
-### Retries and the daily safety net
+### Retries and the four-hourly safety net
 
 Each attempt has a 180 s timeout and 4096 output tokens. A run makes up to 3 attempts, with backoff
 of 30 s and 60 s, about 10.5 minutes at worst, inside the 15-minute limit. The timeout started at
@@ -128,14 +128,18 @@ of 30 s and 60 s, about 10.5 minutes at worst, inside the 15-minute limit. The t
 building 013 took about 145 s on Google's side. A fourth 180 s attempt would not fit in the
 15 minutes.
 
+Until 2026-12-24 the job ran once a day. The three attempts of a run can all fall inside one Gemini
+overload, and each failed run then cost a whole day: the set of 14 December was still live on
+24 December, when the log showed a `503`. Six runs a day spread the attempts out.
+
 | Outcome | Retry within the run? |
 | --- | --- |
 | Timeout, network error, HTTP 5xx | Yes |
-| HTTP 429 | Yes, then give up until tomorrow's run. Never fixed by paying |
+| HTTP 429 | Yes, then give up until the next run. Never fixed by paying |
 | An answer with an invalid or incomplete set, or an unexpected finish such as `MAX_TOKENS` | Yes |
-| HTTP 400, 401, 403, 404, a blocked prompt, a safety finish | No. Give up until tomorrow's run |
+| HTTP 400, 401, 403, 404, a blocked prompt, a safety finish | No. Give up until the next run |
 
-A bad week costs at most 3 requests a day.
+A bad week costs at most 18 requests a day.
 
 ### Free tier and key rules, carried over from 013
 
@@ -154,7 +158,7 @@ A bad week costs at most 3 requests a day.
 
 - Nothing on the page waits on Google. The finished screen costs two small reads more than before:
   the previous bests and the week count.
-- The first production set arrives at the first daily run after the merge and after the jobs
+- The first production set arrives at the first run after the merge and after the jobs
   Worker's secret is set. Until then the page shows fixed lines.
 - Every user sees the same 42 lines in a week. The category and the week position decide which one.
 - Migration 0013 only adds the `affirmations` table. The 013 columns

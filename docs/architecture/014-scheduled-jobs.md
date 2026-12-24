@@ -49,7 +49,7 @@ in `jobs/wrangler.jsonc` match the keys of `jobsBySchedule` exactly.
 ### One cron per schedule, never per job
 
 The free plan allows **5 cron triggers per account**. A cron is added per distinct schedule, and a
-future job that needs a daily run joins `0 3 * * *`.
+future job that needs a run every four hours joins `0 3,7,11,15,19,23 * * *`.
 
 ### Bundling outside Next
 
@@ -83,7 +83,7 @@ has been deployed once.
 ### Local testing
 
     npx wrangler dev -c jobs/wrangler.jsonc --test-scheduled --persist-to .wrangler/state
-    curl.exe "http://localhost:8787/__scheduled?cron=0+3+*+*+*"
+    curl.exe "http://localhost:8787/__scheduled?cron=0+3,7,11,15,19,23+*+*+*"
 
 `--persist-to .wrangler/state` points the jobs Worker at the same local database as `next dev`.
 `jobs/.dev.vars` is gitignored by the existing `.dev.vars` pattern.
